@@ -1,6 +1,7 @@
 // Step 2: icon set, AHI, MUI, network, USB and the package list.
-// The icon sets, AHI, MUI, network, USB and language choices come from the input data; the
-// package list is still dummy data until the Packages table is read.
+// The icon sets, AHI, MUI, network, USB, language and package choices all come from the input
+// data. The package list follows the Workbench version, Emu68 version, network stack and USB
+// choices (Core/InputData/PackageCatalog.cs).
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -16,6 +17,18 @@ public partial class PackageItem(string name, string description, bool selected,
 {
     public string Name { get; } = name;
     public string Description { get; } = description;
+
+    /// <summary>Whether the drive and folder can be changed. Some packages have to go in one place.</summary>
+    public bool CanChangeLocation { get; init; } = true;
+
+    /// <summary>Ticked when the input data says the package installs by default.</summary>
+    public bool DefaultSelected { get; init; }
+
+    public string DefaultDrive { get; init; } = drive;
+    public string DefaultPath { get; init; } = path;
+
+    /// <summary>Whether the network and USB choices install this package. Saved as PackageinScope.</summary>
+    public bool InScope { get; init; } = true;
 
     /// <summary>The package's PackageName in a loaded settings file, which identifies its row there.</summary>
     public string? Key { get; init; }
@@ -64,6 +77,10 @@ public partial class SoftwareViewModel : StepViewModel
             if (UsbStacks.All(c => c.Value != row["PoseidonVersion"]))
                 UsbStacks.Add(new Choice(row["PoseidonVersion"], row["PoseidonVersionFriendlyName"]));
         _selectedUsbStack = UsbStacks.FirstOrDefault() ?? new Choice("4.x", "Poseidon 4.x");
+
+        foreach (var row in sheet["DiskDefaults"].Where(r => r["Type"] == "Amiga"))
+            Drives.Add(row["Disk"]);
+        RefreshVersionChoices();
 
         AvailableLanguages = ["English", .. sheet["OSLanguages"].Select(r => r["Language"]).Where(l => l.Length > 0).Distinct().OrderBy(l => l)];
     }
@@ -122,20 +139,140 @@ public partial class SoftwareViewModel : StepViewModel
     [ObservableProperty]
     private bool _addUsbToKickstart = true;
 
-    public ObservableCollection<string> Drives { get; } = ["System", "Work", "Apps"];
+    public ObservableCollection<string> Drives { get; } = [];
 
-    public ObservableCollection<PackageItem> Packages { get; } =
-    [
-        new("Directory Opus 4", "Classic file manager", true, "System", "Tools"),
-        new("MUI Preferences", "Settings for MUI", true, "System", "Prefs"),
-        new("Hippoplayer", "Module player", false, "Apps", "Music"),
-        new("IBrowse", "Web browser", true, "Apps", "Internet"),
-        new("Scout", "System inspector", false, "System", "Tools"),
-        new("WHDLoad", "Run games from disk", true, "Work", "WHD"),
-    ];
+    // The packages on offer. Rebuilt when the Workbench version, Emu68 version, network stack or
+    // USB choices change; what the user ticked or moved is kept for the packages that stay.
+    public ObservableCollection<PackageItem> Packages { get; } = [];
+
+    private string _kickstartVersion = "3.2.3";
+    private string _emu68VersionType = "Release";
+    private bool _loading;
+
+    /// <summary>Make the package list follow the Workbench and Emu68 versions chosen on the Amiga OS page.</summary>
+    public void Follow(AmigaOsViewModel os)
+    {
+        _kickstartVersion = os.SelectedOs?.Version ?? _kickstartVersion;
+        _emu68VersionType = os.SelectedEmu68Version.Value;
+        RefreshVersionChoices();
+        os.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName is not (nameof(AmigaOsViewModel.SelectedOs) or nameof(AmigaOsViewModel.SelectedEmu68Version)))
+                return;
+            _kickstartVersion = os.SelectedOs?.Version ?? _kickstartVersion;
+            _emu68VersionType = os.SelectedEmu68Version.Value;
+            RefreshVersionChoices();
+        };
+    }
+
+    partial void OnSelectedNetworkStackChanged(Choice value) => RebuildPackages();
+    partial void OnEnableUsbStackChanged(bool value) => RebuildPackages();
+    partial void OnSelectedUsbStackChanged(Choice value) => RebuildPackages();
+
+    /// <summary>Whether the chosen Emu68 version has a USB stack. A stable release doesn't.</summary>
+    public bool UsbAvailable => UsbStacks.Count > 0;
+
+    // The MUI, network stack and USB stack choices depend on the Emu68 version, as in the current
+    // imager (Emu68Versions, MUIVersions, NetworkStackVersions and PoseidonVersions tables). A choice
+    // that is no longer offered goes back to the Emu68 version's default.
+    private void RefreshVersionChoices()
+    {
+        var sheet = InputDataStore.Current;
+        var type = _emu68VersionType;
+        var emu68 = sheet["Emu68Versions"].FirstOrDefault(r => r["Emu68VersionType"] == type);
+        bool ForType(InputDataRow r) => Items(r["Emu68VersionType"]).Contains(type);
+
+        var allowedMui = emu68 is null ? null : Items(emu68["MUIVersion"]);
+        var mui = sheet["MUIVersions"].Where(r => ForType(r) && (allowedMui is null || allowedMui.Contains(r["MUIVersion"])))
+            .Select(r => new Choice(r["MUIVersion"], r["MUIVersionFriendlyName"])).ToList();
+        Refill(MuiVersions, mui);
+        if (mui.Count > 0 && MuiVersions.All(c => c.Value != SelectedMui?.Value))
+            SelectedMui = MuiVersions.FirstOrDefault(c => c.Value == emu68?["MUIVersionDefault"]) ?? MuiVersions[0];
+
+        var network = new List<Choice> { new("", "None") };
+        foreach (var row in sheet["NetworkStackVersions"].Where(r => r.GetBool("IncludeforUserSelection") && ForType(r)))
+            if (network.All(c => c.Value != row["NetworkStack"]))
+                network.Add(new Choice(row["NetworkStack"], row["NetworkStackFriendlyName"]));
+        Refill(NetworkStacks, network);
+        if (NetworkStacks.All(c => c.Value != SelectedNetworkStack?.Value))
+        {
+            var defaultStack = sheet["NetworkStackVersions"].FirstOrDefault(r => r.GetBool("Default") && ForType(r))?["NetworkStack"];
+            SelectedNetworkStack = NetworkStacks.FirstOrDefault(c => c.Value == emu68?["NetworkStackDefault"])
+                                   ?? NetworkStacks.FirstOrDefault(c => c.Value == defaultStack) ?? NetworkStacks[0];
+        }
+
+        var wasAvailable = UsbAvailable;
+        var usb = new List<Choice>();
+        foreach (var row in sheet["PoseidonVersions"].Where(r => r["PoseidonVersion"].Length > 0 && ForType(r)))
+            if (usb.All(c => c.Value != row["PoseidonVersion"]))
+                usb.Add(new Choice(row["PoseidonVersion"], row["PoseidonVersionFriendlyName"]));
+        Refill(UsbStacks, usb);
+        OnPropertyChanged(nameof(UsbAvailable));
+        if (usb.Count == 0)
+        {
+            EnableUsbStack = false;
+        }
+        else if (UsbStacks.All(c => c.Value != SelectedUsbStack?.Value))
+        {
+            SelectedUsbStack = UsbStacks.FirstOrDefault(c => c.Value == emu68?["PoseidonVersionDefault"]) ?? UsbStacks[0];
+        }
+        if (usb.Count > 0 && !wasAvailable)
+            EnableUsbStack = true;
+
+        RebuildPackages();
+    }
+
+    private static void Refill(ObservableCollection<Choice> list, List<Choice> items)
+    {
+        if (list.SequenceEqual(items))
+            return;
+        list.Clear();
+        foreach (var item in items)
+            list.Add(item);
+    }
+
+    private static List<string> Items(string cell) =>
+        cell.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+
+    private void RebuildPackages()
+    {
+        if (_loading)
+            return;
+
+        // What the user changed on the packages that were showing.
+        var kept = Packages.ToDictionary(p => p.Key!, p => (p.Selected, p.InstallDrive, p.InstallPath));
+
+        var context = new PackageContext(_kickstartVersion, _emu68VersionType,
+            SelectedNetworkStack?.Value ?? "", EnableUsbStack, SelectedUsbStack?.Value ?? "");
+        _catalog = PackageCatalog.Selectable(InputDataStore.Current, context);
+
+        Packages.Clear();
+        foreach (var info in _catalog.Where(c => c.InScope))
+        {
+            var item = ItemFor(info);
+            if (kept.TryGetValue(info.Name, out var state))
+                (item.Selected, item.InstallDrive, item.InstallPath) = state;
+            Packages.Add(item);
+        }
+    }
+
+    private IReadOnlyList<PackageInfo> _catalog = [];
+
+    private static PackageItem ItemFor(PackageInfo info) =>
+        new(info.DisplayName, info.Description, info.DefaultSelected, info.DefaultDrive, info.DefaultPath)
+        {
+            Key = info.Name,
+            CanChangeLocation = info.UserDefinablePath,
+            DefaultSelected = info.DefaultSelected,
+            InScope = info.InScope,
+        };
 
     public override void LoadSettings(SettingsFile file, ICollection<string> warnings)
     {
+        _loading = true;
+        _kickstartVersion = TextOr(file, "KickstartVersiontoUse", _kickstartVersion);
+        _emu68VersionType = TextOr(file, "Emu68VersionType", _emu68VersionType);
+        RefreshVersionChoices();
         SelectedIconSet = Choice.PickText(IconSets, file.Get("SelectedIconSet"), SelectedIconSet);
         // An empty AHI version means none, so it is read even when empty.
         SelectedAhi = Choice.Pick(AhiVersions, file.Get("AHIVersion"), SelectedAhi);
@@ -151,22 +288,37 @@ public partial class SoftwareViewModel : StepViewModel
         SelectedUsbStack = Choice.Pick(UsbStacks, file.Get("PoseidonVersion"), SelectedUsbStack);
         AddUsbToKickstart = file.GetBool("CreateCustomKickstart") ?? AddUsbToKickstart;
 
-        // The file lists every package the input data had; the page shows the ones that apply.
-        if (file.Packages.Rows.Count > 0)
+        // The packages on offer come from the file's Workbench and Emu68 versions; what the file
+        // says about each one (ticked, drive, folder) is then shown on top.
+        _loading = false;
+        Packages.Clear();
+        RebuildPackages();
+
+        foreach (var item in Packages)
         {
-            Packages.Clear();
-            foreach (var row in file.Packages.Rows.Where(r => SettingsFile.ParseBool(r["PackageinScope"]) == true))
+            var row = FindRow(file, item.Key);
+            if (row is null)
+                continue;
+            item.Selected = SettingsFile.ParseBool(row["PackageNameUserSelected"]) ?? item.Selected;
+            if (item.CanChangeLocation)
             {
-                var drive = row["PackageUserDrive"] ?? "";
-                if (drive.Length > 0 && !Drives.Contains(drive))
-                    Drives.Add(drive);
-                Packages.Add(new PackageItem(
-                    NonEmpty(row["PackageNameFriendlyName"]) ?? row["PackageName"] ?? "",
-                    row["PackageNameDescription"] ?? "",
-                    SettingsFile.ParseBool(row["PackageNameUserSelected"]) ?? false,
-                    drive,
-                    row["PackageUserPath"] ?? "") { Key = row["PackageName"] });
+                var drive = row["PackageUserDrive"];
+                if (!string.IsNullOrEmpty(drive))
+                {
+                    if (!Drives.Contains(drive))
+                        Drives.Add(drive);
+                    item.InstallDrive = drive;
+                }
+                item.InstallPath = row["PackageUserPath"] ?? item.InstallPath;
             }
+        }
+
+        foreach (var row in file.Packages.Rows)
+        {
+            var name = row["PackageName"] ?? "";
+            if (SettingsFile.ParseBool(row["PackageNameUserSelected"]) == true && SettingsFile.ParseBool(row["PackageinScope"]) == true
+                && _catalog.All(c => c.Name != name))
+                warnings.Add($"The package \"{name}\" in the file isn't available for these settings, so it won't be installed.");
         }
     }
 
@@ -186,17 +338,44 @@ public partial class SoftwareViewModel : StepViewModel
         file.Set("PoseidonVersion", SelectedUsbStack.Value);
         file.SetBool("CreateCustomKickstart", AddUsbToKickstart);
 
-        // Only packages that came from the file have a row to update; the dummy list has none.
-        foreach (var package in Packages.Where(p => p.Key is not null))
+        // A file with no package rows (a new one) gets a row for every package, as the current
+        // imager writes. A loaded file keeps its own rows and has the ones shown here updated.
+        var newFile = file.Packages.Rows.Count == 0;
+        foreach (var info in _catalog)
         {
-            var row = file.Packages.Rows.FirstOrDefault(r => r["PackageName"] == package.Key);
+            var shown = Packages.FirstOrDefault(p => p.Key == info.Name);
+            var row = FindRow(file, info.Name);
             if (row is null)
+            {
+                if (!newFile)
+                    continue;
+                row = file.Packages.AddRow();
+                row["PackageName"] = info.Name;
+                row["PackageType"] = info.Type;
+                row["PackageNameFriendlyName"] = info.FriendlyName;
+                row["PackageNameGroup"] = info.Group;
+                row["PackageNameDescription"] = info.Description;
+                row["PackageURL"] = info.Url;
+                row["PackageAuthor"] = info.Author;
+                row["UserDefinableInstallPath"] = SettingsFile.FormatBool(info.UserDefinablePath);
+                row["PackageDefaultDrive"] = info.DefaultDrive;
+                row["PackageDefaultPath"] = info.DefaultPath;
+                row["PackageNameDefaultInstall"] = SettingsFile.FormatBool(info.DefaultSelected);
+                row["PackageNameUserSelected"] = SettingsFile.FormatBool(info.DefaultSelected);
+                row["PackageUserDrive"] = info.DefaultDrive;
+                row["PackageUserPath"] = info.DefaultPath;
+            }
+            row["PackageinScope"] = SettingsFile.FormatBool(info.InScope);
+            if (shown is null)
                 continue;
-            row["PackageNameUserSelected"] = SettingsFile.FormatBool(package.Selected);
-            row["PackageUserDrive"] = package.InstallDrive;
-            row["PackageUserPath"] = package.InstallPath;
+            row["PackageNameUserSelected"] = SettingsFile.FormatBool(shown.Selected);
+            row["PackageUserDrive"] = shown.InstallDrive;
+            row["PackageUserPath"] = shown.InstallPath;
         }
     }
+
+    private static SettingsRow? FindRow(SettingsFile file, string? name) =>
+        name is null ? null : file.Packages.Rows.FirstOrDefault(r => r["PackageName"] == name);
 
     private static string? NonEmpty(string? text) => string.IsNullOrEmpty(text) ? null : text;
 }

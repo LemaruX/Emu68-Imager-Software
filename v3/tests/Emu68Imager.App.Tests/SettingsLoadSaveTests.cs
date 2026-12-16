@@ -56,10 +56,15 @@ public sealed class SettingsLoadSaveTests : IDisposable
         Assert.Equal("Roadshow - Demo", software.SelectedNetworkStack.Value);
         Assert.Equal("Home Network", software.Ssid);
         Assert.Equal("english, deutsch, français", software.LanguagesText);
-        // Only the packages that apply are shown; "Hidden" isn't.
-        Assert.Equal(["WHDLoad", "Directory Opus 4"], software.Packages.Select(p => p.Name));
-        Assert.Equal("Tools/DOpus4", software.Packages[1].InstallPath);
-        Assert.Contains("Workbench", software.Drives);
+        // The file's choices show on the packages the input data offers; "Hidden" isn't one of them.
+        Assert.DoesNotContain(software.Packages, p => p.Key == "Hidden");
+        Assert.True(software.Packages.Single(p => p.Key == "HippoPlayer").Selected);
+        var amp = software.Packages.Single(p => p.Key == "AmigaAmp");
+        Assert.True(amp.Selected);
+        Assert.Equal("Work", amp.InstallDrive);
+        Assert.Equal(@"Music\AmigaAmp", amp.InstallPath);
+        // Not in the file, so it starts as the input data says: Directory Opus installs by default.
+        Assert.True(software.Packages.Single(p => p.Key == "DirectoryOpus").Selected);
 
         var display = Step<DisplayViewModel>(vm);
         Assert.Equal("1080p 50hz", display.SelectedPiScreenMode.Label);
@@ -88,8 +93,9 @@ public sealed class SettingsLoadSaveTests : IDisposable
 
         var software = Step<SoftwareViewModel>(vm);
         software.SelectedAhi = software.AhiVersions.Single(a => a.Label == "None");
-        software.Packages[1].Selected = true;
-        software.Packages[1].InstallPath = "Utilities/DOpus";
+        var amp = software.Packages.Single(p => p.Key == "AmigaAmp");
+        amp.Selected = false;
+        amp.InstallPath = "Music/Amp";
         var display = Step<DisplayViewModel>(vm);
         display.SelectedAgnus = display.AgnusTypes.Single(a => a.Label == "Automatic");
         display.SelectedPiScreenMode = display.PiScreenModes.Single(m => m.Value == "Custom");
@@ -109,9 +115,9 @@ public sealed class SettingsLoadSaveTests : IDisposable
         Assert.Equal("GPT", saved.Get("DiskType"));
         Assert.Equal("Image", saved.Get("OutputType"));
         Assert.Equal("/home/amiga/pistorm.img", saved.Get("OutputPath"));
-        var dopus = saved.Packages.Rows.Single(r => r["PackageName"] == "DOpus");
-        Assert.Equal("True", dopus["PackageNameUserSelected"]);
-        Assert.Equal("Utilities/DOpus", dopus["PackageUserPath"]);
+        var savedAmp = saved.Packages.Rows.Single(r => r["PackageName"] == "AmigaAmp");
+        Assert.Equal("False", savedAmp["PackageNameUserSelected"]);
+        Assert.Equal("Music/Amp", savedAmp["PackageUserPath"]);
         // Untouched settings stay as they were.
         Assert.Equal("Home Network", saved.Get("SSID"));
         Assert.Equal(@"C:\Amiga\Kickstarts\A1200.47.115.rom", saved.Kickstarts.Rows.Single()["KickstartPath"]);
@@ -196,4 +202,84 @@ public sealed class SettingsLoadSaveTests : IDisposable
         Assert.Equal("MBR", saved.Get("DiskType"));
         Assert.Equal("Saved the settings to saved.e68.", vm.Notice);
     }
+
+    [Fact]
+    public void A_new_settings_file_gets_a_row_for_every_package()
+    {
+        var vm = new MainViewModel();
+        var software = Step<SoftwareViewModel>(vm);
+        software.Packages.Single(p => p.Key == "AmigaAmp").Selected = true;
+
+        vm.SaveSettings(TempFile());
+
+        var rows = SettingsFileFormat.Load(TempFile()).Packages.Rows;
+        Assert.True(rows.Count >= software.Packages.Count);
+        Assert.Equal("True", rows.Single(r => r["PackageName"] == "AmigaAmp")["PackageNameUserSelected"]);
+        Assert.Equal("True", rows.Single(r => r["PackageName"] == "DirectoryOpus")["PackageNameUserSelected"]);
+    }
+
+    [Fact]
+    public void The_package_list_follows_the_workbench_version_and_keeps_the_users_changes()
+    {
+        var vm = new MainViewModel();
+        var os = Step<AmigaOsViewModel>(vm);
+        var software = Step<SoftwareViewModel>(vm);
+        os.SelectedOs = os.OsChoices.Single(o => o.Version == "3.2.3");
+        Assert.Contains(software.Packages, p => p.Key == "Github Downloader");
+        Assert.DoesNotContain(software.Packages, p => p.Key == "ClassAct");
+        software.Packages.Single(p => p.Key == "AmigaAmp").Selected = true;
+
+        os.SelectedOs = os.OsChoices.Single(o => o.Version == "3.1");
+
+        Assert.DoesNotContain(software.Packages, p => p.Key == "Github Downloader");
+        Assert.Contains(software.Packages, p => p.Key == "ClassAct");
+        Assert.True(software.Packages.Single(p => p.Key == "AmigaAmp").Selected);
+    }
+
+    [Fact]
+    public void A_package_that_has_to_go_in_one_place_cant_be_moved()
+    {
+        var software = Step<SoftwareViewModel>(new MainViewModel());
+
+        Assert.False(software.Packages.Single(p => p.Key == "bustest").CanChangeLocation);
+        Assert.True(software.Packages.Single(p => p.Key == "DirectoryOpus").CanChangeLocation);
+    }
+
+    [Fact]
+    public void A_stable_emu68_has_no_usb_stack_and_a_beta_does()
+    {
+        var vm = new MainViewModel();
+        var os = Step<AmigaOsViewModel>(vm);
+        var software = Step<SoftwareViewModel>(vm);
+
+        os.SelectedEmu68Version = os.Emu68Versions.Single(v => v.Value == "Release");
+        Assert.False(software.UsbAvailable);
+        Assert.False(software.EnableUsbStack);
+        Assert.Empty(software.UsbStacks);
+
+        os.SelectedEmu68Version = os.Emu68Versions.Single(v => v.Value == "WIP");
+        Assert.True(software.UsbAvailable);
+        Assert.True(software.EnableUsbStack);
+        Assert.Equal(["4.x", "6.x"], software.UsbStacks.Select(u => u.Value));
+        Assert.Equal("4.x", software.SelectedUsbStack.Value);
+
+        os.SelectedEmu68Version = os.Emu68Versions.Single(v => v.Value == "Release");
+        Assert.False(software.EnableUsbStack);
+    }
+
+    [Fact]
+    public void The_network_stack_choices_follow_the_emu68_version()
+    {
+        var vm = new MainViewModel();
+        var os = Step<AmigaOsViewModel>(vm);
+        var software = Step<SoftwareViewModel>(vm);
+
+        os.SelectedEmu68Version = os.Emu68Versions.Single(v => v.Value == "WIP");
+
+        Assert.Contains(software.NetworkStacks, n => n.Value == "lwip-amiga");
+        os.SelectedEmu68Version = os.Emu68Versions.Single(v => v.Value == "Release");
+        Assert.DoesNotContain(software.NetworkStacks, n => n.Value == "lwip-amiga");
+        Assert.Contains(software.NetworkStacks, n => n.Value == "Roadshow - Demo");
+    }
 }
+

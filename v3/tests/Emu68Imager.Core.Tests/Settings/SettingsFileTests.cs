@@ -88,9 +88,9 @@ public class SettingsFileTests
         Assert.Equal("-1", work["Priority"]);
         Assert.Equal(@"C:\Amiga\My Files", work["ImportedFilesPath"]);
 
-        var dopus = file.Packages.Rows.Single(r => r["PackageName"] == "DOpus");
-        Assert.Equal("Tools/DOpus4", dopus["PackageUserPath"]);
-        Assert.Equal("False", dopus["PackageNameUserSelected"]);
+        var amp = file.Packages.Rows.Single(r => r["PackageName"] == "AmigaAmp");
+        Assert.Equal(@"Music\AmigaAmp", amp["PackageUserPath"]);
+        Assert.Equal("True", amp["PackageNameUserSelected"]);
 
         Assert.Equal(@"C:\Amiga\Kickstarts\A1200.47.115.rom", file.Kickstarts.Rows.Single()["KickstartPath"]);
         Assert.Equal(2, file.InstallMedia.Rows.Count);

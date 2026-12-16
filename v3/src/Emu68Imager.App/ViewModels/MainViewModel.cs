@@ -17,10 +17,13 @@ public partial class MainViewModel : ObservableObject
     public MainViewModel()
     {
         var disk = new DiskLayoutViewModel();
+        var os = new AmigaOsViewModel();
+        var software = new SoftwareViewModel();
+        software.Follow(os);
         Steps =
         [
-            new AmigaOsViewModel(),
-            new SoftwareViewModel(),
+            os,
+            software,
             new DisplayViewModel(),
             disk,
             new ReviewViewModel(index => CurrentStepIndex = index, disk),

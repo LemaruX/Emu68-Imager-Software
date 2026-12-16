@@ -123,8 +123,8 @@ $A.Languages.Add("fran$([char]0xE7)ais")
 [void]$A.AvailableIconSets.Rows.Add(@('GlowIcons', 'Glow icons (default)', $true))
 [void]$A.AvailableIconSets.Rows.Add(@('MagicWB', 'MagicWB icons', $false))
 
-[void]$A.AvailablePackages.Rows.Add(@($true, $true, 'WHDLoad', 'Archive', 'WHDLoad', 'Games', 'Runs games from hard disk', 'https://whdload.de/', 'Bert Jahn', $false, 'Workbench', 'Workbench', 'C', 'C', $true))
-[void]$A.AvailablePackages.Rows.Add(@($false, $true, 'DOpus', 'Archive', 'Directory Opus 4', 'Utilities', 'File manager with two panes', 'https://aminet.net/', 'GPSoftware', $true, 'Work', 'Work', 'Programs/DOpus', 'Tools/DOpus4', $true))
+[void]$A.AvailablePackages.Rows.Add(@($true, $true, 'HippoPlayer', 'Selectable Package - DefaultInstall', 'HippoPlayer', 'Music', 'Module player', 'https://aminet.net/', 'Patrik Hoglund', $true, 'System', 'System', 'Programs\HippoPlayer', 'Programs\HippoPlayer', $true))
+[void]$A.AvailablePackages.Rows.Add(@($true, $false, 'AmigaAmp', 'Selectable Package', 'AmigaAmp', 'Music', 'MP3 player', 'https://aminet.net/', 'Unknown', $true, 'System', 'Work', 'Programs\AmigaAMP', 'Music\AmigaAmp', $true))
 [void]$A.AvailablePackages.Rows.Add(@($true, $false, 'Hidden', 'Archive', 'Not offered', 'Other', '', '', '', $false, 'Work', 'Work', '', '', $false))
 
 $A.FoundInstallMediatoUse = @(

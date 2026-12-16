@@ -66,8 +66,13 @@ be 8, 16 or 24-bit (default 24). The current imager also offers 32, but in a tes
   `%LOCALAPPDATA%\Emu68 Imager\input-data.tsv`. The next start uses the saved copy; with no saved
   copy a built-in copy of the small tables (`InputData/snapshot.txt`) is used. A download that
   isn't a real sheet (e.g. a sign-in page) is never saved over a good copy.
-- The Amiga OS, Software and Display pages read their choices from it. Not filtered yet by Emu68
-  version type, as the current imager does for MUI, Poseidon and network stack.
+- The Amiga OS, Software and Display pages read their choices from it. MUI, network stack and USB
+  stack follow the Emu68 version, as in the current imager; a stable release has no USB stack.
+- The package list follows the Workbench version, Emu68 version, network stack and USB choices
+  (`Core/InputData/PackageCatalog.cs`). A new settings file gets a row for every package; a loaded
+  file keeps its rows and has the ones shown updated.
+- Not done yet: the Roadshow/Miami "full" versions when the user supplies files, and the
+  Emu68 version's other resets (SCSI/DMA/IRQ, Agnus, SD speed, Unicam device).
 - "Customise P96 resolutions" (RTG only) works like the current imager's P96 Resolution Manager:
   57 presets selected to start, add presets or your own size (320x200 to 8192x8192), the Workbench
   screen mode's resolution can't be removed, at least one must stay. Like the current imager, the
