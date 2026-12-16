@@ -48,6 +48,9 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
   ID 76/Amiga partition can shrink below its Amiga partitions (the last one gives up space
   first), the last Amiga partition grows with it when it reached the end, and growing a
   partition into the next one pushes that one if it may move.
+- **Unicam (agreed change):** unticking Enable scan lines clears both scan line values, so none
+  are saved or written (the current imager only hides them). The C790 warning shows only after
+  C790 is chosen on an Emu68 version that can't use it.
 - **Layout test:** when you add controls to a page, show them in `LayoutTests.ShowEverything` so
   the overflow check covers them.
 - **Writing:** comments and UI text in plain English, in full sentences, with no jargon a user
