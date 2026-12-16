@@ -12,11 +12,7 @@ public partial class MainViewModel : ObservableObject
     public IReadOnlyList<StepViewModel> Steps { get; } =
     [
         new AmigaOsViewModel(),
-        new PlaceholderViewModel(2, "Software", "Choose your software",
-            "Pick the packages, icon set, AHI and MUI versions, network and USB.",
-            ["Packages, with install drive and path for each", "Icon set", "AHI version: None / 4.x / 6.x",
-             "MUI version: 3.8 / 5.0", "Languages", "TCP/IP stack, Wi-Fi SSID and password",
-             "USB stack: Poseidon 4.5 / Neptune 6.x", "Add USB drivers to the Kickstart ROM"]),
+        new SoftwareViewModel(),
         new PlaceholderViewModel(3, "Display & Pi", "Display and Raspberry Pi settings",
             "Screen modes for the Pi and Workbench, Unicam, and the SD card and chipset options.",
             ["Raspberry Pi screen mode, or a custom resolution", "Workbench output: Native / RTG, screen mode, colours, backdrop",

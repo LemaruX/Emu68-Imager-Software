@@ -18,6 +18,9 @@
         <DataTemplate DataType="vm:AmigaOsViewModel">
             <pages:AmigaOsPage />
         </DataTemplate>
+        <DataTemplate DataType="vm:SoftwareViewModel">
+            <pages:SoftwarePage />
+        </DataTemplate>
         <DataTemplate DataType="vm:PlaceholderViewModel">
             <pages:PlaceholderPage />
         </DataTemplate>
