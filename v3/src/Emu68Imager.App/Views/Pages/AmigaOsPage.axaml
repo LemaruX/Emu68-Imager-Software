@@ -36,6 +36,11 @@
                 <StackPanel Spacing="14">
                     <ComboBox ItemsSource="{Binding Emu68Versions}" SelectedItem="{Binding SelectedEmu68Version}"
                               HorizontalAlignment="Stretch" />
+                    <Border Classes="notice" BorderThickness="1" CornerRadius="8" Padding="12,8" IsVisible="{Binding IsTestEmu68Version}"
+                            Background="{StaticResource BannerBrush}" BorderBrush="{StaticResource BannerBorderBrush}">
+                        <TextBlock TextWrapping="Wrap"
+                                   Text="This is a test version of Emu68 (alpha or beta). It may not be as stable as the released version." />
+                    </Border>
                     <CheckBox IsChecked="{Binding InstallOsFiles}"
                               Content="Install Workbench (untick for Emu68 boot files only)" />
                 </StackPanel>

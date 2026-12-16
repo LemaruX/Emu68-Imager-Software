@@ -114,6 +114,9 @@ public class LayoutTests
         {
             switch (s)
             {
+                case AmigaOsViewModel os:
+                    os.SelectedEmu68Version = os.Emu68Versions.First(v => v.Value != "Release");   // shows the test version warning
+                    break;
                 case DisplayViewModel d:
                     d.SelectedOutputType = d.OutputTypes.Single(o => o.Value == "RTG"); // Unicam needs RTG
                     d.SelectedPiScreenMode = d.PiScreenModes.Single(m => m.Value == "Custom");

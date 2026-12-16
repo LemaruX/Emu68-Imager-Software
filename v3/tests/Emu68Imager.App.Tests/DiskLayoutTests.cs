@@ -185,3 +185,17 @@ public class DiskLayoutTests
         Assert.False(disk.Amiga.Rows[0].Partition.Amiga!.CanRenameDevice);   // Workbench keeps SDH0
     }
 }
+
+public class Emu68VersionWarningTests
+{
+    [Fact]
+    public void A_version_that_isnt_the_sheets_default_shows_the_test_version_warning()
+    {
+        var os = new AmigaOsViewModel();
+        Assert.False(os.IsTestEmu68Version);   // the default release
+
+        os.SelectedEmu68Version = os.Emu68Versions.First(v => v.Value != "Release");
+
+        Assert.True(os.IsTestEmu68Version);
+    }
+}

@@ -54,7 +54,13 @@ public partial class AmigaOsViewModel : StepViewModel
     public ObservableCollection<Choice> Emu68Versions { get; } = [];
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsTestEmu68Version))]
     private Choice _selectedEmu68Version;
+
+    // The current imager warns ("Alpha or Beta Emu68!") when the version chosen isn't the sheet's default.
+    public bool IsTestEmu68Version =>
+        InputDataStore.Current["Emu68Versions"].FirstOrDefault(r => r["Emu68VersionType"] == SelectedEmu68Version.Value)
+            is { } row && !row.GetBool("Default");
 
     // Setting: InstallOSFiles
     [ObservableProperty]
