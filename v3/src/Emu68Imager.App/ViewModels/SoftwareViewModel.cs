@@ -169,7 +169,8 @@ public partial class SoftwareViewModel : StepViewModel
     partial void OnEnableUsbStackChanged(bool value) => RebuildPackages();
     partial void OnSelectedUsbStackChanged(Choice value) => RebuildPackages();
 
-    /// <summary>Whether the chosen Emu68 version has a USB stack. A stable release doesn't.</summary>
+    /// <summary>Whether the chosen Emu68 version has Poseidon versions to choose from. A stable release has none,
+    /// but the USB option can still be ticked, as in the current imager.</summary>
     public bool UsbAvailable => UsbStacks.Count > 0;
 
     // The MUI, network stack and USB stack choices depend on the Emu68 version, as in the current

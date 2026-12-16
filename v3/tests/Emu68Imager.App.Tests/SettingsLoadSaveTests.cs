@@ -246,7 +246,7 @@ public sealed class SettingsLoadSaveTests : IDisposable
     }
 
     [Fact]
-    public void A_stable_emu68_has_no_usb_stack_and_a_beta_does()
+    public void A_stable_emu68_has_no_poseidon_choice_and_a_beta_does()
     {
         var vm = new MainViewModel();
         var os = Step<AmigaOsViewModel>(vm);
@@ -256,6 +256,8 @@ public sealed class SettingsLoadSaveTests : IDisposable
         Assert.False(software.UsbAvailable);
         Assert.False(software.EnableUsbStack);
         Assert.Empty(software.UsbStacks);
+        software.EnableUsbStack = true;   // can still be ticked, as in the current imager
+        Assert.True(software.EnableUsbStack);
 
         os.SelectedEmu68Version = os.Emu68Versions.Single(v => v.Value == "WIP");
         Assert.True(software.UsbAvailable);

@@ -48,11 +48,12 @@
         <Border Classes="card">
             <StackPanel Spacing="12">
                 <TextBlock Text="USB" Classes="h2" />
-                <CheckBox IsChecked="{Binding EnableUsbStack}" Content="Enable USB stack" IsEnabled="{Binding UsbAvailable}" />
-                <TextBlock IsVisible="{Binding !UsbAvailable}" Classes="muted" TextWrapping="Wrap"
-                           Text="The USB stack isn't offered for this Emu68 version. Choose a beta version on the Amiga OS page to use it." />
+                <CheckBox IsChecked="{Binding EnableUsbStack}" Content="Enable USB stack" />
                 <StackPanel IsVisible="{Binding UsbOptionsVisible}" Spacing="12" Margin="28,0,0,0">
-                    <ComboBox ItemsSource="{Binding UsbStacks}" SelectedItem="{Binding SelectedUsbStack}" MinWidth="240" />
+                    <ComboBox ItemsSource="{Binding UsbStacks}" SelectedItem="{Binding SelectedUsbStack}" MinWidth="240"
+                              IsVisible="{Binding UsbAvailable}" />
+                    <TextBlock IsVisible="{Binding !UsbAvailable}" Classes="muted" TextWrapping="Wrap"
+                               Text="Poseidon 4.x and 6.x need a beta Emu68 version. Choose one on the Amiga OS page to pick a Poseidon version." />
                     <CheckBox IsChecked="{Binding AddUsbToKickstart}"
                               Content="Add USB and associated drivers to the Kickstart ROM" />
                 </StackPanel>
