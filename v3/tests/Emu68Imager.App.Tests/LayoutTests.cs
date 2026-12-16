@@ -123,6 +123,8 @@ public class LayoutTests
                     d.CustomWidth = "1920";
                     d.CustomHeight = "1080";
                     d.UnicamEnabled = true;
+                    d.UnicamScanLinesEnabled = true;
+                    d.C790Refused = true;                                               // shows the C790 warning
                     d.SdOverclock = true;
                     break;
                 case DiskLayoutViewModel disk:

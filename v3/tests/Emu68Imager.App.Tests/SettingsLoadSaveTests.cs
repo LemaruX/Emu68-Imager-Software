@@ -73,6 +73,7 @@ public sealed class SettingsLoadSaveTests : IDisposable
         Assert.Equal(24, display.SelectedDepth?.Bits);
         Assert.True(display.UnicamEnabled);
         Assert.Equal("1000", display.UnicamAspectRatio);
+        Assert.True(display.UnicamScanLinesEnabled);   // the file has scan lines 0 and 0
         Assert.Equal("100", display.SelectedSdSpeed.Value);
         Assert.Equal("PAL", display.SelectedAgnus.Value);
 

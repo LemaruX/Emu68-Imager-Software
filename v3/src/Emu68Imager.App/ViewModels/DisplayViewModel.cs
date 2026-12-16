@@ -284,10 +284,18 @@ public partial class DisplayViewModel : StepViewModel
     public bool CanUseC790 =>
         InputDataStore.Current["Emu68Versions"].FirstOrDefault(r => r["Emu68VersionType"] == _emu68VersionType)?.GetBool("AllowC790") ?? false;
 
+    /// <summary>True just after C790 was chosen on an Emu68 version that can't use it (it goes back to FT).</summary>
+    [ObservableProperty] private bool _c790Refused;
+
     partial void OnSelectedUnicamDeviceChanged(Choice value)
     {
         if (value.Value == "c790" && !CanUseC790)
+        {
             SelectedUnicamDevice = UnicamDevices[0];
+            C790Refused = true;
+        }
+        else
+            C790Refused = false;
     }
 
     public ObservableCollection<Choice> UnicamScalingTypes { get; } = [new("Integer", "Integer"), new("Smooth", "Smooth")];
@@ -301,7 +309,7 @@ public partial class DisplayViewModel : StepViewModel
 
     // Scan lines are 0 to 4, and B and C are 0 to 1000, as the current imager's sliders.
     public IReadOnlyList<Choice> UnicamScanLineChoices { get; } =
-        [new("", "Default"), .. Enumerable.Range(0, 5).Select(i => new Choice(i.ToString(CultureInfo.InvariantCulture), i.ToString(CultureInfo.InvariantCulture)))];
+        [.. Enumerable.Range(0, 5).Select(i => new Choice(i.ToString(CultureInfo.InvariantCulture), i.ToString(CultureInfo.InvariantCulture)))];
 
     public string UnicamProblem
     {
@@ -329,6 +337,22 @@ public partial class DisplayViewModel : StepViewModel
     [ObservableProperty] private string _unicamCParameter = "";
     [ObservableProperty] private string _unicamScanLinesLaced = "";
     [ObservableProperty] private string _unicamScanLinesNonLaced = "";
+
+    // "Enable scan lines" is not saved: as in the current imager, it is on when either value is set.
+    // Unlike the current imager (which only hides the sliders), turning it off clears both values,
+    // so no scan lines are saved or written. Turning it on starts both at 0, as the sliders do.
+    [ObservableProperty] private bool _unicamScanLinesEnabled;
+
+    partial void OnUnicamScanLinesEnabledChanged(bool value)
+    {
+        if (value)
+        {
+            if (UnicamScanLinesNonLaced.Length == 0) UnicamScanLinesNonLaced = "0";
+            if (UnicamScanLinesLaced.Length == 0) UnicamScanLinesLaced = "0";
+        }
+        else
+            UnicamScanLinesLaced = UnicamScanLinesNonLaced = "";
+    }
 
     // ---- Emu68 version. The SD card and chipset options follow the chosen Emu68 version, as in the
     // current imager: a stable release ("Release") only has the Buptest and low speed options. ----
@@ -367,6 +391,7 @@ public partial class DisplayViewModel : StepViewModel
             return;
 
         OnPropertyChanged(nameof(CanUseC790));
+        C790Refused = false;
         if (SelectedUnicamDevice.Value == "c790" && !CanUseC790)
         {
             // This version can't use the C790 camera, so Unicam goes back to off with its defaults.
@@ -375,7 +400,7 @@ public partial class DisplayViewModel : StepViewModel
             UnicamStartOnBoot = false;
             UnicamScaling = UnicamScalingTypes[1];
             UnicamBParameter = UnicamCParameter = UnicamPhase = UnicamAspectRatio = "";
-            UnicamScanLinesLaced = UnicamScanLinesNonLaced = "";
+            UnicamScanLinesEnabled = false;
             UnicamSizeX = UnicamSizeY = UnicamOffsetX = UnicamOffsetY = "";
         }
 
@@ -523,8 +548,11 @@ public partial class DisplayViewModel : StepViewModel
         UnicamPhase = file.Get("UnicamPhase") ?? UnicamPhase;
         UnicamBParameter = file.Get("UnicamBParameter") ?? UnicamBParameter;
         UnicamCParameter = file.Get("UnicamCParameter") ?? UnicamCParameter;
-        UnicamScanLinesLaced = file.Get("UnicamScanLinesLaced") ?? UnicamScanLinesLaced;
-        UnicamScanLinesNonLaced = file.Get("UnicamScanLinesNonLaced") ?? UnicamScanLinesNonLaced;
+        var laced = file.Get("UnicamScanLinesLaced") ?? UnicamScanLinesLaced;
+        var nonLaced = file.Get("UnicamScanLinesNonLaced") ?? UnicamScanLinesNonLaced;
+        UnicamScanLinesEnabled = laced.Length > 0 || nonLaced.Length > 0;
+        UnicamScanLinesLaced = laced;
+        UnicamScanLinesNonLaced = nonLaced;
 
         SdLowSpeed = file.GetBool("SDLowSpeed") ?? SdLowSpeed;
         SdOverclock = file.GetBool("SDOverClock") ?? SdOverclock;

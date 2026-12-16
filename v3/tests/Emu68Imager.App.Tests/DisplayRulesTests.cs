@@ -293,4 +293,46 @@ public sealed class DisplayRulesTests
         d.UnicamBParameter = "1000";
         Assert.False(d.HasUnicamProblem);
     }
+
+    [Fact]
+    public void Scan_lines_are_only_kept_while_enable_scan_lines_is_ticked()
+    {
+        var d = new DisplayViewModel();
+        Assert.False(d.UnicamScanLinesEnabled);
+        Assert.Equal(["0", "1", "2", "3", "4"], d.UnicamScanLineChoices.Select(c => c.Value));
+
+        // Ticking it starts both at 0, as the current imager's sliders do.
+        d.UnicamScanLinesEnabled = true;
+        Assert.Equal("0", d.UnicamScanLinesNonLaced);
+        Assert.Equal("0", d.UnicamScanLinesLaced);
+
+        // Unticking it means no scan lines: both are cleared, so nothing is saved or written.
+        // (The current imager only hides the sliders and still writes the old values.)
+        d.UnicamScanLinesNonLaced = "2";
+        d.UnicamScanLinesLaced = "3";
+        d.UnicamScanLinesEnabled = false;
+        Assert.Equal("", d.UnicamScanLinesNonLaced);
+        Assert.Equal("", d.UnicamScanLinesLaced);
+    }
+
+    [Fact]
+    public void The_C790_warning_only_shows_after_choosing_C790_on_a_version_that_cannot_use_it()
+    {
+        var d = new DisplayViewModel();   // the release version, which can't use C790
+        Assert.False(d.CanUseC790);
+        Assert.False(d.C790Refused);
+
+        d.SelectedUnicamDevice = d.UnicamDevices.Single(c => c.Value == "c790");
+        Assert.Equal("ft", d.SelectedUnicamDevice.Value);   // goes back to FT, as in the current imager
+        Assert.True(d.C790Refused);
+
+        // Choosing a version that can use C790 clears the warning, and C790 then stays chosen.
+        var os = new AmigaOsViewModel();
+        d.Follow(os);
+        os.SelectedEmu68Version = os.Emu68Versions.Single(v => v.Value == "WIP");
+        Assert.False(d.C790Refused);
+        d.SelectedUnicamDevice = d.UnicamDevices.Single(c => c.Value == "c790");
+        Assert.Equal("c790", d.SelectedUnicamDevice.Value);
+        Assert.False(d.C790Refused);
+    }
 }

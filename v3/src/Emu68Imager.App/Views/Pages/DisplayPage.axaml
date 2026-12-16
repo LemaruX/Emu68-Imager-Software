@@ -90,7 +90,10 @@
                 <TextBlock IsVisible="{Binding UnicamOptionsVisible}" Classes="muted" TextWrapping="Wrap"
                            Text="Leave a field empty to use the Unicam default." />
                 <StackPanel IsVisible="{Binding UnicamOptionsVisible}" Spacing="12">
-                    <CheckBox Content="Start on boot" IsChecked="{Binding UnicamStartOnBoot}" />
+                    <StackPanel Orientation="Horizontal" Spacing="24">
+                        <CheckBox Content="Start on boot" IsChecked="{Binding UnicamStartOnBoot}" />
+                        <CheckBox Content="Enable scan lines" IsChecked="{Binding UnicamScanLinesEnabled}" />
+                    </StackPanel>
                     <!-- Fixed-width fields that wrap onto more rows in a narrow window. -->
                     <WrapPanel ItemSpacing="16" LineSpacing="12">
                         <StackPanel Width="170" Spacing="6">
@@ -109,11 +112,11 @@
                             <TextBlock Text="C parameter (0 to 1000)" Classes="label" Margin="0" />
                             <TextBox Text="{Binding UnicamCParameter}" PlaceholderText="Default" />
                         </StackPanel>
-                        <StackPanel Width="210" Spacing="6">
+                        <StackPanel Width="210" Spacing="6" IsVisible="{Binding UnicamScanLinesEnabled}">
                             <TextBlock Text="Scan lines, non-interlaced" Classes="label" Margin="0" />
                             <ComboBox ItemsSource="{Binding UnicamScanLineChoices}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding UnicamScanLinesNonLaced}" HorizontalAlignment="Stretch" />
                         </StackPanel>
-                        <StackPanel Width="210" Spacing="6">
+                        <StackPanel Width="210" Spacing="6" IsVisible="{Binding UnicamScanLinesEnabled}">
                             <TextBlock Text="Scan lines, interlaced" Classes="label" Margin="0" />
                             <ComboBox ItemsSource="{Binding UnicamScanLineChoices}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding UnicamScanLinesLaced}" HorizontalAlignment="Stretch" />
                         </StackPanel>
@@ -121,7 +124,8 @@
                     <TextBlock IsVisible="{Binding HasUnicamProblem}" Text="{Binding UnicamProblem}" Foreground="{StaticResource BadBrush}"
                                TextWrapping="Wrap" />
                     <TextBlock Classes="muted" TextWrapping="Wrap"
-                               Text="Camera chip C790 needs an Emu68 version that supports it." IsVisible="{Binding !CanUseC790}" />
+                               Text="This Emu68 version can't use the C790 camera chip, so FT is used. Choose an Emu68 version that supports C790 to use it."
+                               IsVisible="{Binding C790Refused}" />
                 </StackPanel>
             </StackPanel>
         </Border>
