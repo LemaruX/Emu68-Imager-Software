@@ -1,0 +1,10 @@
+# HST Imager is downloaded, not stored in git (see README.md)
+tools/
+# Build output
+avalonia/bin/
+avalonia/obj/
+python/.venv/
+python/build/
+python/dist/
+python/*.spec
+__pycache__/

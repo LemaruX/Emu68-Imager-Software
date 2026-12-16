@@ -1,0 +1,38 @@
+<!-- The window layout. Same idea as the WPF .xaml files in the current imager. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Emu68Trial"
+        x:Class="Emu68Trial.MainWindow"
+        Title="Emu68 Imager - trial (C# + Avalonia)"
+        Width="900" Height="640" MinWidth="600" MinHeight="450">
+
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto,120" Margin="16">
+
+        <!-- 1. Partition bar -->
+        <TextBlock Grid.Row="0" Text="Disk: 32 GB   (drag the right-hand edge of a partition to resize it)"
+                   FontWeight="Bold" Margin="0,0,0,6" />
+        <local:PartitionBar Grid.Row="1" x:Name="DiskBar" Height="70" />
+        <TextBlock Grid.Row="2" x:Name="SizesText" Margin="0,6,0,16" />
+
+        <!-- 2. Software releases table -->
+        <TextBlock Grid.Row="3" x:Name="ReleasesTitle" Text="Software releases: loading..."
+                   FontWeight="Bold" Margin="0,0,0,6" />
+        <DataGrid Grid.Row="4" x:Name="ReleasesGrid" IsReadOnly="True" x:DataType="local:Release"
+                  GridLinesVisibility="Horizontal" BorderThickness="1" BorderBrush="LightGray">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Package" Binding="{Binding Package}" Width="2*" />
+                <DataGridTextColumn Header="Version" Binding="{Binding Version}" Width="*" />
+                <DataGridTextColumn Header="File" Binding="{Binding FileName}" Width="3*" />
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <!-- 3. HST Imager -->
+        <StackPanel Grid.Row="5" Orientation="Horizontal" Margin="0,16,0,6" Spacing="12">
+            <Button x:Name="ListDisksButton" Content="List disks (HST Imager)"
+                    Background="#6688BB" Foreground="White" FontWeight="Bold" />
+            <TextBlock Text="Read only: nothing is written to any disk." VerticalAlignment="Center" />
+        </StackPanel>
+        <TextBox Grid.Row="6" x:Name="HstOutput" IsReadOnly="True" FontFamily="Consolas,Menlo,monospace"
+                 FontSize="12" TextWrapping="NoWrap" />
+    </Grid>
+</Window>

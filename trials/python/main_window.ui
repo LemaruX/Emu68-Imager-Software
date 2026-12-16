@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The window layout. Open it in Qt Designer (run: pyside6-designer main_window.ui) to edit it
+     visually. Same idea as the WPF .xaml files in the current imager. -->
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QWidget" name="MainWindow">
+  <property name="geometry"><rect><x>0</x><y>0</y><width>900</width><height>640</height></rect></property>
+  <property name="minimumSize"><size><width>600</width><height>450</height></size></property>
+  <property name="windowTitle"><string>Emu68 Imager - trial (Python + PySide6)</string></property>
+  <layout class="QVBoxLayout" name="mainLayout">
+   <property name="leftMargin"><number>16</number></property>
+   <property name="topMargin"><number>16</number></property>
+   <property name="rightMargin"><number>16</number></property>
+   <property name="bottomMargin"><number>16</number></property>
+
+   <!-- 1. Partition bar -->
+   <item>
+    <widget class="QLabel" name="diskTitle">
+     <property name="text"><string>&lt;b&gt;Disk: 32 GB&lt;/b&gt;   (drag the right-hand edge of a partition to resize it)</string></property>
+    </widget>
+   </item>
+   <item>
+    <widget class="PartitionBar" name="diskBar">
+     <property name="minimumSize"><size><width>0</width><height>70</height></size></property>
+     <property name="maximumSize"><size><width>16777215</width><height>70</height></size></property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QLabel" name="sizesText"/>
+   </item>
+   <item><spacer name="gap1"><property name="orientation"><enum>Qt::Vertical</enum></property>
+     <property name="sizeType"><enum>QSizePolicy::Fixed</enum></property>
+     <property name="sizeHint"><size><width>0</width><height>10</height></size></property></spacer></item>
+
+   <!-- 2. Software releases table -->
+   <item>
+    <widget class="QLabel" name="releasesTitle">
+     <property name="text"><string>&lt;b&gt;Software releases: loading...&lt;/b&gt;</string></property>
+    </widget>
+   </item>
+   <item>
+    <widget class="QTableWidget" name="releasesTable">
+     <property name="editTriggers"><set>QAbstractItemView::NoEditTriggers</set></property>
+     <property name="selectionBehavior"><enum>QAbstractItemView::SelectRows</enum></property>
+     <attribute name="verticalHeaderVisible"><bool>false</bool></attribute>
+     <attribute name="horizontalHeaderStretchLastSection"><bool>true</bool></attribute>
+     <column><property name="text"><string>Package</string></property></column>
+     <column><property name="text"><string>Version</string></property></column>
+     <column><property name="text"><string>File</string></property></column>
+    </widget>
+   </item>
+
+   <!-- 3. HST Imager -->
+   <item>
+    <layout class="QHBoxLayout" name="hstRow">
+     <item>
+      <widget class="QPushButton" name="listDisksButton">
+       <property name="text"><string>List disks (HST Imager)</string></property>
+       <property name="styleSheet"><string>background-color: #6688BB; color: white; font-weight: bold; padding: 6px 12px; border: none;</string></property>
+      </widget>
+     </item>
+     <item>
+      <widget class="QLabel" name="readOnlyNote">
+       <property name="text"><string>Read only: nothing is written to any disk.</string></property>
+      </widget>
+     </item>
+     <item><spacer name="hstSpacer"><property name="orientation"><enum>Qt::Horizontal</enum></property></spacer></item>
+    </layout>
+   </item>
+   <item>
+    <widget class="QPlainTextEdit" name="hstOutput">
+     <property name="readOnly"><bool>true</bool></property>
+     <property name="font"><font><family>Consolas</family><pointsize>9</pointsize></font></property>
+     <property name="lineWrapMode"><enum>QPlainTextEdit::NoWrap</enum></property>
+     <property name="maximumSize"><size><width>16777215</width><height>120</height></size></property>
+    </widget>
+   </item>
+  </layout>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>PartitionBar</class>
+   <extends>QWidget</extends>
+   <header>partition_bar.h</header>
+  </customwidget>
+ </customwidgets>
+</ui>
