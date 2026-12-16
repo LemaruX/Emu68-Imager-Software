@@ -1,0 +1,2 @@
+# Settings files are UTF-16 with Windows line endings; git must not change them.
+*.e68 binary

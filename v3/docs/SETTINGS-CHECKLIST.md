@@ -7,6 +7,13 @@ in v3 and the other way round.
 
 "?" means the mapping still needs confirming against the current code.
 
+v3 reads and writes the file in `src/Emu68Imager.Core/Settings`. The tests compare it byte for
+byte with files saved by the current imager's own save code (`tests/Emu68Imager.Core.Tests/Settings/Fixtures`).
+Values the current imager stores: AHIVersion `4.18`/`6.0`/empty, MUIVersion `3.8`/`5.0`,
+PoseidonVersion `4.x`/`6.x`, ScreenModeType `Native`/`RTG`, AgnusType empty/`NTSC`/`PAL`,
+UnicamScalingType `Integer`/`Smooth`, SDOverClockSpeed 30 to 100 in steps of 10,
+ScreenModeWBColourDepth 1 to 24 (bits), DiskType `MBR`/`GPT`, OutputType `Disk`/`Image`.
+
 | Setting | v3 step | Current control |
 |---|---|---|
 | KickstartVersiontoUse, KickstartVersiontoUseFriendlyName | 1 Amiga OS | Select OS Version |
@@ -22,13 +29,13 @@ in v3 and the other way round.
 | EnableUSBStack, PoseidonVersion | 2 Software | Enable USB Stack; Poseidon 4.5 / Neptune 6.x |
 | CreateCustomKickstart | 2 Software | Add USB and associated drivers to Kickstart ROM ? |
 | DefaultPackagesSelected, AvailablePackagesUserSelectedDetails | 2 Software | Package selection page, install drive and path per package |
-| Languages | 2 Software | Select Language(s) ? (where it's saved still to check) |
+| Languages | 2 Software | Select Language(s); saved on its own `LanguagesDetails` line |
 | ScreenModetoUse, ScreenModetoUseFriendlyName | 3 Display & Pi | Select ScreenMode for Raspberry Pi |
 | CustomScreenMode_Width/Height/Framerate/Aspect/Margins/Interlace/RB | 3 Display & Pi | Custom Resolution window |
 | ScreenModeType | 3 Display & Pi | Workbench Output: Native / RTG ? |
 | ScreenModetoUseWB, ScreenModeWBColourDepth | 3 Display & Pi | Select ScreenMode for Workbench, Colours slider |
 | WorkbenchBackDropEnabled | 3 Display & Pi | Backdrop |
-| P96 resolutions | 3 Display & Pi | Customise P96 Resolutions ? (where it's saved still to check) |
+| P96 resolutions | 3 Display & Pi | Customise P96 Resolutions; not saved in the settings file |
 | UnicamEnabled, UnicamStartonBoot, UnicamScalingType, UnicamAspectRatio, UnicamSizeX/Y, UnicamOffsetX/Y, UnicamPhase, UnicamBParameter, UnicamCParameter, UnicamScanLinesLaced, UnicamScanLinesNonLaced | 3 Display & Pi | Enable Unicam, Unicam Settings window |
 | SDLowSpeed | 3 Display & Pi | Enable Low Speed Option (SD Extenders) |
 | EnableBupTest | 3 Display & Pi | Enable Buptest on First Boot |
@@ -37,7 +44,7 @@ in v3 and the other way round.
 | DMAEnabled, IRQEnabled | 3 Display & Pi | Enable DMA, Enable IRQ |
 | SDOverClock, SDOverClockSpeed | 3 Display & Pi | SD Speed |
 | DiskType | 4 Disk layout | Disk Type |
-| InstallType | 4 Disk layout | Simple / Advanced mode ? |
+| InstallType | (none) | Always `PiStorm`; kept as it is |
 | GPTMBR header and partition details | 4 Disk layout | MBR/GPT disk bar and partition fields |
 | RDB header and partition details | 4 Disk layout | Amiga disk bar and partition fields (DosType, Mask, Buffers, MaxTransfer, Priority, Bootable, Mountable, names) |
 | OutputType, OutputPath | 4 Disk layout (shown again in 5) | Select Physical vs Image for Output, Select Media to Use, image location and size |
