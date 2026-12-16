@@ -1,0 +1,25 @@
+// Questions and pickers a view model needs from the user. The page that shows the view model
+// sets the real ones; tests set their own answers.
+using System.Threading.Tasks;
+
+namespace Emu68Imager.App.ViewModels;
+
+public interface IUserDialogs
+{
+    /// <summary>Asks OK or Cancel. True for OK.</summary>
+    Task<bool> ConfirmAsync(string title, string message);
+
+    /// <summary>Lets the user choose a folder. Null if they cancel.</summary>
+    Task<string?> PickFolderAsync(string title);
+
+    /// <summary>Lets the user choose where to save the image file (.vhd or .img). Null if they cancel.</summary>
+    Task<string?> PickImageFileAsync();
+}
+
+/// <summary>Before a page is shown: every question is answered OK and nothing is picked.</summary>
+public sealed class NoDialogs : IUserDialogs
+{
+    public Task<bool> ConfirmAsync(string title, string message) => Task.FromResult(true);
+    public Task<string?> PickFolderAsync(string title) => Task.FromResult<string?>(null);
+    public Task<string?> PickImageFileAsync() => Task.FromResult<string?>(null);
+}

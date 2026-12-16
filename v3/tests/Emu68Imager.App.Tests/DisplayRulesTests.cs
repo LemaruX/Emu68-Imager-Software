@@ -198,7 +198,7 @@ public sealed class DisplayRulesTests
 
     private static (MainViewModel Main, AmigaOsViewModel Os, DisplayViewModel Display) Pages()
     {
-        var main = new MainViewModel();
+        var main = new MainViewModel(TestDisks.List);
         return (main, (AmigaOsViewModel)main.Steps[0], (DisplayViewModel)main.Steps[2]);
     }
 

@@ -10,4 +10,8 @@
     <EmbeddedResource Include="InputData\snapshot.txt" LogicalName="Emu68Imager.Core.InputData.snapshot.txt" />
   </ItemGroup>
 
+  <ItemGroup>
+    <PackageReference Include="System.Management" Version="11.0.1" />
+  </ItemGroup>
+
 </Project>

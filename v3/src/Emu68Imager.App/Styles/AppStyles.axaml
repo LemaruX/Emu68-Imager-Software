@@ -49,6 +49,12 @@
         <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
     </Style>
 
+    <!-- A value the current imager wouldn't accept: kept, but shown with a red border. -->
+    <Style Selector="TextBox.invalid /template/ Border#PART_BorderElement">
+        <Setter Property="BorderBrush" Value="{StaticResource BadBrush}" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
+
     <!-- Cards: the white boxes that group settings -->
     <!-- Notice banner after loading or saving settings: blue, or red for a problem. -->
     <Style Selector="Border.notice">

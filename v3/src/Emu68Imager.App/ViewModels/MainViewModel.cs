@@ -6,6 +6,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Emu68Imager.Core.Disk;
 using Emu68Imager.Core.Settings;
 
 namespace Emu68Imager.App.ViewModels;
@@ -14,10 +15,16 @@ public partial class MainViewModel : ObservableObject
 {
     public IReadOnlyList<StepViewModel> Steps { get; }
 
-    public MainViewModel()
+    public MainViewModel() : this(null)
     {
-        var disk = new DiskLayoutViewModel();
+    }
+
+    /// <param name="listDisks">Lists the disks that may be written to; tests give their own.</param>
+    public MainViewModel(Func<IReadOnlyList<TargetDisk>>? listDisks)
+    {
+        var disk = new DiskLayoutViewModel(listDisks);
         var os = new AmigaOsViewModel();
+        disk.Follow(os);
         var software = new SoftwareViewModel();
         software.Follow(os);
         var display = new DisplayViewModel();

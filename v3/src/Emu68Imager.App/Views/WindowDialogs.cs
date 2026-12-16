@@ -1,0 +1,79 @@
+// The real dialogs: an OK/Cancel window, and the system's folder and save pickers.
+using System.Linq;
+using System.Threading.Tasks;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Layout;
+using Avalonia.Media;
+using Avalonia.Platform.Storage;
+using Emu68Imager.App.ViewModels;
+
+namespace Emu68Imager.App.Views;
+
+public sealed class WindowDialogs(Control owner) : IUserDialogs
+{
+    private Window? Owner => TopLevel.GetTopLevel(owner) as Window;
+
+    public async Task<bool> ConfirmAsync(string title, string message)
+    {
+        if (Owner is not { } window) return false;
+
+        var ok = new Button { Content = "OK", MinWidth = 90, IsDefault = true, HorizontalContentAlignment = HorizontalAlignment.Center };
+        ok.Classes.Add("primary");
+        var cancel = new Button { Content = "Cancel", MinWidth = 90, IsCancel = true, HorizontalContentAlignment = HorizontalAlignment.Center };
+        cancel.Classes.Add("secondary");
+
+        var dialog = new Window
+        {
+            Title = title,
+            Width = 520,
+            SizeToContent = SizeToContent.Height,
+            CanResize = false,
+            WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Background = (IBrush?)Application.Current?.FindResource("PageBrush") ?? Brushes.White,
+            Content = new StackPanel
+            {
+                Margin = new Thickness(24),
+                Spacing = 16,
+                Children =
+                {
+                    new TextBlock { Text = title, FontSize = 16, FontWeight = FontWeight.SemiBold },
+                    new TextBlock { Text = message, TextWrapping = TextWrapping.Wrap },
+                    new StackPanel
+                    {
+                        Orientation = Orientation.Horizontal, Spacing = 12, HorizontalAlignment = HorizontalAlignment.Right,
+                        Children = { cancel, ok },
+                    },
+                },
+            },
+        };
+        ok.Click += (_, _) => dialog.Close(true);
+        cancel.Click += (_, _) => dialog.Close(false);
+        return await dialog.ShowDialog<bool>(window);
+    }
+
+    public async Task<string?> PickFolderAsync(string title)
+    {
+        if (Owner is not { } window) return null;
+        var folders = await window.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title });
+        return folders.FirstOrDefault()?.TryGetLocalPath();
+    }
+
+    public async Task<string?> PickImageFileAsync()
+    {
+        if (Owner is not { } window) return null;
+        var file = await window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Save the image file as",
+            FileTypeChoices =
+            [
+                new FilePickerFileType("Virtual hard disk (.vhd)") { Patterns = ["*.vhd"] },
+                new FilePickerFileType("Disk image (.img)") { Patterns = ["*.img"] },
+            ],
+            DefaultExtension = "vhd",
+            SuggestedFileName = "Emu68.vhd",
+            ShowOverwritePrompt = true,
+        });
+        return file?.TryGetLocalPath();
+    }
+}

@@ -26,7 +26,7 @@ public class LayoutTests
     [MemberData(nameof(Cases))]
     public void Nothing_overflows_or_overlaps(int step, int width)
     {
-        var vm = new MainViewModel();
+        var vm = new MainViewModel(TestDisks.List);
         ShowEverything(vm);
         vm.CurrentStepIndex = step;
 
@@ -109,7 +109,7 @@ public class LayoutTests
     {
         vm.UpdateAvailable = true;
         vm.Notice = "Loaded the settings from a file with a rather long name.e68. The settings file writes to " +
-                    @"\\.\PhysicalDrive9, which isn't connected. Choose the disk again in step 4.";
+                    @"\disk9, which isn't connected. Choose the disk again in step 4.";
         foreach (var s in vm.Steps)
         {
             switch (s)
@@ -123,7 +123,8 @@ public class LayoutTests
                     d.SdOverclock = true;
                     break;
                 case DiskLayoutViewModel disk:
-                    disk.IsAdvanced = true;
+                    disk.SelectedDisk = disk.Disks[0];   // sets up the partitions, with Workbench's settings showing
+                    disk.Amiga!.Message = "You have 100 partitions on this disk! No more partitions can be added.";
                     break;
             }
         }

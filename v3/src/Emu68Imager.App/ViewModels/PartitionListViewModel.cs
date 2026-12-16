@@ -1,10 +1,11 @@
-// One bar and its table: the partitions of a PartitionArea, the selection shared by the bar
-// and the table, and the add, delete and remove-free-space actions. Used twice on the Disk
-// layout page: for the disk, and for the Amiga partitions inside the selected Amiga host.
+// One bar and its table: the partitions of a PartitionArea and the selection shared by the bar
+// and the table. Used twice on the Disk layout page: for the disk, and for the Amiga partitions
+// inside the selected Amiga host. Adding and deleting need the whole disk, so they are on
+// DiskLayoutViewModel.
 using System;
-using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Text.RegularExpressions;
 using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -20,21 +21,26 @@ public partial class PartitionRowViewModel(PartitionArea area, Partition partiti
     public string TypeText { get; } = typeText;
     public IBrush Swatch => new SolidColorBrush(PartitionBar.ColourOf(Partition));
 
+    // FAT32 volume names: the current imager allows letters, digits and _, at most 11.
     public string Name
     {
         get => Partition.Name;
         set
         {
-            if (value == Partition.Name || string.IsNullOrWhiteSpace(value)) return;
-            Partition.Name = value;
-            if (Partition.Amiga is { } amiga) amiga.VolumeName = value;   // an Amiga partition's name is its volume name
+            if (!CanRename || value == Partition.VolumeName) return;
+            Partition.VolumeName = value;
             area.NotifyChanged();
         }
     }
 
+    public bool CanRename => Partition.Kind == PartitionKind.Fat32 && Partition.CanRenameVolume;
+
+    // As in the current imager, a name it wouldn't accept turns the box red but is kept.
+    public bool NameIsInvalid => CanRename && !DiskFields.IsName(Partition.VolumeName, 11);
+
     public string DeviceName => Partition.Amiga?.DeviceName ?? "";
 
-    // Typed sizes like "2 GiB" or "512"; anything that is not a size puts the old one back.
+    // Typed sizes like "2 GiB" or "512" (MiB); anything that is not a size puts the old one back.
     public string SizeText
     {
         get => ByteSize.Format(Partition.SizeBytes);
@@ -45,13 +51,41 @@ public partial class PartitionRowViewModel(PartitionArea area, Partition partiti
         }
     }
 
+    public bool CanMove => Partition.CanMove;
+
     public string StartText => ByteSize.Format(Partition.StartBytes);
+
+    // Free space either side: typing a new amount moves the partition.
+    public string FreeBeforeText
+    {
+        get => ByteSize.Format(area.FreeBefore(Partition));
+        set
+        {
+            if (ByteSize.TryParse(value, out var bytes))
+                area.Move(Partition, Partition.StartBytes - area.FreeBefore(Partition) + bytes);
+            OnPropertyChanged();
+        }
+    }
+
+    public string FreeAfterText
+    {
+        get => ByteSize.Format(area.FreeAfter(Partition));
+        set
+        {
+            if (ByteSize.TryParse(value, out var bytes))
+                area.Move(Partition, Partition.StartBytes + area.FreeAfter(Partition) - bytes);
+            OnPropertyChanged();
+        }
+    }
 
     public void Refresh()
     {
         OnPropertyChanged(nameof(Name));
+        OnPropertyChanged(nameof(NameIsInvalid));
         OnPropertyChanged(nameof(DeviceName));
         OnPropertyChanged(nameof(SizeText));
+        OnPropertyChanged(nameof(FreeBeforeText));
+        OnPropertyChanged(nameof(FreeAfterText));
         OnPropertyChanged(nameof(StartText));
         OnPropertyChanged(nameof(Swatch));
     }
@@ -59,19 +93,13 @@ public partial class PartitionRowViewModel(PartitionArea area, Partition partiti
 
 public partial class PartitionListViewModel : ObservableObject
 {
-    private readonly Func<PartitionKind, string> _typeText;
-    private readonly Func<PartitionKind, string> _newName;
-    private readonly Action<Partition>? _onAdded;
+    private readonly Func<Partition, string> _typeText;
 
-    // typeText: what the Type column shows for each kind. newName: name for a new partition.
-    // onAdded: extra set-up for a new partition, such as a free device name.
-    public PartitionListViewModel(PartitionArea area, Func<PartitionKind, string> typeText,
-        Func<PartitionKind, string> newName, Action<Partition>? onAdded = null)
+    // typeText: what the Type column shows for a partition.
+    public PartitionListViewModel(PartitionArea area, Func<Partition, string> typeText)
     {
         Area = area;
         _typeText = typeText;
-        _newName = newName;
-        _onAdded = onAdded;
         area.Changed += OnAreaChanged;
         SyncRows();
         SelectedRow = Rows.FirstOrDefault();
@@ -82,19 +110,25 @@ public partial class PartitionListViewModel : ObservableObject
 
     // What is selected in the bar: a partition or free space.
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(CanDelete))]
+    [NotifyPropertyChangedFor(nameof(SelectedPartition))]
     private Segment? _selection;
+
+    public Partition? SelectedPartition => Selection?.Partition;
 
     // What is selected in the table: always a partition.
     [ObservableProperty]
     private PartitionRowViewModel? _selectedRow;
 
+    // The result of the last action, when it couldn't be done.
     [ObservableProperty]
     private string _message = "";
 
-    public bool CanDelete => Selection?.Partition is { IsDefault: false };
-
     public string FreeText => $"Free space: {ByteSize.Format(Area.FreeBytes)} of {ByteSize.Format(Area.SizeBytes)}";
+
+    /// <summary>Raised after any change to the partitions.</summary>
+    public event Action? Changed;
+
+    public void Select(Partition partition) => Selection = Area.SegmentOf(partition);
 
     // Keep the bar and the table on the same partition.
     partial void OnSelectionChanged(Segment? value)
@@ -125,7 +159,7 @@ public partial class PartitionListViewModel : ObservableObject
             _ => null,
         };
         OnPropertyChanged(nameof(FreeText));
-        OnPropertyChanged(nameof(CanDelete));
+        Changed?.Invoke();
     }
 
     private void SyncRows()
@@ -137,45 +171,32 @@ public partial class PartitionListViewModel : ObservableObject
         var existing = Rows.ToDictionary(r => r.Partition);
         Rows.Clear();
         foreach (var p in partitions)
-            Rows.Add(existing.TryGetValue(p, out var row) ? row : new PartitionRowViewModel(Area, p, _typeText(p.Kind)));
+            Rows.Add(existing.TryGetValue(p, out var row) ? row : new PartitionRowViewModel(Area, p, _typeText(p)));
         SelectedRow = Rows.FirstOrDefault(r => r.Partition == selected);
-    }
-
-    // Adds into the selected free space; or the first free space after the selected partition;
-    // or the largest free space.
-    [RelayCommand]
-    private void Add(PartitionKind kind)
-    {
-        var free = Area.Segments().Where(s => s.IsFree).ToList();
-        Segment? target = Selection is { IsFree: true } selectedFree ? selectedFree
-            : Selection?.Partition is { } p ? free.Where(s => s.StartBytes >= p.EndBytes).Select(s => (Segment?)s).FirstOrDefault()
-            : null;
-        target ??= free.OrderByDescending(s => s.SizeBytes).Select(s => (Segment?)s).FirstOrDefault();
-
-        if (target is null)
-        {
-            Message = "There is no free space. Make a partition smaller first.";
-            return;
-        }
-
-        var added = Area.Add(kind, _newName(kind), target.Value.StartBytes);
-        if (added is null)
-        {
-            Message = $"That free space is too small for a new {_typeText(kind)} partition.";
-            return;
-        }
-        _onAdded?.Invoke(added);
-        Selection = Area.SegmentOf(added);
-    }
-
-    [RelayCommand]
-    private void Delete()
-    {
-        if (Selection?.Partition is not { } partition) return;
-        if (!Area.Remove(partition))
-            Message = $"{partition.Name} is needed by the imager and can't be deleted.";
     }
 
     [RelayCommand]
     private void RemoveFreeSpace() => Area.RemoveFreeSpace();
+}
+
+/// <summary>The current imager's checks on typed names and numbers (Update-UITextbox).</summary>
+public static partial class DiskFields
+{
+    /// <summary>Letters, digits and _, at most <paramref name="maxLength"/> long.</summary>
+    public static bool IsName(string text, int maxLength) => text.Length <= maxLength && NameRegex().IsMatch(text);
+
+    /// <summary>Digits (and dots): so a negative number is refused, as in the current imager.</summary>
+    public static bool IsNumber(string text) => NumberRegex().IsMatch(text);
+
+    /// <summary>"0x" and hex digits, 8 characters in all.</summary>
+    public static bool IsHex8(string text) => text.Length == 8 && HexRegex().IsMatch(text);
+
+    [GeneratedRegex(@"^[a-zA-Z0-9_]+$")]
+    private static partial Regex NameRegex();
+
+    [GeneratedRegex(@"^[\d\.]+$")]
+    private static partial Regex NumberRegex();
+
+    [GeneratedRegex(@"^0x[0-9a-fA-F]+$")]
+    private static partial Regex HexRegex();
 }

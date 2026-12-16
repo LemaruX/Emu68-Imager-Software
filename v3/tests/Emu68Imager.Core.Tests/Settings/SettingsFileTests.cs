@@ -47,7 +47,7 @@ public class SettingsFileTests
         Assert.Equal("Home Network", file.Get("SSID"));
         Assert.Equal("p@ss word!", file.Get("WifiPassword"));
         Assert.Equal(@"C:\Amiga\OS 3.2.3", file.Get("InstallMediaLocation"));
-        Assert.Equal(@"\\.\PhysicalDrive2", file.Get("OutputPath"));
+        Assert.Equal(@"\disk2", file.Get("OutputPath"));
         Assert.True(file.GetBool("RunParallel"));
         Assert.False(file.GetBool("SDLowSpeed"));
         Assert.Equal(100, file.GetInt("SDOverClockSpeed"));

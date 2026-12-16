@@ -1,287 +1,574 @@
 // Step 4: the disk or image to write to, the disk type, and the partitions.
-// The partition rules are in Emu68Imager.Core.Disk; this only connects them to the page.
-// The disks and sizes are dummy data for now; later the disk list comes from Hst.Imager.Core.
+// The rules are in Emu68Imager.Core.Disk (taken from the current imager); this connects them to
+// the page, asks before anything is thrown away, and loads and saves the disk tables.
 using System;
 using System.Collections.Generic;
-using System.Globalization;
+using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Emu68Imager.Core.Disk;
+using Emu68Imager.Core.InputData;
 using Emu68Imager.Core.Settings;
 
 namespace Emu68Imager.App.ViewModels;
 
-/// <param name="Path">The disk's name for writing, saved as OutputPath, e.g. \\.\PhysicalDrive2.</param>
-public record DiskChoice(string Name, long SizeBytes, string Path)
+public record DiskTypeChoice(DiskType Type, string FriendlyName)
 {
-    public override string ToString() => $"{Name} · {ByteSize.Format(SizeBytes)}";
+    public override string ToString() => FriendlyName;
 }
 
-// Settings of the selected Amiga partition. Writes straight through to the partition, and
-// tells its area so the bar and table redraw.
-public partial class AmigaDetailsViewModel(Partition partition, PartitionArea area) : ObservableObject
+public record AddPositionChoice(AddPosition Value, string Label)
 {
-    private AmigaSettings S => partition.Amiga!;
-
-    public string Title => $"{partition.Name} settings";
-
-    public string DeviceName { get => S.DeviceName; set => Set(S.DeviceName, value, v => S.DeviceName = v); }
-    public string VolumeName
-    {
-        get => S.VolumeName;
-        set => Set(S.VolumeName, value, v => { S.VolumeName = v; partition.Name = v; });
-    }
-    public string DosType { get => S.DosType; set => Set(S.DosType, value, v => S.DosType = v); }
-    public string Mask { get => S.Mask; set => Set(S.Mask, value, v => S.Mask = v); }
-    public string MaxTransfer { get => S.MaxTransfer; set => Set(S.MaxTransfer, value, v => S.MaxTransfer = v); }
-    public int Buffers { get => S.Buffers; set => Set(S.Buffers, value, v => S.Buffers = v); }
-    public int Priority { get => S.Priority; set => Set(S.Priority, value, v => S.Priority = v); }
-    public bool Bootable { get => S.Bootable; set => Set(S.Bootable, value, v => S.Bootable = v); }
-    public bool Mountable { get => S.Mountable; set => Set(S.Mountable, value, v => S.Mountable = v); }
-
-    public string ImportFolderText => S.ImportFolder ?? "No folder chosen";
-    public bool HasImportFolder => S.ImportFolder is not null;
-
-    [RelayCommand]
-    private void ChooseImportFolder()
-    {
-        // Dummy: later this opens a folder picker.
-        S.ImportFolder = $"~/Amiga/Import/{partition.Name}";
-        OnPropertyChanged(nameof(ImportFolderText));
-        OnPropertyChanged(nameof(HasImportFolder));
-    }
-
-    [RelayCommand]
-    private void ClearImportFolder()
-    {
-        S.ImportFolder = null;
-        OnPropertyChanged(nameof(ImportFolderText));
-        OnPropertyChanged(nameof(HasImportFolder));
-    }
-
-    private void Set<T>(T current, T value, System.Action<T> apply, [System.Runtime.CompilerServices.CallerMemberName] string? name = null)
-    {
-        if (EqualityComparer<T>.Default.Equals(current, value)) return;
-        apply(value);
-        OnPropertyChanged(name);
-        OnPropertyChanged(nameof(Title));
-        area.NotifyChanged();
-    }
+    public override string ToString() => Label;
 }
 
 public partial class DiskLayoutViewModel : StepViewModel
 {
-    public DiskLayoutViewModel() : base(4, "Disk layout", "Set up the disk",
+    private readonly Func<IReadOnlyList<TargetDisk>> _listDisks;
+    private AmigaOsViewModel? _os;
+
+    // True while the page changes its own values (loading, or putting back a choice the user
+    // cancelled), so those changes don't ask questions or reset the disk.
+    private bool _quiet;
+
+    public DiskLayoutViewModel(Func<IReadOnlyList<TargetDisk>>? listDisks = null) : base(4, "Disk layout", "Set up the disk",
         "Choose where to write, then size the partitions. Drag the edges in a bar, or type exact sizes in the table.")
     {
-        _selectedDisk = Disks[0];
-        Rebuild();
+        _listDisks = listDisks ?? TargetDisks.List;
+        DiskTypes = DiskSetup.DiskTypes(InputDataStore.Current).Select(t => new DiskTypeChoice(t.Type, t.FriendlyName)).ToList();
+        _selectedDiskType = DiskTypes.FirstOrDefault(t => DiskSetup.DiskTypes(InputDataStore.Current)
+                                .Any(d => d.Type == t.Type && d.IsDefault))
+                            ?? DiskTypes.FirstOrDefault() ?? new DiskTypeChoice(DiskType.Mbr, "MBR");
+        _selectedAddPosition = AddPositions[0];
+        _selectedAmigaAddPosition = AddPositions[0];
+        RefreshDisks();
     }
+
+    /// <summary>Set by the page: OK/Cancel questions and pickers.</summary>
+    public IUserDialogs Dialogs { get; set; } = new NoDialogs();
+
+    /// <summary>Deleting the default Amiga partition turns off the OS install on the Amiga OS step, as in the current imager.</summary>
+    public void Follow(AmigaOsViewModel os) => _os = os;
+
+    private bool InstallOsFiles => _os?.InstallOsFiles ?? true;
+
+    private void SetInstallOsFiles(bool value)
+    {
+        if (_os is not null) _os.InstallOsFiles = value;
+    }
+
+    private static DiskSetup SetupFor(DiskType type) => DiskSetup.For(type, InputDataStore.Current);
 
     // ---- Where to write. Settings: OutputType, OutputPath ----
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(WriteToImage))]
+    [NotifyPropertyChangedFor(nameof(WriteToImage), nameof(TargetText))]
     private bool _writeToDisk = true;
 
     public bool WriteToImage => !WriteToDisk;
 
-    public IReadOnlyList<DiskChoice> Disks { get; } =
-    [
-        new("Disk 2 · SD Card (removable)", 16 * ByteSize.GiB - 300 * ByteSize.MiB, @"\\.\PhysicalDrive2"),
-        new("Disk 3 · USB Drive (removable)", 64 * ByteSize.GiB - 1 * ByteSize.GiB, @"\\.\PhysicalDrive3"),
-    ];
+    public ObservableCollection<TargetDisk> Disks { get; } = [];
+    public bool HasNoDisks => Disks.Count == 0;
 
     [ObservableProperty]
-    private DiskChoice _selectedDisk;
+    [NotifyPropertyChangedFor(nameof(TargetText))]
+    private TargetDisk? _selectedDisk;
+
+    // What is saved as OutputPath for a disk: kept from a loaded file even if that disk isn't connected.
+    private string _diskPath = "";
 
     [ObservableProperty]
-    private string _imagePath = "~/Emu68/Emu68Imager.img";
+    private string _imagePath = "";
 
     [ObservableProperty]
-    private string _imageSizeText = "8 GiB";
+    private string _imageSizeText = "";
+
+    [ObservableProperty]
+    private string _imageMessage = "";
+
+    // As in the current imager, an image's size is set once; resetting the disk frees it again.
+    public bool ImageSizeIsSet => WriteToImage && Layout is not null;
+    public bool CanSetImageSize => WriteToImage && Layout is null;
+
+    // OutputType as loaded, written back until a disk or image is chosen.
+    private string _loadedOutputType = "";
+
+    public string TargetText => Layout is null
+        ? (WriteToDisk ? "Choose a disk to set up its partitions." : "Set the image size to set up its partitions.")
+        : $"Total size: {ByteSize.Format(Layout.DiskSizeBytes)}";
 
     [RelayCommand]
     private void RefreshDisks()
     {
-        // Later: list the disks again with Hst.Imager.Core.
+        var keep = SelectedDisk?.OutputPath ?? _diskPath;
+        var disks = _listDisks();
+        RunQuietly(() =>
+        {
+            Disks.Clear();
+            foreach (var d in disks) Disks.Add(d);
+            SelectedDisk = Disks.FirstOrDefault(d => string.Equals(d.OutputPath, keep, StringComparison.OrdinalIgnoreCase));
+        });
+        OnPropertyChanged(nameof(HasNoDisks));
     }
 
-    partial void OnWriteToDiskChanged(bool value) => Rebuild();
-    partial void OnSelectedDiskChanged(DiskChoice value) => Rebuild();
-
-    partial void OnImageSizeTextChanged(string value)
+    partial void OnWriteToDiskChanged(bool value)
     {
-        if (ByteSize.TryParse(value, out var bytes) && bytes >= ByteSize.GiB) Rebuild();
+        OnPropertyChanged(nameof(ImageSizeIsSet));
+        OnPropertyChanged(nameof(CanSetImageSize));
+        if (_quiet || Layout is null) return;
+        _ = ConfirmThen("Changing Output Device",
+            "You are about to change the output device but you have already started setting up the disk. " +
+            "This will reset the disk set up. Please confirm you wish to do this.",
+            ok: () =>
+            {
+                RunQuietly(() => SelectedDisk = null);
+                _diskPath = "";
+                ImagePath = "";
+                SetLayout(null);
+                SetInstallOsFiles(true);
+            },
+            cancel: () => RunQuietly(() => WriteToDisk = !value));
     }
 
-    private long TargetSizeBytes =>
-        WriteToDisk ? SelectedDisk.SizeBytes
-        : ByteSize.TryParse(ImageSizeText, out var bytes) && bytes >= ByteSize.GiB ? bytes : 8 * ByteSize.GiB;
+    partial void OnSelectedDiskChanged(TargetDisk? oldValue, TargetDisk? newValue)
+    {
+        if (_quiet || newValue is null) return;
+        if (Layout is null)
+        {
+            _diskPath = newValue.OutputPath;
+            SetLayout(DiskLayout.CreateDefault(SetupFor(DiskType), newValue.SizeBytes));
+            return;
+        }
+        // The same partitions on the new disk, if they fit.
+        if (Layout.TryChangeDiskSize(newValue.SizeBytes, out var changed))
+        {
+            _diskPath = newValue.OutputPath;
+            SetLayout(changed);
+            return;
+        }
+        _ = ConfirmThen("Disk Too Small",
+            $"The partitions you have set up don't fit on {newValue.FriendlyName}. To use this disk the disk set up will be reset. " +
+            "Please confirm you wish to do this.",
+            ok: () =>
+            {
+                _diskPath = newValue.OutputPath;
+                SetLayout(DiskLayout.CreateDefault(SetupFor(DiskType), newValue.SizeBytes));
+            },
+            cancel: () => RunQuietly(() => SelectedDisk = oldValue));
+    }
 
-    public string TargetText => $"Total size: {ByteSize.Format(TargetSizeBytes)}";
+    [RelayCommand]
+    private async Task ChooseImagePath()
+    {
+        if (await Dialogs.PickImageFileAsync() is { } path) ImagePath = path;
+    }
 
-    // ---- Disk type and mode. Setting: DiskType ----
+    [RelayCommand]
+    private void SetImageSize()
+    {
+        ImageMessage = "";
+        if (string.IsNullOrWhiteSpace(ImageSizeText))
+        {
+            ImageMessage = "No value entered!";
+            return;
+        }
+        if (!ByteSize.TryParse(ImageSizeText, out var bytes) || bytes <= 0)
+        {
+            ImageMessage = "Size of image must be a number!";
+            return;
+        }
+        var layout = DiskLayout.CreateDefault(SetupFor(DiskType), bytes);
+        if (!layout.AmigaPartitions.Any())
+        {
+            ImageMessage = "The image is too small for the default partitions.";
+            return;
+        }
+        ImageSizeText = ByteSize.Format(bytes);
+        SetLayout(layout);
+    }
 
-    public IReadOnlyList<string> DiskTypes { get; } = ["MBR", "GPT"];
+    // ---- Disk type. Setting: DiskType ----
+
+    public IReadOnlyList<DiskTypeChoice> DiskTypes { get; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(DiskTypeHelp))]
-    private int _diskTypeIndex;
+    [NotifyPropertyChangedFor(nameof(DiskType), nameof(DiskTypeHelp))]
+    private DiskTypeChoice _selectedDiskType;
 
-    public DiskType DiskType => DiskTypeIndex == 1 ? DiskType.Gpt : DiskType.Mbr;
+    public DiskType DiskType => SelectedDiskType.Type;
 
     public string DiskTypeHelp => DiskType == DiskType.Mbr
         ? "MBR works on every Raspberry Pi. Amiga partitions go inside ID 76 partitions."
-        : "GPT allows more and larger partitions. Amiga partitions go inside Amiga host partitions.";
+        : "GPT allows more partitions. Amiga partitions go inside Amiga partitions on the disk.";
 
-    partial void OnDiskTypeIndexChanged(int value) => Rebuild();
-
-    // Simple shows the default partitions only; Advanced adds, deletes and edits every setting.
-    [ObservableProperty]
-    private bool _isAdvanced;
-
-    public bool IsSimple
+    partial void OnSelectedDiskTypeChanged(DiskTypeChoice? oldValue, DiskTypeChoice newValue)
     {
-        get => !IsAdvanced;
-        set => IsAdvanced = !value;
+        if (_quiet) return;
+        if (Layout is null || Layout.Type == newValue.Type) return;
+        long size = Layout.DiskSizeBytes;
+        _ = ConfirmThen("Changing Disk Type",
+            "You are changing disk types but have already started setting up the disk. This will reset the set up. " +
+            "Please confirm you wish to do this.",
+            ok: () => SetLayout(DiskLayout.CreateDefault(SetupFor(newValue.Type), size)),
+            cancel: () => RunQuietly(() => SelectedDiskType = oldValue ?? newValue));
     }
 
-    partial void OnIsAdvancedChanged(bool value) => OnPropertyChanged(nameof(IsSimple));
+    [RelayCommand]
+    private Task Reset() => ConfirmThen("About to reset Disks",
+        "You are about to reset the disk set up. Please confirm you wish to do this.",
+        ok: () =>
+        {
+            // A disk gets the default partitions again; an image's size can be set again.
+            SetLayout(WriteToDisk && SelectedDisk is { } disk ? DiskLayout.CreateDefault(SetupFor(DiskType), disk.SizeBytes) : null);
+            SetInstallOsFiles(true);
+        },
+        cancel: () => { });
 
-    // ---- Partitions ----
+    // ---- The partitions ----
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasLayout), nameof(TargetText), nameof(ImageSizeIsSet), nameof(CanSetImageSize))]
+    private DiskLayout? _layout;
+
+    public bool HasLayout => Layout is not null;
 
     [ObservableProperty]
     private PartitionListViewModel? _disk;
 
-    // The Amiga partitions inside the Amiga host chosen in the disk bar.
+    // The Amiga partitions inside the Amiga partition chosen in the disk bar.
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(AmigaTitle), nameof(HasAmiga))]
+    [NotifyPropertyChangedFor(nameof(HasAmiga), nameof(AmigaTitle))]
     private PartitionListViewModel? _amiga;
 
     private Partition? _amigaHost;
 
     public bool HasAmiga => Amiga is not null;
-    public string AmigaTitle => _amigaHost is null ? "" : $"Amiga partitions inside {_amigaHost.Name} ({HostTypeText})";
+
+    public string AmigaTitle => _amigaHost is null ? "" : $"Amiga partitions inside {HostText}";
+
+    private string HostText => DiskType == DiskType.Mbr ? "the ID 76 partition" : "the Amiga partition";
 
     [ObservableProperty]
-    private AmigaDetailsViewModel? _amigaDetails;
+    private AmigaPartitionViewModel? _amigaDetails;
 
-    public string HostTypeText => DiskType == DiskType.Mbr ? "ID 76" : "Amiga host";
-
-    private void Rebuild()
+    private void SetLayout(DiskLayout? layout)
     {
-        if (Disk is not null) Disk.PropertyChanged -= OnDiskSelectionChanged;
+        if (Disk is not null)
+        {
+            Disk.PropertyChanged -= OnDiskSelectionChanged;
+            Disk.Changed -= OnDiskChanged;
+        }
+        if (layout is not null && layout.Type != DiskType)
+            RunQuietly(() => SelectedDiskType = DiskTypes.FirstOrDefault(t => t.Type == layout.Type) ?? SelectedDiskType);
 
-        var layout = DiskLayout.CreateDefault(DiskType, TargetSizeBytes);
-        Disk = new PartitionListViewModel(layout.Area, DiskTypeText, NewDiskPartitionName);
-        Disk.PropertyChanged += OnDiskSelectionChanged;
-        ShowAmigaHost(layout.Area.Partitions.FirstOrDefault(p => p.Kind == PartitionKind.AmigaHost));
-        OnPropertyChanged(nameof(TargetText));
-        OnPropertyChanged(nameof(HostTypeText));
+        Layout = layout;
+        Disk = layout is null ? null : new PartitionListViewModel(layout.Area, TypeText);
+        if (Disk is not null)
+        {
+            Disk.PropertyChanged += OnDiskSelectionChanged;
+            Disk.Changed += OnDiskChanged;
+        }
+        AddTypes = layout?.Setup.UserAddable.ToList() ?? [];
+        SelectedAddType = AddTypes.FirstOrDefault(t => t.DefaultUserAdd) ?? AddTypes.FirstOrDefault();
+        ShowAmigaHost(layout?.AmigaHosts.FirstOrDefault());
+        UpdateAddHints();
     }
+
+    private static string TypeText(Partition p) => p.Code switch
+    {
+        "ID76" => "ID 76 (Amiga)",
+        "System" => "Emu68 boot (FAT32)",
+        "Data" => "FAT32",
+        "Amiga" when p.Kind == PartitionKind.AmigaHost => "Amiga",
+        _ => p.Code,
+    };
 
     private void OnDiskSelectionChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        // Choosing an Amiga host in the disk bar shows its Amiga partitions. Choosing anything
-        // else keeps the last one showing.
-        if (e.PropertyName == nameof(PartitionListViewModel.Selection) &&
-            Disk?.Selection?.Partition is { Kind: PartitionKind.AmigaHost } host && host != _amigaHost)
+        if (e.PropertyName != nameof(PartitionListViewModel.Selection)) return;
+        // Choosing an Amiga host in the disk bar shows its Amiga partitions; anything else keeps
+        // the last one showing.
+        if (Disk?.SelectedPartition is { Kind: PartitionKind.AmigaHost } host && host != _amigaHost)
             ShowAmigaHost(host);
+        UpdateAddHints();
+    }
 
+    private void OnDiskChanged()
+    {
         // A deleted Amiga host takes its Amiga partitions with it.
-        if (_amigaHost is not null && Disk is not null && !Disk.Area.Partitions.Contains(_amigaHost))
-            ShowAmigaHost(Disk.Area.Partitions.FirstOrDefault(p => p.Kind == PartitionKind.AmigaHost));
+        if (_amigaHost is not null && Layout is not null && !Layout.Area.Partitions.Contains(_amigaHost))
+            ShowAmigaHost(Layout.AmigaHosts.FirstOrDefault());
+        OnPropertyChanged(nameof(TargetText));
+        UpdateAddHints();
     }
 
     private void ShowAmigaHost(Partition? host)
     {
-        if (Amiga is not null) Amiga.PropertyChanged -= OnAmigaSelectionChanged;
+        if (Amiga is not null)
+        {
+            Amiga.PropertyChanged -= OnAmigaSelectionChanged;
+            Amiga.Changed -= UpdateAddHints;
+        }
         _amigaHost = host;
-        Amiga = host?.Children is { } children
-            ? new PartitionListViewModel(children, _ => "Amiga", _ => NewAmigaName(children), p => SetUpNewAmiga(p, children))
-            : null;
-        if (Amiga is not null) Amiga.PropertyChanged += OnAmigaSelectionChanged;
+        Amiga = host?.Children is { } children ? new PartitionListViewModel(children, _ => "Amiga") : null;
+        if (Amiga is not null)
+        {
+            Amiga.PropertyChanged += OnAmigaSelectionChanged;
+            Amiga.Changed += UpdateAddHints;
+        }
         UpdateAmigaDetails();
         OnPropertyChanged(nameof(AmigaTitle));
     }
 
     private void OnAmigaSelectionChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(PartitionListViewModel.SelectedRow)) UpdateAmigaDetails();
+        if (e.PropertyName != nameof(PartitionListViewModel.SelectedRow)) return;
+        UpdateAmigaDetails();
+        UpdateAddHints();
     }
 
-    private void UpdateAmigaDetails() =>
-        AmigaDetails = Amiga?.SelectedRow?.Partition is { Amiga: not null } p ? new AmigaDetailsViewModel(p, Amiga.Area) : null;
-
-    private string DiskTypeText(PartitionKind kind) => kind switch
+    private void UpdateAmigaDetails()
     {
-        PartitionKind.Fat32 => "FAT32",
-        _ => HostTypeText,
-    };
-
-    private string NewDiskPartitionName(PartitionKind kind) =>
-        UniqueName(Disk!.Area, kind == PartitionKind.Fat32 ? "FAT32 " : "Amiga ");
-
-    private static string NewAmigaName(PartitionArea area) => UniqueName(area, "Work");
-
-    // First unused name of the form "Work2", "Work3"...
-    private static string UniqueName(PartitionArea area, string prefix)
-    {
-        var names = area.Partitions.Select(p => p.Name).ToHashSet();
-        for (int i = 2; ; i++)
-            if (!names.Contains($"{prefix}{i}")) return $"{prefix}{i}";
-    }
-
-    // Gives a new Amiga partition the first free device name (DH0, DH1...).
-    private static void SetUpNewAmiga(Partition partition, PartitionArea area)
-    {
-        var used = area.Partitions.Where(p => p != partition).Select(p => p.Amiga?.DeviceName).ToHashSet();
-        for (int i = 0; ; i++)
+        if (Amiga?.SelectedRow?.Partition is { Amiga: not null } p)
         {
-            if (used.Contains($"DH{i}")) continue;
-            partition.Amiga!.DeviceName = $"DH{i}";
-            partition.Amiga.VolumeName = partition.Name;
-            partition.Amiga.Priority = -1;
-            area.NotifyChanged();
+            if (AmigaDetails?.Partition != p) AmigaDetails = new AmigaPartitionViewModel(p, Amiga.Area, () => Dialogs);
+        }
+        else AmigaDetails = null;
+    }
+
+    // ---- Adding partitions ----
+
+    public IReadOnlyList<AddPositionChoice> AddPositions { get; } =
+    [
+        new(AddPosition.AtEnd, "At end of disk"),
+        new(AddPosition.LeftOfSelected, "Left of selected partition"),
+        new(AddPosition.RightOfSelected, "Right of selected partition"),
+    ];
+
+    [ObservableProperty]
+    private IReadOnlyList<PartitionTypeInfo> _addTypes = [];
+
+    [ObservableProperty]
+    private PartitionTypeInfo? _selectedAddType;
+
+    [ObservableProperty]
+    private AddPositionChoice _selectedAddPosition;
+
+    [ObservableProperty]
+    private string _addSizeText = "";
+
+    [ObservableProperty]
+    private string _addHint = "";
+
+    [ObservableProperty]
+    private AddPositionChoice _selectedAmigaAddPosition;
+
+    [ObservableProperty]
+    private string _amigaAddSizeText = "";
+
+    [ObservableProperty]
+    private string _amigaAddHint = "";
+
+    partial void OnSelectedAddTypeChanged(PartitionTypeInfo? value) => UpdateAddHints();
+    partial void OnSelectedAddPositionChanged(AddPositionChoice value) => UpdateAddHints();
+    partial void OnSelectedAmigaAddPositionChanged(AddPositionChoice value) => UpdateAddHints();
+
+    // What can be added where, shown next to the size box.
+    private void UpdateAddHints()
+    {
+        AddHint = Layout is null || SelectedAddType is null ? ""
+            : Layout.SizesForNew(SelectedAddType, SelectedAddPosition.Value, Disk?.SelectedPartition) is { } sizes
+                ? $"From {ByteSize.Format(sizes.Minimum)} to {ByteSize.Format(sizes.Maximum)}"
+                : Layout.CanAddDiskPartition(SelectedAddType, SelectedAddPosition.Value, Disk?.SelectedPartition) ?? "";
+        AmigaAddHint = Layout is null || _amigaHost is null ? ""
+            : Layout.SizesForNew(_amigaHost, SelectedAmigaAddPosition.Value, Amiga?.SelectedPartition) is { } amigaSizes
+                ? $"From {ByteSize.Format(amigaSizes.Minimum)} to {ByteSize.Format(amigaSizes.Maximum)}"
+                : Layout.CanAddAmigaPartition(_amigaHost, SelectedAmigaAddPosition.Value, Amiga?.SelectedPartition) ?? "";
+    }
+
+    [RelayCommand]
+    private void AddDiskPartition()
+    {
+        if (Layout is null || Disk is null || SelectedAddType is not { } type) return;
+        var position = SelectedAddPosition.Value;
+        var selected = Disk.SelectedPartition;
+        if (Layout.CanAddDiskPartition(type, position, selected) is { } why)
+        {
+            Disk.Message = why;
             return;
         }
+        if (!TrySize(AddSizeText, Layout.SizesForNew(type, position, selected)!.Value.Maximum, out var size, out var problem))
+        {
+            Disk.Message = problem;
+            return;
+        }
+        if (Layout.AddDiskPartition(type, position, selected, size) is { } added)
+        {
+            AddSizeText = "";
+            Disk.Select(added);
+        }
     }
 
-    // The partitions in a settings file are kept as they are for now: the page shows the
-    // default layout for the disk, and saving writes the file's partitions back unchanged.
+    [RelayCommand]
+    private void AddAmigaPartition()
+    {
+        if (Layout is null || Amiga is null || _amigaHost is not { } host) return;
+        var position = SelectedAmigaAddPosition.Value;
+        var selected = Amiga.SelectedPartition;
+        if (Layout.CanAddAmigaPartition(host, position, selected) is { } why)
+        {
+            Amiga.Message = why;
+            return;
+        }
+        if (!TrySize(AmigaAddSizeText, Layout.SizesForNew(host, position, selected)!.Value.Maximum, out var size, out var problem))
+        {
+            Amiga.Message = problem;
+            return;
+        }
+        if (Layout.AddAmigaPartition(host, position, selected, size) is { } added)
+        {
+            AmigaAddSizeText = "";
+            Amiga.Select(added);
+        }
+    }
+
+    // An empty box means as large as possible.
+    private static bool TrySize(string text, long largest, out long size, out string problem)
+    {
+        problem = "";
+        size = largest;
+        if (string.IsNullOrWhiteSpace(text)) return true;
+        if (ByteSize.TryParse(text, out size) && size > 0) return true;
+        problem = "The size must be a number, such as 2 GiB or 512 MiB.";
+        return false;
+    }
+
+    // ---- Deleting partitions ----
+
+    private const string NoOsWarning =
+        "If you really want to do this you will not be installing ANY OS files!\n\n" +
+        "All currently selected Workbench install files, and user selected packages will be unselected. If you change your " +
+        "mind after deleting and want to create an image with an installed OS you will need to reset the disk (press " +
+        "\"Reset disk set up\") and choose them again.\n\nPress OK to continue otherwise cancel.";
+
+    [RelayCommand]
+    private async Task DeleteDiskPartition()
+    {
+        if (Layout is null || Disk is null) return;
+        if (Disk.SelectedPartition is not { } partition)
+        {
+            Disk.Message = "No partition is selected!";
+            return;
+        }
+        if (!partition.CanDelete)
+        {
+            Disk.Message = $"{(DiskType == DiskType.Mbr ? "MBR" : "GPT")} Partition is default partition. Cannot delete.";
+            return;
+        }
+
+        // The current imager asks only while the OS is to be installed.
+        bool removesWorkbench = DiskLayout.DeletingRemovesWorkbench(partition) && InstallOsFiles;
+        if (removesWorkbench)
+        {
+            var which = DiskType == DiskType.Mbr ? "default ID 0x76 Amiga Partition" : "default Amiga Partition";
+            if (!await Dialogs.ConfirmAsync("Deleting Default Amiga Partition",
+                    $"You have selected the {which} for deletion! {NoOsWarning}")) return;
+        }
+        if (Layout.Delete(partition) && removesWorkbench) SetInstallOsFiles(false);
+    }
+
+    [RelayCommand]
+    private async Task DeleteAmigaPartition()
+    {
+        if (Amiga is null) return;
+        if (Amiga.SelectedPartition is not { } partition)
+        {
+            Amiga.Message = "No partition is selected!";
+            return;
+        }
+
+        // The current imager asks about the default Workbench partition every time.
+        bool removesWorkbench = DiskLayout.DeletingRemovesWorkbench(partition);
+        if (removesWorkbench && !await Dialogs.ConfirmAsync("Default Amiga partition selected for deletion",
+                $"You have selected the default Amiga Partition for deletion! {NoOsWarning}")) return;
+
+        if (!Amiga.Area.Remove(partition))
+        {
+            Amiga.Message = "Amiga Partition cannot be deleted.";
+            return;
+        }
+        if (removesWorkbench) SetInstallOsFiles(false);
+    }
+
+    // ---- Helpers ----
+
+    private async Task ConfirmThen(string title, string message, Action ok, Action cancel)
+    {
+        if (await Dialogs.ConfirmAsync(title, message)) ok();
+        else cancel();
+    }
+
+    private void RunQuietly(Action action)
+    {
+        bool was = _quiet;
+        _quiet = true;
+        try { action(); }
+        finally { _quiet = was; }
+    }
+
+    // ---- Settings files ----
+
     public override void LoadSettings(SettingsFile file, ICollection<string> warnings)
     {
-        var diskType = file.Get("DiskType");
-        if (string.Equals(diskType, "GPT", StringComparison.OrdinalIgnoreCase)) DiskTypeIndex = 1;
-        else if (string.Equals(diskType, "MBR", StringComparison.OrdinalIgnoreCase)) DiskTypeIndex = 0;
-
-        var outputType = file.Get("OutputType");
+        _loadedOutputType = file.Get("OutputType") ?? "";
+        var diskType = file.Get("DiskType") ?? "";
         var path = file.Get("OutputPath") ?? "";
-        if (string.Equals(outputType, "Image", StringComparison.OrdinalIgnoreCase))
+        var layout = DiskLayout.Load(file, SetupFor);
+
+        RunQuietly(() =>
         {
-            if (long.TryParse(file.GptMbrDisk.Rows.FirstOrDefault()?["DiskSizeBytes"], NumberStyles.Integer,
-                    CultureInfo.InvariantCulture, out var size) && size > 0)
-                ImageSizeText = ByteSize.Format(size);
-            if (path.Length > 0) ImagePath = path;
-            WriteToDisk = false;
-        }
-        else if (string.Equals(outputType, "Disk", StringComparison.OrdinalIgnoreCase))
-        {
-            WriteToDisk = true;
-            var disk = Disks.FirstOrDefault(d => string.Equals(d.Path, path, StringComparison.OrdinalIgnoreCase));
-            if (disk is not null)
+            if (DiskTypes.FirstOrDefault(t => string.Equals(t.Type == DiskType.Gpt ? "GPT" : "MBR", diskType,
+                    StringComparison.OrdinalIgnoreCase)) is { } type)
+                SelectedDiskType = type;
+
+            ImageMessage = "";
+            if (string.Equals(_loadedOutputType, "Image", StringComparison.OrdinalIgnoreCase))
+            {
+                WriteToDisk = false;
+                SelectedDisk = null;
+                _diskPath = "";
+                ImagePath = path;
+                ImageSizeText = layout is null ? "" : ByteSize.Format(layout.DiskSizeBytes);
+            }
+            else
+            {
+                WriteToDisk = true;
+                _diskPath = path;
+                RefreshDisks();
+                var disk = Disks.FirstOrDefault(d => string.Equals(d.OutputPath, path, StringComparison.OrdinalIgnoreCase));
+                if (disk is not null && layout is not null && disk.SizeBytes < layout.DiskSizeBytes)
+                {
+                    warnings.Add("The SD card you used is not available. Cannot import disk!");
+                    layout = null;
+                }
+                else if (disk is null && path.Length > 0)
+                {
+                    warnings.Add($"The settings file writes to {path}, which isn't connected. Choose the disk again in step 4.");
+                }
                 SelectedDisk = disk;
-            else if (path.Length > 0)
-                warnings.Add($"The settings file writes to {path}, which isn't connected. Choose the disk again in step 4.");
-        }
+            }
+            SetLayout(layout);
+        });
     }
 
     public override void SaveSettings(SettingsFile file)
     {
+        bool chosen = Layout is not null || _diskPath.Length > 0 || ImagePath.Length > 0;
         file.Set("DiskType", DiskType == DiskType.Gpt ? "GPT" : "MBR");
-        file.Set("OutputType", WriteToDisk ? "Disk" : "Image");
-        file.Set("OutputPath", WriteToDisk ? SelectedDisk.Path : ImagePath);
+        file.Set("OutputType", chosen ? (WriteToDisk ? "Disk" : "Image") : _loadedOutputType);
+        file.Set("OutputPath", WriteToDisk ? _diskPath : ImagePath);
+        DiskLayout.Save(Layout, file);
     }
 }

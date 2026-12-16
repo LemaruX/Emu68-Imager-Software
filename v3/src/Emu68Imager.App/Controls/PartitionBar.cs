@@ -2,8 +2,8 @@
 // Used for the whole disk and for the Amiga partitions inside an Amiga host.
 //
 //  - Click a partition or free space to select it (Selection is two-way, so the table follows).
-//  - Drag the right edge of a partition to resize it, or drag the middle to move it into
-//    free space either side.
+//  - Drag either edge of a partition to resize it (the left edge only where the partition may
+//    start elsewhere), or drag the middle to move it into free space either side.
 //  - Small partitions are drawn at least MinSegmentWidth wide so they can still be seen and
 //    clicked; the other segments share the rest of the width by size.
 //
@@ -146,7 +146,7 @@ public class PartitionBar : Control
         (PartitionKind.Fat32, false) => Color.Parse("#F3C677"),
         (PartitionKind.AmigaHost, true) => Color.Parse("#2F63DB"),
         (PartitionKind.AmigaHost, false) => Color.Parse("#7A9BEA"),
-        (PartitionKind.Amiga, _) when partition.Amiga?.Bootable == true => Color.Parse("#1F9D8F"),
+        (PartitionKind.Amiga, _) when partition.Amiga?.IsBootable == true => Color.Parse("#1F9D8F"),
         _ => Color.Parse("#5DBB8A"),
     };
 
@@ -213,7 +213,7 @@ public class PartitionBar : Control
 
     // ---- Mouse ----
 
-    private enum DragMode { None, Pending, Resize, Move }
+    private enum DragMode { None, Pending, Resize, ResizeStart, Move }
 
     private DragMode _drag;
     private Partition? _dragPartition;
@@ -221,10 +221,18 @@ public class PartitionBar : Control
     private long _dragStartValue;
     private double _bytesPerPixel;
 
-    // The partition whose right edge is under x, if any.
-    private Partition? EdgeAt(List<Placed> layout, double x) =>
-        layout.Where(p => p.Segment.Partition is not null && Math.Abs(x - p.Right) <= GrabDistance)
-              .Select(p => p.Segment.Partition).FirstOrDefault();
+    // The partition edge under x, if any: a right edge, or a left edge the partition may move.
+    // Where two partitions touch, the left half of the grab area is the left one's right edge.
+    private (Partition Partition, bool IsStart)? EdgeAt(List<Placed> layout, double x)
+    {
+        foreach (var p in layout)
+        {
+            if (p.Segment.Partition is not { } partition) continue;
+            if (x <= p.Right && p.Right - x <= GrabDistance) return (partition, false);
+            if (x >= p.X && x - p.X <= GrabDistance && partition.CanResizeStart) return (partition, true);
+        }
+        return null;
+    }
 
     private Placed? SegmentAt(List<Placed> layout, double x) =>
         layout.Where(p => x >= p.X && x < p.Right).Select(p => (Placed?)p).FirstOrDefault()
@@ -240,10 +248,10 @@ public class PartitionBar : Control
         double x = e.GetPosition(this).X;
         bool left = e.GetCurrentPoint(this).Properties.IsLeftButtonPressed;
 
-        if (left && IsEditable && EdgeAt(layout, x) is { } edge)
+        if (left && IsEditable && EdgeAt(layout, x) is var (edge, isStart))
         {
             Selection = area.SegmentOf(edge);
-            Begin(DragMode.Resize, edge, x, edge.SizeBytes, e);
+            Begin(isStart ? DragMode.ResizeStart : DragMode.Resize, edge, x, edge.SizeBytes, e);
             return;
         }
 
@@ -287,8 +295,12 @@ public class PartitionBar : Control
         }
 
         long delta = (long)(dx * _bytesPerPixel);
-        if (_drag == DragMode.Resize) area.Resize(_dragPartition, _dragStartValue + delta);
-        else area.Move(_dragPartition, _dragStartValue + delta);
+        switch (_drag)
+        {
+            case DragMode.Resize: area.Resize(_dragPartition, _dragStartValue + delta); break;
+            case DragMode.ResizeStart: area.ResizeFromStart(_dragPartition, _dragStartValue - delta); break;
+            default: area.Move(_dragPartition, _dragStartValue + delta); break;
+        }
 
         Selection = area.SegmentOf(_dragPartition);
     }

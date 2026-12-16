@@ -33,7 +33,7 @@ public sealed class SettingsLoadSaveTests : IDisposable
     [Fact]
     public void A_file_loaded_and_saved_without_changes_comes_out_byte_for_byte()
     {
-        var vm = new MainViewModel();
+        var vm = new MainViewModel(TestDisks.List);
 
         Assert.True(vm.LoadSettings(Fixture("full-setup.e68")));
         Assert.True(vm.SaveSettings(TempFile()));
@@ -44,7 +44,7 @@ public sealed class SettingsLoadSaveTests : IDisposable
     [Fact]
     public void Loading_shows_the_settings_on_every_page()
     {
-        var vm = new MainViewModel();
+        var vm = new MainViewModel(TestDisks.List);
         vm.LoadSettings(Fixture("full-setup.e68"));
 
         var os = Step<AmigaOsViewModel>(vm);
@@ -78,8 +78,11 @@ public sealed class SettingsLoadSaveTests : IDisposable
 
         var disk = Step<DiskLayoutViewModel>(vm);
         Assert.True(disk.WriteToDisk);
-        Assert.Equal(@"\\.\PhysicalDrive2", disk.SelectedDisk.Path);
+        Assert.Equal(TestDisks.SdCard, disk.SelectedDisk);
         Assert.Equal(DiskType.Mbr, disk.DiskType);
+        Assert.Equal(["EMU68BOOT", "ID 76", "SHARED"], disk.Disk!.Rows.Select(r => r.Name));
+        Assert.Equal(["Workbench", "Work"], disk.Amiga!.Rows.Select(r => r.Name));
+        Assert.Equal(@"C:\Amiga\My Files", disk.Amiga.Rows[1].Partition.ImportedFilesPath);
 
         Assert.False(vm.NoticeIsError);
         Assert.Equal("Loaded the settings from full-setup.e68.", vm.Notice);
@@ -88,7 +91,7 @@ public sealed class SettingsLoadSaveTests : IDisposable
     [Fact]
     public void Changes_on_the_pages_are_saved()
     {
-        var vm = new MainViewModel();
+        var vm = new MainViewModel(TestDisks.List);
         vm.LoadSettings(Fixture("full-setup.e68"));
 
         var software = Step<SoftwareViewModel>(vm);
@@ -101,7 +104,7 @@ public sealed class SettingsLoadSaveTests : IDisposable
         display.SelectedPiScreenMode = display.PiScreenModes.Single(m => m.Value == "Custom");
         display.CustomWidth = "1280";
         var disk = Step<DiskLayoutViewModel>(vm);
-        disk.DiskTypeIndex = 1;
+        disk.SelectedDiskType = disk.DiskTypes.Single(t => t.Type == DiskType.Gpt);
         disk.WriteToDisk = false;
         disk.ImagePath = "/home/amiga/pistorm.img";
         vm.SaveSettings(TempFile());
@@ -126,7 +129,7 @@ public sealed class SettingsLoadSaveTests : IDisposable
     [Fact]
     public void Switched_off_options_keep_their_numbers_in_the_file()
     {
-        var vm = new MainViewModel();
+        var vm = new MainViewModel(TestDisks.List);
         vm.LoadSettings(Fixture("full-setup.e68"));
 
         var display = Step<DisplayViewModel>(vm);
@@ -148,7 +151,7 @@ public sealed class SettingsLoadSaveTests : IDisposable
         var path = FixtureWith(("NetworkStack", "AmiTCP"), ("KickstartVersiontoUse", "3.1.4"),
             ("KickstartVersiontoUseFriendlyName", "Workbench 3.1.4"), ("SelectedIconSet", "Coloricons"));
 
-        var vm = new MainViewModel();
+        var vm = new MainViewModel(TestDisks.List);
         vm.LoadSettings(path);
         vm.SaveSettings(TempFile());
 
@@ -164,12 +167,25 @@ public sealed class SettingsLoadSaveTests : IDisposable
     [Fact]
     public void A_disk_that_isnt_connected_is_reported()
     {
-        var vm = new MainViewModel();
+        var vm = new MainViewModel(TestDisks.List);
 
-        vm.LoadSettings(FixtureWith(("OutputPath", @"\\.\PhysicalDrive9")));
+        vm.LoadSettings(FixtureWith(("OutputPath", @"\disk9")));
 
         Assert.False(vm.NoticeIsError);
-        Assert.Contains(@"\\.\PhysicalDrive9, which isn't connected", vm.Notice);
+        Assert.Contains(@"\disk9, which isn't connected", vm.Notice);
+        // As in the current imager, the partitions are still loaded.
+        Assert.True(Step<DiskLayoutViewModel>(vm).HasLayout);
+    }
+
+    [Fact]
+    public void A_disk_now_smaller_than_the_saved_one_is_not_imported()
+    {
+        var vm = new MainViewModel(TestDisks.List);
+
+        vm.LoadSettings(FixtureWith(("OutputPath", @"\disk3")));
+
+        Assert.Contains("The SD card you used is not available. Cannot import disk!", vm.Notice);
+        Assert.False(Step<DiskLayoutViewModel>(vm).HasLayout);
     }
 
     [Fact]
@@ -177,7 +193,7 @@ public sealed class SettingsLoadSaveTests : IDisposable
     {
         var path = TempFile("notes.e68");
         File.WriteAllText(path, "Just some notes", Encoding.UTF8);
-        var vm = new MainViewModel();
+        var vm = new MainViewModel(TestDisks.List);
         var ssidBefore = Step<SoftwareViewModel>(vm).Ssid;
 
         Assert.False(vm.LoadSettings(path));
@@ -190,7 +206,7 @@ public sealed class SettingsLoadSaveTests : IDisposable
     [Fact]
     public void A_file_saved_without_loading_one_is_a_valid_settings_file()
     {
-        var vm = new MainViewModel();
+        var vm = new MainViewModel(TestDisks.List);
         Step<SoftwareViewModel>(vm).WifiPassword = "semi;colon";
 
         Assert.True(vm.SaveSettings(TempFile()));
@@ -206,7 +222,7 @@ public sealed class SettingsLoadSaveTests : IDisposable
     [Fact]
     public void A_new_settings_file_gets_a_row_for_every_package()
     {
-        var vm = new MainViewModel();
+        var vm = new MainViewModel(TestDisks.List);
         var software = Step<SoftwareViewModel>(vm);
         software.Packages.Single(p => p.Key == "AmigaAmp").Selected = true;
 
@@ -221,7 +237,7 @@ public sealed class SettingsLoadSaveTests : IDisposable
     [Fact]
     public void The_package_list_follows_the_workbench_version_and_keeps_the_users_changes()
     {
-        var vm = new MainViewModel();
+        var vm = new MainViewModel(TestDisks.List);
         var os = Step<AmigaOsViewModel>(vm);
         var software = Step<SoftwareViewModel>(vm);
         os.SelectedOs = os.OsChoices.Single(o => o.Version == "3.2.3");
@@ -239,7 +255,7 @@ public sealed class SettingsLoadSaveTests : IDisposable
     [Fact]
     public void A_package_that_has_to_go_in_one_place_cant_be_moved()
     {
-        var software = Step<SoftwareViewModel>(new MainViewModel());
+        var software = Step<SoftwareViewModel>(new MainViewModel(TestDisks.List));
 
         Assert.False(software.Packages.Single(p => p.Key == "bustest").CanChangeLocation);
         Assert.True(software.Packages.Single(p => p.Key == "DirectoryOpus").CanChangeLocation);
@@ -248,7 +264,7 @@ public sealed class SettingsLoadSaveTests : IDisposable
     [Fact]
     public void Usb_starts_off_and_every_poseidon_version_is_offered_for_any_emu68()
     {
-        var vm = new MainViewModel();
+        var vm = new MainViewModel(TestDisks.List);
         var software = Step<SoftwareViewModel>(vm);
 
         Assert.False(software.EnableUsbStack);
@@ -259,7 +275,7 @@ public sealed class SettingsLoadSaveTests : IDisposable
     [Fact]
     public void Ticking_usb_picks_the_emu68_versions_usual_poseidon()
     {
-        var vm = new MainViewModel();
+        var vm = new MainViewModel(TestDisks.List);
         var os = Step<AmigaOsViewModel>(vm);
         var software = Step<SoftwareViewModel>(vm);
 
@@ -281,7 +297,7 @@ public sealed class SettingsLoadSaveTests : IDisposable
     [Fact]
     public void Usb_in_the_kickstart_is_only_for_workbench_3_2_3()
     {
-        var vm = new MainViewModel();
+        var vm = new MainViewModel(TestDisks.List);
         var os = Step<AmigaOsViewModel>(vm);
         var software = Step<SoftwareViewModel>(vm);
         os.SelectedOs = os.OsChoices.Single(o => o.Version == "3.2.3");
@@ -298,7 +314,7 @@ public sealed class SettingsLoadSaveTests : IDisposable
     [Fact]
     public void The_network_stack_choices_follow_the_emu68_version()
     {
-        var vm = new MainViewModel();
+        var vm = new MainViewModel(TestDisks.List);
         var os = Step<AmigaOsViewModel>(vm);
         var software = Step<SoftwareViewModel>(vm);
 
@@ -313,7 +329,7 @@ public sealed class SettingsLoadSaveTests : IDisposable
     [Fact]
     public void Icon_sets_and_languages_follow_the_workbench_version()
     {
-        var vm = new MainViewModel();
+        var vm = new MainViewModel(TestDisks.List);
         var os = Step<AmigaOsViewModel>(vm);
         var software = Step<SoftwareViewModel>(vm);
 
@@ -338,7 +354,7 @@ public sealed class SettingsLoadSaveTests : IDisposable
     [Fact]
     public void Without_the_workbench_install_the_workbench_settings_are_hidden_on_every_page()
     {
-        var vm = new MainViewModel();
+        var vm = new MainViewModel(TestDisks.List);
         var os = Step<AmigaOsViewModel>(vm);
 
         os.InstallOsFiles = false;

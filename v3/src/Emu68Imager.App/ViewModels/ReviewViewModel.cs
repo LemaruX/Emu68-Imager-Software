@@ -45,7 +45,7 @@ public partial class ReviewViewModel : StepViewModel
     private void FixProblem(Problem problem) => _goToStep(problem.StepIndex);
 
     public string TargetText => _disk.WriteToDisk
-        ? $"{_disk.SelectedDisk} — everything on it will be erased."
+        ? _disk.SelectedDisk is { } d ? $"{d.FriendlyName} — everything on it will be erased." : "No disk chosen."
         : $"Image file {_disk.ImagePath} ({_disk.ImageSizeText})";
 
     [RelayCommand]
