@@ -249,7 +249,7 @@ public partial class DisplayViewModel : StepViewModel
     public string DepthNote => SelectedWorkbenchScreenMode?.Mode switch
     {
         null => "",
-        { IsRtg: true } => "The colour depths the Picasso96 settings give every RTG screen mode.",
+        { IsRtg: true } => "In Picasso96 the colour depth comes with the screen mode, so it can't be changed here.",
         _ => "Each depth says which Amigas can show it in this screen mode.",
     };
 

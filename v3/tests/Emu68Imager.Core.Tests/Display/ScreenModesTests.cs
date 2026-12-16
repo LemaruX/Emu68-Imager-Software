@@ -66,11 +66,12 @@ public class ScreenModesTests
     }
 
     [Fact]
-    public void Rtg_modes_offer_the_picasso96_depths_starting_at_24_bit()
+    public void Rtg_modes_have_only_their_default_depth_of_24_bit()
     {
+        // In Picasso96 the depth comes with the mode; these are the 32bit BGRA modes, 24 deep.
         var mode = Wb("VideoCore:1920x1080 32bit BGRA (1920*1080)");
 
-        Assert.Equal([8, 16, 24], mode.Depths);
+        Assert.Equal([24], mode.Depths);
         Assert.Equal(24, mode.DefaultDepth);
         Assert.Empty(mode.ChipsetsFor(24));
     }

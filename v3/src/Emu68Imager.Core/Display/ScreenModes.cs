@@ -5,11 +5,11 @@
 //   (colour depth in bits) it can show on OCS, ECS and AGA; a blank means the mode doesn't
 //   exist on that chipset.
 // - RTG output offers the RTG modes that fit inside the Pi's screen mode (all of them when the
-//   Pi mode is Automatic). The imager gives every resolution 8, 16, 24 and 32-bit modes in
-//   Devs:Picasso96Settings (Get-P96Settings.ps1), but a Workbench screen can only be 8, 16 or
-//   24-bit: tested on AmigaOS 3.2 with Picasso96 2.490 (WinUAE uaegfx), opening a screen on the
-//   "32bit" mode gives a 24-bit bitmap, and asking for depth 32 fails with OSERR_TOODEEP on every
-//   mode. The input data's DefaultDepth is the starting choice.
+//   Pi mode is Automatic). In Picasso96 the colour depth is part of the screen mode: each
+//   resolution has its own 8, 15, 16, 24 and 32bit modes, and Workbench has no separate depth
+//   setting for them. The RTG rows are the 32bit BGRA modes, which open as 24-bit screens (A600,
+//   docs/ORIGINAL-IMAGER-ISSUES.md item 3), so an RTG mode's depth is fixed at its DefaultDepth
+//   (24), as in the current imager, which turns its depth slider off for RTG (Update-UI.ps1).
 // - Choosing a Workbench mode sets the colour depth to that mode's default.
 using System.Globalization;
 using Emu68Imager.Core.InputData;
@@ -37,9 +37,7 @@ public sealed record WorkbenchScreenMode(
     {
         get
         {
-            if (IsRtg)
-                return ScreenModes.P96Depths;
-            if (!CanChangeDepth)
+            if (IsRtg || !CanChangeDepth)
                 return [DefaultDepth];
             var max = new[] { MaxDepthOcs, MaxDepthEcs, MaxDepthAga }.Max() ?? DefaultDepth;
             return Enumerable.Range(1, max).ToList();
@@ -64,10 +62,6 @@ public sealed record WorkbenchScreenMode(
 
 public sealed class ScreenModes
 {
-    /// <summary>The depths a Workbench screen can have on an RTG mode. (The 32-bit modes in
-    /// Picasso96Settings open as 24-bit screens; depth 32 is refused.)</summary>
-    public static readonly IReadOnlyList<int> P96Depths = [8, 16, 24];
-
     public const string CustomName = "Custom";
     public const string CustomFriendlyName = "Custom ScreenMode";
 
