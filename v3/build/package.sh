@@ -4,6 +4,9 @@
 # and Linux programs need.)
 # Usage: package.sh <folder> <name>
 set -e
+cp "$(dirname "$0")/PREVIEW-README.txt" "$1/README.txt"
+# Debug symbols for the native libraries: large, and testers don't need them.
+rm -f "$1"/*.pdb
 mkdir -p packages
 if [ "$RUNNER_OS" = "Windows" ]; then
   7z a -tzip "packages/$2.zip" "./$1/*" > /dev/null
