@@ -53,7 +53,7 @@ public sealed class SettingsLoadSaveTests : IDisposable
 
         var software = Step<SoftwareViewModel>(vm);
         Assert.Equal("6.0", software.SelectedAhi.Value);
-        Assert.Equal("Roadshow", software.SelectedNetworkStack.Value);
+        Assert.Equal("Roadshow - Demo", software.SelectedNetworkStack.Value);
         Assert.Equal("Home Network", software.Ssid);
         Assert.Equal("english, deutsch, français", software.LanguagesText);
         // Only the packages that apply are shown; "Hidden" isn't.
@@ -192,7 +192,7 @@ public sealed class SettingsLoadSaveTests : IDisposable
         var saved = SettingsFileFormat.Load(TempFile());
         Assert.Equal(SettingsFile.FormatVersion, saved.Version);
         Assert.Equal("semi;colon", saved.Get("WifiPassword"));
-        Assert.Equal("6.0", saved.Get("AHIVersion"));
+        Assert.Equal("", saved.Get("AHIVersion"));
         Assert.Equal("MBR", saved.Get("DiskType"));
         Assert.Equal("Saved the settings to saved.e68.", vm.Notice);
     }

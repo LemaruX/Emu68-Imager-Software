@@ -31,7 +31,7 @@
         <Border Classes="card">
             <StackPanel>
                 <TextBlock Text="Network" Classes="h2" Margin="0,0,0,16" />
-                <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16">
+                <Grid ColumnDefinitions="1.6*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16">
                     <TextBlock Grid.Column="0" Text="TCP/IP stack" Classes="label" />
                     <ComboBox Grid.Row="1" Grid.Column="0" ItemsSource="{Binding NetworkStacks}"
                               SelectedItem="{Binding SelectedNetworkStack}" HorizontalAlignment="Stretch" />

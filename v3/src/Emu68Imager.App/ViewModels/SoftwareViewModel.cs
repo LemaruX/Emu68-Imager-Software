@@ -1,10 +1,12 @@
 // Step 2: icon set, AHI, MUI, network, USB and the package list.
-// Dummy data for now; later the choices come from the spreadsheet data.
+// The icon sets, AHI, MUI, network, USB and language choices come from the input data; the
+// package list is still dummy data until the Packages table is read.
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Emu68Imager.Core.InputData;
 using Emu68Imager.Core.Settings;
 
 namespace Emu68Imager.App.ViewModels;
@@ -33,40 +35,65 @@ public partial class SoftwareViewModel : StepViewModel
     public SoftwareViewModel() : base(2, "Software", "Choose your software",
         "Pick the icon set, AHI and MUI versions, network and USB, then the packages to install.")
     {
-        _selectedAhi = AhiVersions[2];
-        _selectedMui = MuiVersions[1];
-        _selectedNetworkStack = NetworkStacks[1];
-        _selectedUsbStack = UsbStacks[0];
+        var sheet = InputDataStore.Current;
+
+        foreach (var set in sheet["IconSets"].Select(r => r["IconSet"]).Where(n => n.Length > 0).Distinct())
+            IconSets.Add(set);
+        _selectedIconSet = IconSets.Contains("GlowIcons") ? "GlowIcons" : IconSets.FirstOrDefault() ?? "";
+
+        // "None" is saved as an empty value, as the current imager does.
+        AhiVersions.Add(new Choice("", "None"));
+        foreach (var row in sheet["AHIVersions"].Where(r => r["AHIVersion"] != "None"))
+            AhiVersions.Add(new Choice(row["AHIVersion"], $"AHI {row["AHIVersion"]}"));
+        _selectedAhi = AhiVersions.FirstOrDefault(c => c.Value == sheet["AHIVersions"].FirstOrDefault(r => r.GetBool("Default"))?["AHIVersion"])
+                       ?? AhiVersions[0];
+
+        foreach (var row in sheet["MUIVersions"])
+            MuiVersions.Add(new Choice(row["MUIVersion"], row["MUIVersionFriendlyName"]));
+        _selectedMui = MuiVersions.FirstOrDefault(c => c.Value == sheet["MUIVersions"].FirstOrDefault(r => r.GetBool("Default"))?["MUIVersion"])
+                       ?? MuiVersions.FirstOrDefault() ?? new Choice("3.8", "MUI 3.8");
+
+        NetworkStacks.Add(new Choice("", "None"));
+        foreach (var row in sheet["NetworkStackVersions"].Where(r => r.GetBool("IncludeforUserSelection")))
+            if (NetworkStacks.All(c => c.Value != row["NetworkStack"]))
+                NetworkStacks.Add(new Choice(row["NetworkStack"], row["NetworkStackFriendlyName"]));
+        _selectedNetworkStack = NetworkStacks.FirstOrDefault(c => c.Value == sheet["NetworkStackVersions"].FirstOrDefault(r => r.GetBool("Default"))?["NetworkStack"])
+                                ?? NetworkStacks[0];
+
+        foreach (var row in sheet["PoseidonVersions"].Where(r => r["PoseidonVersion"].Length > 0))
+            if (UsbStacks.All(c => c.Value != row["PoseidonVersion"]))
+                UsbStacks.Add(new Choice(row["PoseidonVersion"], row["PoseidonVersionFriendlyName"]));
+        _selectedUsbStack = UsbStacks.FirstOrDefault() ?? new Choice("4.x", "Poseidon 4.x");
+
+        AvailableLanguages = ["English", .. sheet["OSLanguages"].Select(r => r["Language"]).Where(l => l.Length > 0).Distinct().OrderBy(l => l)];
     }
 
     // Setting: SelectedIconSet
-    public ObservableCollection<string> IconSets { get; } = ["MagicWB", "GlowIcons", "Default (OS 3.2)"];
+    public ObservableCollection<string> IconSets { get; } = [];
 
     [ObservableProperty]
-    private string _selectedIconSet = "GlowIcons";
+    private string _selectedIconSet;
 
     // Setting: AHIVersion
-    public ObservableCollection<Choice> AhiVersions { get; } =
-        [new("", "None"), new("4.18", "AHI 4.18"), new("6.0", "AHI 6.0")];
+    public ObservableCollection<Choice> AhiVersions { get; } = [];
 
     [ObservableProperty]
     private Choice _selectedAhi;
 
     // Setting: MUIVersion
-    public ObservableCollection<Choice> MuiVersions { get; } = [new("3.8", "MUI 3.8"), new("5.0", "MUI 5.0")];
+    public ObservableCollection<Choice> MuiVersions { get; } = [];
 
     [ObservableProperty]
     private Choice _selectedMui;
 
     // Setting: Languages
-    public IReadOnlyList<string> AvailableLanguages { get; } = ["English", "Deutsch", "Français", "Italiano", "Español", "Svenska"];
+    public IReadOnlyList<string> AvailableLanguages { get; }
 
     [ObservableProperty]
     private string _languagesText = "English";
 
-    // Settings: NetworkStack, SSID, WifiPassword. Placeholder values until the list comes from the input data.
-    public ObservableCollection<Choice> NetworkStacks { get; } =
-        [new("", "None"), new("Roadshow", "Roadshow"), new("Genesis", "Genesis"), new("Miami", "Miami")];
+    // Settings: NetworkStack, SSID, WifiPassword
+    public ObservableCollection<Choice> NetworkStacks { get; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNetwork))]
@@ -87,7 +114,7 @@ public partial class SoftwareViewModel : StepViewModel
 
     public bool UsbOptionsVisible => EnableUsbStack;
 
-    public ObservableCollection<Choice> UsbStacks { get; } = [new("4.x", "Poseidon 4.5"), new("6.x", "Neptune 6.x")];
+    public ObservableCollection<Choice> UsbStacks { get; } = [];
 
     [ObservableProperty]
     private Choice _selectedUsbStack;

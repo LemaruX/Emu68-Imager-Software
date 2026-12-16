@@ -27,7 +27,7 @@ public sealed record DepthChoice(int Bits, string Label)
 
 public partial class DisplayViewModel : StepViewModel
 {
-    private static readonly ScreenModes Modes = ScreenModes.FromSheet(InputDataSheet.LoadSnapshot());
+    private static readonly ScreenModes Modes = ScreenModes.FromSheet(InputDataStore.Current);
 
     // One choice per Workbench mode, made once, so a mode stays selected when the list is refilled.
     private static readonly Dictionary<WorkbenchScreenMode, WorkbenchModeChoice> ModeChoices =

@@ -1,5 +1,30 @@
-# A copy of the ScreenModesWB and ScreenModes tables from the input data spreadsheet, taken on
-# 2026-12-16. v3 uses it until it downloads the spreadsheet itself, as the current imager does.
+# A built-in copy of the small lookup tables from the input data spreadsheet, used when the
+# spreadsheet can't be downloaded and there's no saved copy. The big file tables are left out.
+#START_OSVersionstoInstall
+Include;MinimumInstallerVersion;InstallerVersionLessThan;KickstartVersion;KickstartVersionFriendlyName;InstallMedia
+TRUE;1.0;9.9;3.1;Workbench 3.1;Disk
+TRUE;1.0;9.9;3.2;Workbench 3.2;Disk
+TRUE;1.0;9.9;3.2.2.1;Workbench 3.2.2.1;Disk
+TRUE;1.0.4.3;9.9;3.2.3;Workbench 3.2.3;Disk
+TRUE;1.0.5;9.9;3.9;Workbench 3.9;CD
+#START_StartupFiles
+Include;MinimumInstallerVersion;InstallerVersionLessThan;PackageName;SearchforUpdatedPackage;InstallTime;UpdatePackageSearchTerm;UpdatePackageSearchExclusionTerm;UpdatePackageSearchMinimumDate;Source;GithubReleaseType;GithubRelease;GithubName;GithubSortTagPrefix;GithubSortSemanticVersion;SourceLocation;SourceLocationBackup;FileDownloadName;Hash;FilestoCheck;FileHash;LocationtoInstall
+TRUE;2.0;2.2.9;PFS3AIO;FALSE;Startup;;;;Web;;;;;;http://aminet.net/disk/misc/pfs3aio.lha;;PFS3AIO.lha;7AED5D42E9977C1DF3B2B51244D00644;Pfs3aio;2912D39E917903CA5D3CC9E9BDB6FB33;Assets\AmigaFileSystems
+TRUE;2.0;2.2.9;PFS3AIO;FALSE;Startup;;;;Web;;;;;;http://aminet.net/disk/misc/pfs3aio.lha;;PFS3AIO.lha;7AED5D42E9977C1DF3B2B51244D00644;Pfs3aio-custom;74A91B166C1E450EB9BA04ACD350A4C5;Assets\AmigaFileSystems
+TRUE;2.0;2.2.9;Unlzx;FALSE;Startup;;;;Web;;;;;;http://aminet.net/util/arc/W95unlzx.lha;;unlzx.lha;F6B87BAB3C4EEA1E2C7CB677C7D0FADD;unlzx.exe;37134EC13C73D3237F9B9123E6496530;Programs\Unlzx
+TRUE;2.2;2.3;HST-Amiga;FALSE;Startup;;;;Github;Release;0.6.236;*_console_windows_x64.zip;;TRUE;https://api.github.com/repos/henrikstengaard/hst-amiga/releases;;HSTAmiga.zip;E20933F8EB59375DA747272CC236AAC4;hst.amiga.exe;9D58894C400B46F16AF60A29BB63411F;Programs\HSTAmiga
+TRUE;2.2;2.2.9;HST-Imager;FALSE;Startup;;;;Github;Release;1.6.616;*_console_windows_x64.zip;;TRUE;https://api.github.com/repos/henrikstengaard/hst-imager/releases;;HSTImager.zip;188151254EB3D9D070F044486D22703D;hst.imager.exe;91F7891385911B35B7D9B7B100B8C7DE;Programs\HSTImager
+TRUE;2.2;2.2.9;ADFLib;FALSE;Startup;;;;Github;Release;v0.10.7;-windows-msvc.zip;v;TRUE;https://api.github.com/repos/adflib/adflib/releases;;ADFLib.zip;F60F78CBFD26025E722CA85306445048;bin\unadf.exe;A3604B7D51AAE2B1682D70E8B685DA2A;Programs\UnADF
+TRUE;2.2;2.2.10;Lhasa;FALSE;Startup;;;;Github;Release;v0.5.0;-win32.zip;v;TRUE;https://api.github.com/repos/fragglet/lhasa/releases;;Lhasa.zip;77A578657AEA1F91160CCDF06EEA9E11;lha.exe;28646F3563A2BDF2D9EECC629F050655;Programs\lhasa
+TRUE;2.2.9;2.2.10;ADFLib;FALSE;Startup;;;;Github;Release;v1.0;Adflib.zip;;TRUE;https://api.github.com/repos/mja65/ADFlib/releases;;ADFLib.zip;2b7df548c754b65c3cb5208fb530e130;bin\unadf.exe;F14463D2CAEE6386BE355B65334CF093;Programs\UnADF
+TRUE;2.2.9;2.2.10;HST-Imager;FALSE;Startup;;;;Github;Release;1.7.649;*_console_windows_x64.zip;;TRUE;https://api.github.com/repos/henrikstengaard/hst-imager/releases;;HSTImager.zip;e31cc59c3f5b5e8d9254b058b0316899;hst.imager.exe;A52BF74BDE0C64338046B466B6F7D8F2;Programs\HSTImager
+TRUE;2.3;9.9;Capitoline;FALSE;ProcessImage;;;;Web;;;;;;http://capitoline.twocatsblack.com/wp-content/uploads/2025/04/Capitoline.Release.2025.04.05.zip;https://www.dropbox.com/scl/fi/v4bfoqsnpn8z72va5xdw2/Capitoline.Release.2025.04.05.zip?rlkey=9h7p2ql18k0d4lwmv8hvjyvgm&dl=1;Capitoline.zip;0ee5defe77b444e24f0d955d709ecdb6;capitoline\capcli.exe;6166848025DB7D125BC2B1A58C288EA1;Programs\Capitoline
+TRUE;2.2.9;9.9;PFS3AIO;FALSE;Startup;;;;Web - Aminet;;;;;;http://aminet.net/disk/misc/pfs3aio.lha;;PFS3AIO.lha;7AED5D42E9977C1DF3B2B51244D00644;Pfs3aio;2912D39E917903CA5D3CC9E9BDB6FB33;Assets\AmigaFileSystems
+TRUE;2.2.9;9.9;PFS3AIO;FALSE;Startup;;;;Web - Aminet;;;;;;http://aminet.net/disk/misc/pfs3aio.lha;;PFS3AIO.lha;7AED5D42E9977C1DF3B2B51244D00644;Pfs3aio-custom;74A91B166C1E450EB9BA04ACD350A4C5;Assets\AmigaFileSystems
+TRUE;2.2.9;2.3;Unlzx;FALSE;Startup;;;;Web - Aminet;;;;;;http://aminet.net/util/arc/W95unlzx.lha;;unlzx.lha;F6B87BAB3C4EEA1E2C7CB677C7D0FADD;unlzx.exe;37134EC13C73D3237F9B9123E6496530;Programs\Unlzx
+TRUE;2.2.10;2.3;ADFLib;FALSE;Startup;;;;Github;Release;v1.2;Adflib.zip;;TRUE;https://api.github.com/repos/mja65/ADFlib/releases;;ADFLib.zip;b825beab945b5598d0ebbf48f2129385;bin\unadf.exe;6B56E271CCA353644CDB58F5FB670872;Programs\UnADF
+TRUE;2.2.11;2.3;HST-Imager;FALSE;Startup;;;;Github;Release;2.0.719;*_console_windows_x64.zip;;TRUE;https://api.github.com/repos/henrikstengaard/hst-imager/releases;;HSTImager.zip;d0ad51a572099a77d40fcf45128bfec4;hst.imager.exe;D910E673ADB086F6AE27150E3506D421;Programs\HSTImager
+TRUE;2.3;9.9;HST-Imager;FALSE;Startup;;;;Web;;;;;;https://github.com/henrikstengaard/hst-imager/releases/download/2.0.719/hst-imager_v2.0.719-4056377_console_windows_x64.zip;;HSTImager.zip;d0ad51a572099a77d40fcf45128bfec4;hst.imager.exe;D910E673ADB086F6AE27150E3506D421;Programs\HSTImager
 #START_ScreenModesWB
 Include;MinimumInstallerVersion;InstallerVersionLessThan;RTG;UAERTGMode;Type;DefaultMode;ModeID;Monitor;Width;Height;MaxDepthOCS;MaxDepthECS;MaxDepthAGA;DefaultDepth;CanOverrideDefaultDepth;Depth;Value;Description;FriendlyName
 TRUE;2.0.5;9.9;FALSE;;AGA;FALSE;$00099000;DBLNTSC;640;200;;;8;4;TRUE;8;AGA:640x200;DBLNTSC:High Res.;DBLNTSC:High Res. (640*200)
@@ -48,3 +73,861 @@ TRUE;1.0;9.9;;10;1024;768;60;;;;;1024*768-60;1024x768 60hz;2;60;;;;;
 TRUE;1.0;9.9;;11;800;600;60;;;;;800*600-60;800x600 60hz;2;9;;;;;
 TRUE;1.0;9.9;;12;800;600;75;;;;;800*600-75;800x600 75hz;2;87;800 600 75;;;;
 FALSE;1.0;9.9;;;2560;1440;50;;;;;2560*1440-50;Experimental 2560x1440 50Hz mode ;2;87;2560 1440 50 3 0 0 1;2560;1440;400000000;
+#START_IconPositions
+Include;MinimumInstallerVersion;InstallerVersionLessThan;KickstartVersion;Drive;File;Type;IconX;IconY;DrawerX;DrawerY;DrawerWidth;DrawerHeight
+TRUE;2.0;9.9;3.1;System;Devs.info;DRAWER;243;4;191;98;264;89
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs.info;DRAWER;248;4;167;91;277;149
+TRUE;2.0;9.9;3.9;System;Devs.info;DRAWER;243;4;191;98;283;147
+TRUE;2.0;9.9;3.1;System;Devs/DataTypes.info;DRAWER;10;4;229;115;264;110
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/DataTypes.info;DRAWER;21;4;110;20;513;150
+TRUE;2.0;9.9;3.9;System;Devs/DataTypes.info;DRAWER;21;4;229;115;264;110
+TRUE;2.0;9.9;3.1;System;Devs/DataTypes/8SVX.info;PROJECT;12;4;;;;
+TRUE;2.0;9.9;3.9;System;Devs/DataTypes/8SVX.info;PROJECT;12;4;;;;
+TRUE;2.0;9.9;3.1;System;Devs/DataTypes/AmigaGuide.info;PROJECT;12;44;;;;
+TRUE;2.0;9.9;3.9;System;Devs/DataTypes/AmigaGuide.info;PROJECT;12;44;;;;
+TRUE;2.0;9.9;3.1;System;Devs/DataTypes/ANIM.info;PROJECT;90;4;;;;
+TRUE;2.0;9.9;3.9;System;Devs/DataTypes/ANIM.info;PROJECT;90;4;;;;
+TRUE;2.0;9.9;3.1;System;Devs/DataTypes/CDXL.info;PROJECT;90;44;;;;
+TRUE;2.0;9.9;3.9;System;Devs/DataTypes/CDXL.info;PROJECT;90;44;;;;
+TRUE;2.0;9.9;3.1;System;Devs/DataTypes/FTXT.info;PROJECT;159;4;;;;
+TRUE;2.0;9.9;3.9;System;Devs/DataTypes/FTXT.info;PROJECT;159;4;;;;
+TRUE;2.0;9.9;3.9;System;Devs/DataTypes/GIF.info;PROJECT;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.1;System;Devs/DataTypes/ILBM.info;PROJECT;159;44;;;;
+TRUE;2.0;9.9;3.9;System;Devs/DataTypes/ILBM.info;PROJECT;159;44;;;;
+TRUE;2.0;9.9;3.1;System;Devs/DOSDrivers.info;DRAWER;10;35;265;131;170;71
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/DOSDrivers.info;DRAWER;107;4;390;76;228;69
+TRUE;2.0;9.9;3.9;System;Devs/DOSDrivers.info;DRAWER;107;4;265;131;170;71
+TRUE;2.0;9.9;3.1;System;Devs/DOSDrivers/PIPE.info;PROJECT;3;4;;;;
+TRUE;2.0;9.9;3.9;System;Devs/DOSDrivers/PIPE.info;PROJECT;3;4;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/DosDrivers/SD0.info;PROJECT;9;4;;;;
+TRUE;2.0;9.9;3.9;System;Devs/DOSDrivers/SD0.info;PROJECT;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.1;System;Devs/Keymaps.info;DRAWER;90;4;280;134;182;79
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Keymaps.info;DRAWER;185;4;155;84;447;153
+TRUE;2.0;9.9;3.9;System;Devs/Keymaps.info;DRAWER;185;4;280;134;182;79
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Keymaps/cdn.info;PROJECT;169;4;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Keymaps/ch1.info;PROJECT;169;65;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Keymaps/ch2.info;PROJECT;247;4;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Keymaps/d.info;PROJECT;247;65;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Keymaps/dk.info;PROJECT;325;4;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Keymaps/e.info;PROJECT;325;65;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Keymaps/f.info;PROJECT;403;4;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Keymaps/gb.info;PROJECT;403;65;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Keymaps/greek.info;PROJECT;481;4;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Keymaps/i.info;PROJECT;481;65;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Keymaps/la.info;PROJECT;559;4;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Keymaps/n.info;PROJECT;559;65;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Keymaps/po.info;PROJECT;637;4;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Keymaps/polska.info;PROJECT;637;65;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Keymaps/rusd.info;PROJECT;715;4;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Keymaps/rusgb.info;PROJECT;715;65;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Keymaps/rusuae.info;PROJECT;793;4;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Keymaps/rusus.info;PROJECT;793;65;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Keymaps/ruswin.info;PROJECT;13;4;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Keymaps/s.info;PROJECT;13;65;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Keymaps/tr.info;PROJECT;91;4;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Keymaps/usa2.info;PROJECT;91;65;;;;
+TRUE;2.0;9.9;3.1;System;Devs/Monitors.info;DRAWER;90;35;248;124;181;79
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Monitors.info;DRAWER;21;65;154;64;193;92
+TRUE;2.0;9.9;3.9;System;Devs/Monitors.info;DRAWER;21;65;248;124;181;79
+TRUE;2.0;9.9;3.9;System;Devs/Monitors/PAL.info;TOOL;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.1;System;Devs/Monitors/Videocore.info;TOOL;97;4;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Monitors/Videocore.info;TOOL;22;4;;;;
+TRUE;2.0;9.9;3.9;System;Devs/Monitors/Videocore.info;TOOL;97;4;;;;
+TRUE;2.0;9.9;3.1;System;Devs/Printers.info;DRAWER;162;4;256;118;150;71
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Devs/Printers.info;DRAWER;107;65;154;64;550;329
+TRUE;2.0;9.9;3.9;System;Devs/Printers.info;DRAWER;107;65;256;118;150;71
+TRUE;2.0;9.9;3.1;System;Devs/Printers/Generic.info;PROJECT;3;4;;;;
+TRUE;2.0;9.9;3.9;System;Devs/Printers/Generic.info;PROJECT;3;4;;;;
+TRUE;2.0;9.9;3.1;System;Expansion.info;DRAWER;320;35;185;102;203;79
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Expansion.info;DRAWER;326;4;166;48;360;170
+TRUE;2.0;9.9;3.9;System;Expansion.info;DRAWER;321;65;185;102;203;79
+TRUE;2.0;9.9;3.1;System;PiStorm.info;DRAWER;398;18;12;19;623;228
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;PiStorm.info;DRAWER;412;4;12;19;623;228
+TRUE;2.0;9.9;3.9;System;PiStorm.info;DRAWER;397;33;12;19;623;228
+TRUE;2.0;9.9;3.1;System;Prefs.info;DRAWER;8;20;130;49;471;198
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Prefs.info;DRAWER;18;38;39;0;601;250
+TRUE;2.0;9.9;3.9;System;Prefs.info;DRAWER;7;31;23;0;585;255
+TRUE;2.0;9.9;3.1;System;Programs.info;DRAWER;319;4;125;74;496;141
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Programs.info;DRAWER;325;76;119;81;492;151
+TRUE;2.0;9.9;3.9;System;Programs.info;DRAWER;319;4;78;34;496;164
+TRUE;2.0;9.9;3.1;System;Storage.info;DRAWER;243;35;195;102;257;94
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Storage.info;DRAWER;248;76;170;71;273;149
+TRUE;2.0;9.9;3.9;System;Storage.info;DRAWER;244;65;195;102;263;152
+TRUE;2.0;9.9;3.1;System;Storage/DataTypes.info;DRAWER;10;4;173;80;294;149
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Storage/DataTypes.info;DRAWER;21;4;314;53;265;64
+TRUE;2.0;9.9;3.9;System;Storage/DataTypes.info;DRAWER;21;4;173;80;294;149
+TRUE;2.0;9.9;3.1;System;Storage/Disk.info;DISK;FREEX;FREEY;50;50;193;134
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Storage/Disk.info;DISK;FREEX;FREEY;50;50;193;134
+TRUE;2.0;9.9;3.1;System;Storage/DOSDrivers.info;DRAWER;10;35;93;111;348;109
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Storage/DOSDrivers.info;DRAWER;107;4;289;64;274;154
+TRUE;2.0;9.9;3.9;System;Storage/DOSDrivers.info;DRAWER;107;4;93;111;348;109
+TRUE;2.0;9.9;3.1;System;Storage/DOSDrivers/AUX.info;PROJECT;84;4;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Storage/DOSDrivers/AUX.info;PROJECT;8;4;;;;
+TRUE;2.0;9.9;3.1;System;Storage/DOSDrivers/CD0.info;PROJECT;84;43;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Storage/DOSDrivers/CD0.info;PROJECT;64;4;;;;
+TRUE;2.0;9.9;3.9;System;Storage/DOSDrivers/CD0.info;PROJECT;84;43;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Storage/DOSDrivers/CF0.info;PROJECT;120;7;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Storage/DOSDrivers/MACCD0.info;PROJECT;180;4;;;;
+TRUE;2.0;9.9;3.1;System;Storage/DOSDrivers/PC0.info;PROJECT;162;4;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Storage/DOSDrivers/PC0.info;PROJECT;8;65;;;;
+TRUE;2.0;9.9;3.9;System;Storage/DOSDrivers/PC0.info;PROJECT;162;4;;;;
+TRUE;2.0;9.9;3.1;System;Storage/DOSDrivers/PC1.info;PROJECT;162;43;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Storage/DOSDrivers/PC1.info;PROJECT;64;65;;;;
+TRUE;2.0;9.9;3.9;System;Storage/DOSDrivers/PC1.info;PROJECT;162;43;;;;
+TRUE;2.0;9.9;3.1;System;Storage/DOSDrivers/RAD.info;PROJECT;240;4;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Storage/DOSDrivers/RAD.info;PROJECT;120;65;;;;
+TRUE;2.0;9.9;3.9;System;Storage/DOSDrivers/RAD.info;PROJECT;240;4;;;;
+TRUE;2.0;9.9;3.1;System;Storage/DOSDrivers/SMB0.info;PROJECT;240;43;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Storage/DOSDrivers/SMB0.info;PROJECT;176;89;;;;
+TRUE;2.0;9.9;3.9;System;Storage/DOSDrivers/SMB0.info;PROJECT;240;43;;;;
+TRUE;2.0;9.9;3.1;System;Storage/Keymaps.info;DRAWER;90;4;98;150;333;201
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Storage/Keymaps.info;DRAWER;185;4;289;64;410;185
+TRUE;2.0;9.9;3.9;System;Storage/Keymaps.info;DRAWER;185;4;98;150;333;201
+TRUE;2.0;9.9;3.9;System;Storage/Keymaps/cdn.info;PROJECT;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.9;System;Storage/Keymaps/ch1.info;PROJECT;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.9;System;Storage/Keymaps/ch2.info;PROJECT;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.9;System;Storage/Keymaps/d.info;PROJECT;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.9;System;Storage/Keymaps/dk.info;PROJECT;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.9;System;Storage/Keymaps/e.info;PROJECT;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.9;System;Storage/Keymaps/f.info;PROJECT;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.9;System;Storage/Keymaps/gb.info;PROJECT;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.9;System;Storage/Keymaps/i.info;PROJECT;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.9;System;Storage/Keymaps/n.info;PROJECT;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.9;System;Storage/Keymaps/po.info;PROJECT;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.9;System;Storage/Keymaps/s.info;PROJECT;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.9;System;Storage/Keymaps/turkie.info;TOOL;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.9;System;Storage/Keymaps/usa2.info;PROJECT;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.1;System;Storage/Monitors.info;DRAWER;90;35;173;80;345;141
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Storage/Monitors.info;DRAWER;21;65;289;64;334;191
+TRUE;2.0;9.9;3.9;System;Storage/Monitors.info;DRAWER;21;65;173;80;345;141
+TRUE;2.0;9.9;3.9;System;Storage/Monitors/A2024.info;TOOL;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.9;System;Storage/Monitors/DblNTSC.info;TOOL;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.9;System;Storage/Monitors/DblPAL.info;TOOL;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.9;System;Storage/Monitors/Euro36.info;TOOL;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.9;System;Storage/Monitors/Euro72.info;TOOL;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.9;System;Storage/Monitors/Multiscan.info;TOOL;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.9;System;Storage/Monitors/NTSC.info;TOOL;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.9;System;Storage/Monitors/PAL.info;TOOL;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.9;System;Storage/Monitors/Super72.info;TOOL;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.9;System;Storage/Monitors/VGAOnly.info;TOOL;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.1;System;Storage/Printers.info;DRAWER;162;4;170;112;406;75
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Storage/Printers.info;DRAWER;107;65;290;64;550;329
+TRUE;2.0;9.9;3.9;System;Storage/Printers.info;DRAWER;107;65;170;112;406;75
+TRUE;2.0;9.9;3.9;System;Storage/Printers/CalComp_ColorMaster.info;PROJECT;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.1;System;System.info;DRAWER;164;4;150;80;273;110
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;System.info;DRAWER;173;4;153;48;447;167
+TRUE;2.0;9.9;3.9;System;System.info;DRAWER;164;4;150;80;355;148
+TRUE;2.0;9.9;3.9;System;System/Find.info;TOOL;21;4;;;;
+TRUE;2.0;9.9;3.1;System;System/FixFonts.info;TOOL;4;4;;;;
+TRUE;2.0;9.9;3.9;System;System/FixFonts.info;TOOL;99;4;;;;
+TRUE;2.0;9.9;3.1;System;System/Format.info;TOOL;4;43;;;;
+TRUE;2.0;9.9;3.9;System;System/Format.info;TOOL;165;7;;;;
+TRUE;2.0;9.9;3.1;System;System/Intellifont.info;TOOL;166;43;;;;
+TRUE;2.0;9.9;3.9;System;System/Intellifont.info;TOOL;243;4;;;;
+TRUE;2.0;9.9;3.1;System;System/NoFastMem.info;TOOL;79;4;;;;
+TRUE;2.0;9.9;3.9;System;System/NoFastMem.info;TOOL;21;65;;;;
+TRUE;2.0;9.9;3.1;System;System/RexxMast.info;TOOL;79;45;;;;
+TRUE;2.0;9.9;3.9;System;System/RexxMast.info;TOOL;99;66;;;;
+TRUE;2.0;9.9;3.9;System;System/Shell_VNC.info;PROJECT;243;67;;;;
+TRUE;2.0;9.9;3.1;System;System/Shell.info;PROJECT;166;4;;;;
+TRUE;2.0;9.9;3.9;System;System/Shell.info;PROJECT;165;67;;;;
+TRUE;2.0;9.9;3.1;System;Tools.info;DRAWER;85;35;118;66;495;154
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Tools.info;DRAWER;98;76;54;38;421;218
+TRUE;2.0;9.9;3.9;System;Tools.info;DRAWER;86;65;89;18;550;216
+TRUE;2.0;9.9;3.9;System;Tools/BenchTrash.info;TOOL;29;4;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Tools/Calculator.info;TOOL;25;4;;;;
+TRUE;2.0;9.9;3.9;System;Tools/Calculator.info;TOOL;125;4;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Tools/CMD.info;TOOL;115;4;;;;
+TRUE;2.0;9.9;3.9;System;Tools/CMD.info;TOOL;221;4;;;;
+TRUE;2.0;9.9;3.1;System;Tools/Commodities.info;DRAWER;14;84;188;16;359;160
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Tools/Commodities.info;DRAWER;209;4;90;64;370;254
+TRUE;2.0;9.9;3.9;System;Tools/Commodities.info;DRAWER;323;4;188;16;359;160
+TRUE;2.0;9.9;3.1;System;Tools/Commodities/AutoPoint.info;TOOL;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.1;System;Tools/Commodities/Blanker.info;TOOL;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.1;System;Tools/Commodities/ClickToFront.info;TOOL;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.1;System;Tools/Commodities/CrossDOS.info;TOOL;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.1;System;Tools/Commodities/Exchange.info;TOOL;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.1;System;Tools/Commodities/FKey.info;TOOL;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.1;System;Tools/Commodities/MouseBlanker.info;TOOL;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.1;System;Tools/Commodities/NoCapsLock.info;TOOL;FREEX;FREEY;;;;
+TRUE;2.0;9.9;3.9;System;Tools/EditPad.info;TOOL;421;4;;;;
+TRUE;2.0;9.9;3.1;System;Tools/GraphicDump.info;TOOL;111;4;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Tools/GraphicDump.info;TOOL;307;4;;;;
+TRUE;2.0;9.9;3.9;System;Tools/GraphicDump.info;TOOL;29;65;;;;
+TRUE;2.0;9.9;3.1;System;Tools/HDBackup.info;TOOL;193;44;;;;
+TRUE;2.0;9.9;3.1;System;Tools/HDToolboxPi3.info;TOOL;379;43;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Tools/HDToolboxPi3.info;TOOL;25;65;;;;
+TRUE;2.0;9.9;3.9;System;Tools/HDToolboxPi3.info;TOOL;123;65;;;;
+TRUE;2.0;9.9;3.1;System;Tools/HDToolboxPi4.info;TOOL;379;43;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Tools/HDToolboxPi4.info;TOOL;25;65;;;;
+TRUE;2.0;9.9;3.9;System;Tools/HDToolboxPi4.info;TOOL;123;65;;;;
+TRUE;2.0;9.9;3.1;System;Tools/IconEdit.info;TOOL;111;82;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Tools/IconEdit.info;TOOL;116;65;;;;
+TRUE;2.0;9.9;3.9;System;Tools/IconEdit.info;TOOL;323;65;;;;
+TRUE;2.0;9.9;3.1;System;Tools/InitPrinter.info;TOOL;111;43;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Tools/InitPrinter.info;TOOL;209;65;;;;
+TRUE;2.0;9.9;3.9;System;Tools/InitPrinter.info;TOOL;421;65;;;;
+TRUE;2.0;9.9;3.1;System;Tools/KeyShow.info;TOOL;206;4;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Tools/KeyShow.info;TOOL;307;65;;;;
+TRUE;2.0;9.9;3.9;System;Tools/KeyShow.info;TOOL;29;126;;;;
+TRUE;2.0;9.9;3.1;System;Tools/Lacer.info;TOOL;206;89;;;;
+TRUE;2.0;9.9;3.9;System;Tools/Lacer.info;TOOL;123;126;;;;
+TRUE;2.0;9.9;3.1;System;Tools/MEmacs.info;TOOL;297;4;;;;
+TRUE;2.0;9.9;3.9;System;Tools/MEmacs.info;TOOL;221;126;;;;
+TRUE;2.0;9.9;3.9;System;Tools/Mounter.info;TOOL;323;129;;;;
+TRUE;2.0;9.9;3.1;System;Tools/PrepCard.info;TOOL;297;44;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Tools/PrepCard.info;TOOL;25;126;;;;
+TRUE;2.0;9.9;3.9;System;Tools/PrepCard.info;TOOL;421;126;;;;
+TRUE;2.0;9.9;3.1;System;Tools/PrintFiles.info;TOOL;297;83;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Tools/PrintFiles.info;TOOL;115;126;;;;
+TRUE;2.0;9.9;3.9;System;Tools/PrintFiles.info;TOOL;29;188;;;;
+TRUE;2.0;9.9;3.1;System;Tools/ShowConfig.info;TOOL;384;4;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Tools/ShowConfig.info;TOOL;209;126;;;;
+TRUE;2.0;9.9;3.9;System;Tools/ShowConfig.info;TOOL;123;189;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Tools/TextEdit.info;TOOL;307;126;;;;
+TRUE;2.0;9.9;3.9;System;Tools/Unarc.info;TOOL;221;187;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Trashcan.info;GARBAGE;410;76;79;48;424;170
+TRUE;2.0;9.9;3.1;System;Utilities.info;DRAWER;84;4;184;108;186;81
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;Utilities.info;DRAWER;98;4;153;48;202;90
+TRUE;2.0;9.9;3.9;System;Utilities.info;DRAWER;84;4;151;57;359;147
+TRUE;2.0;9.9;3.9;System;Utilities/ACTION.info;TOOL;21;4;;;;
+TRUE;2.0;9.9;3.9;System;Utilities/Amplifier.info;DRAWER;103;4;238;415;597;176
+TRUE;2.0;9.9;3.9;System;Utilities/AnimatedIcon.info;TOOL;197;4;;;;
+TRUE;2.0;9.9;3.1;System;Utilities/Clock.info;TOOL;3;4;;;;
+TRUE;2.0;9.9;3.9;System;Utilities/Clock.info;TOOL;278;4;;;;
+TRUE;2.0;9.9;3.1;System;Utilities/MultiView.info;TOOL;73;4;;;;
+TRUE;2.0;9.9;3.9;System;Utilities/MultiView.info;TOOL;21;65;;;;
+TRUE;2.0;9.9;3.9;System;Utilities/PlayCD.info;TOOL;103;65;;;;
+TRUE;2.0;9.9;3.9;System;Utilities/WBClock.info;TOOL;197;65;;;;
+TRUE;2.0;9.9;3.1;System;WBStartup.info;DRAWER;166;35;217;80;194;80
+TRUE;2.0;9.9;3.9;System;WBStartup.info;DRAWER;167;65;217;80;320;92
+TRUE;2.0;9.9;3.9;System;WBStartup/AmiDock.info;TOOL;11;9;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;WBStartup/AssignWedge.info;TOOL;27;4;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;WBStartup/AsyncWB.info;TOOL;140;4;;;;
+TRUE;2.0;9.9;3.9;System;WBStartup/ASyncWB.info;TOOL;79;9;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;WBStartup/AutoArrangeIcons.info;TOOL;252;4;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;WBStartup/DefIcons.info;TOOL;27;77;;;;
+TRUE;2.0;9.9;3.9;System;WBStartup/DefIcons.info;TOOL;149;9;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;WBStartup/MenuTools.info;TOOL;140;77;;;;
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;System;WBStartup/RAWBInfo.info;TOOL;252;77;;;;
+TRUE;2.0;9.9;3.9;System;WBStartup/rawbinfo.info;TOOL;229;4;;;;
+#START_DiskDefaults
+Include;MinimumInstallerVersion;InstallerVersionLessThan;Disk;Type;DeviceName;VolumeName;IconX;IconY;DrawerX;DrawerY;DWidth;DHeight;Buffers;MaxTransfer;Mask;DosType;BootableFlag;NoMountFlag;Priority;MinimumSizeBytes;MaximumSizeBytes;SizeDivider;DefaultAddSizeBytes;DefaultMaximumAddSizeBytes;MaximumNumberPartitions
+TRUE;2.0;9.9;System;Amiga;SDH0;Workbench;15;4;50;50;533;160;300;0xffffff;0x7ffffffe;PFS\3;TRUE;FALSE;1;10485760;108447924224;15;;1073741824;
+TRUE;2.0;9.9;Work;Amiga;SDH1;Work;15;116;50;50;500;160;300;0xffffff;0x7ffffffe;PFS\3;FALSE;FALSE;99;10485760;108447924224;;536870912;1073741824;100
+TRUE;2.0;9.9;EMU68BOOT;Non-Amiga;SD0;EMU68BOOT;15;60;50;50;500;160;;;;;;;;;;;;;
+#START_IconSets
+Include;MinimumInstallerVersion;InstallerVersionLessThan;KickstartVersion;IconSet;ForceOSSourcesRecheck;IconSetDescription;IconsDefaultInstall;RamDiskIconSource;RamDiskIconSourceLocation;RamDiskIconInstallMedia;RamDiskIconFilestoInstall;RamDiskIconModifyInfoFileType;NewFolderIconSource;NewFolderIconSourceLocation;NewFolderIconInstallMedia;NewFolderIconFilestoInstall;NewFolderIconModifyInfoFileType;SystemDiskIconSource;SystemDiskIconSourceLocation;SystemDiskIconInstallMedia;SystemDiskIconFilestoInstall;SystemDiskIconModifyInfoFileType;WorkDiskIconSource;WorkDiskIconSourceLocation;WorkDiskIconInstallMedia;WorkDiskIconFilestoInstall;WorkDiskIconModifyInfoFileType;Emu68BootDiskIconSource;Emu68BootDiskIconSourceLocation;Emu68BootDiskIconInstallMedia;Emu68BootDiskIconFilestoInstall;Emu68BootModifyInfoFileType
+TRUE;2.0;9.9;3.1;Standard;FALSE;Standard Icon set;TRUE;Storage3_1;Local;ADF;;FALSE;Storage3_1;Local;ADF;Monitors.info;FALSE;Install3_1;Local;ADF;Update/Disk.info;FALSE;Install3_1;Local;ADF;Update/Disk.info;FALSE;Install3_1;Local;ADF;Update/Disk.info;FALSE
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;Standard;FALSE;Standard Icon set;FALSE;Storage3_2;Local;ADF;DefIcons\def_RAM.info;FALSE;Storage3_2;Local;ADF;Monitors.info;FALSE;Install3_2;Local;ADF;Update/Disk.info;FALSE;Install3_2;Local;ADF;Update/Disk.info;FALSE;Install3_2;Local;ADF;Update/Disk.info;FALSE
+TRUE;2.0;9.9;3.2,3.2.2.1,3.2.3;GlowIcons;TRUE;Glow Icons more suitable for screenmodes with greater than 8 colours;TRUE;GlowIcons3_2;Local;ADF;Prefs\Env-Archive\Sys\def_ram.info;FALSE;GlowIcons3_2;Local;ADF;Prefs\Env-Archive\Sys\def_drawer.info;FALSE;GlowIcons3_2;Local;ADF;Disk.Info;FALSE;GlowIcons3_2;Local;ADF;Prefs\Env-Archive\Sys\def_harddisk.info;FALSE;GlowIcons3_2;Local;ADF;Prefs\Env-Archive\Sys\def_harddisk.info;FALSE
+TRUE;2.0;9.9;3.9;Standard;FALSE;Standard Icon set;TRUE;AmigaOS3_9;Local;CD;OS-Version3.9\Workbench3.9\Prefs\ENV-Archive\Sys\def_ram.info;FALSE;AmigaOS3_9;Local;CD;OS-Version3.9\Icons\drawer.info;Drawer;AmigaOS3_9;Local;CD;OS-VERSION3.9\ICONS\DISK.INFO;Disk;AmigaOS3_9;Local;CD;OS-Version3.9\Icons\HD.info;Disk;AmigaOS3_9;Local;CD;OS-Version3.9\Workbench3.9\Prefs\ENV-Archive\Sys\def_disk.info;FALSE
+#START_AminetMirrors
+Include;MinimumInstallerVersion;InstallerVersionLessThan;Name;MirrorURL;Type;FirstServer
+TRUE;2.0;9.9;Main;aminet.net;http;
+TRUE;2.0;9.9;Main_2;aminet.net;https;TRUE
+TRUE;2.0;9.9;Australia;au.aminet.net;http;
+TRUE;2.0;9.9;Germany_1;de3.aminet.net;http;
+TRUE;2.0;9.9;Germany_2;de.aminet.net;http;
+TRUE;2.0;9.9;Germany_3;de4.aminet.net;http;
+TRUE;2.0;9.9;Germany_4;de6.aminet.net;http;
+TRUE;2.0;9.9;Netherlands;nl.aminet.net;http;
+TRUE;2.0;9.9;Singapore;sg.aminet.net;http;
+TRUE;2.0;9.9;Sweden;se.aminet.net;http;
+TRUE;2.0;9.9;USA_1;main.aminet.net;http;
+TRUE;2.0;9.9;USA_2;us3.aminet.net;http;
+TRUE;2.0;9.9;USA_3;us4.aminet.net;http;
+#START_FileSystems
+Include;MinimumInstallerVersion;InstallerVersionLessThan;DosType;FilesystemName;Description;Hash
+TRUE;2.0;9.9;PFS\3,PDS\3;Pfs3aio;PFS (AIO) 19.2;2912D39E917903CA5D3CC9E9BDB6FB33
+TRUE;2.0;9.9;;Pfs3aio-custom;PFS (Custom) 19.2;74A91B166C1E450EB9BA04ACD350A4C5
+TRUE;2.0;9.9;DOS\7;FFS 47.4;FFS 47.4 (OS 3.2);ED36A47443DA86BF32C023438EEE0FAF
+#START_ROMHashes
+Include;MinimumInstallerVersion;InstallerVersionLessThan;KickstartVersion;IncludeorExclude;ExcludeMessage;Sequence;Hash;FriendlyName;FAT32Name;WHDLoadName
+TRUE;1.0;9.9;3.2.2.1;Include;;1;93B2A0F1AF4A6AC373D6DA2CD4F76C3B;Kickstart 3.2.2 A1200 (47.111);A1200.47.111.rom;
+TRUE;1.0;9.9;3.2;Include;;1;CAD62A102848E13BF04D8A3B0F8BE6AB;Kickstart 3.2 A1200 (47.96);A1200.47.96.rom;
+FALSE;1.0;9.9;;Include;;;1C76A282CFCA1565AD0D46089742EF20;Kickstart 3.2.1 A1200 (47.102);A1200.47.102.rom;
+TRUE;1.0.5.1;9.9;3.1,3.9;Exclude;Emu68 Imager does not support encrypted AmigaForever ROMs. You will need to either find an unencrypted version or decrypt the ROM. The file found was:;4;43EFFFAFB382528355BB4CDDE9FA9CE7;Kickstart 3.1 A1200 Encrypted ROM;;
+TRUE;1.0;9.9;;Include;;3;1C953F4337B450B24B108DF19FCCB788;Kickstart 3.x A1200 Cloanto (45.064);A1200.45.064.rom;
+TRUE;1.0;9.9;;Include;;2;14CDA40CC6E39B468195EBC03F335CE1;Kickstart 3.x A1200 Cloanto (45.066);A1200.45.066.rom;
+FALSE;;;;Include;;;;Kickstart 3.x A1200 Cloanto (45.061);A1200.45.061.rom;
+TRUE;1.0;9.9;3.2.3;Include;;1;63B9A74484FAF5DC74469DBBFA0ADE5B;Kickstart 3.2.3 A1200 (47.115);A1200.47.115.rom;
+TRUE;1.0;9.9;3.1,3.9;Include;;1;646773759326FBAC3B2311FD8C8793EE;Kickstart 3.1 A1200 (40.068);A1200.40.068.rom;kick40068.A1200
+TRUE;1.0;9.9;;Include;;1;85AD74194E87C08904327DE1A9443B7A;Kickstart 1.2 A500 (33.180);;kick33180.A500
+TRUE;1.0;9.9;;Include;;1;82A21C1890CAE844B3DF741F2762D48D;Kickstart 1.3 A500 (34.005);;kick34005.A500
+TRUE;1.0;9.9;;Include;;1;E40A5DFB3D017BA8779FABA30CBD1C8E;Kickstart 3.1 A600 (40.063);;kick40063.A600
+TRUE;1.0;9.9;;Include;;1;9BDEDDE6A4F33555B4A270C8CA53297D;Kickstart 3.1 A4000 (40.068);;kick40068.A4000
+TRUE;1.0;9.9;;Include;;1;1FA1F93D3D7B51271DD1356B8B2B45A9;Kickstart 1.1. A1000 (31.034);;kick31034.A1000
+#START_FoldersToAdd
+Include;MinimumInstallerVersion;InstallerVersionLessThan;KickstartVersion;PackageName;DrivetoInstall;LocationtoInstall;CreateInfoFile
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3;BoingVNC;System;C;
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;OS Install;System;Devs\DataTypes;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;OS Install;System;Devs\DOSDrivers;
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;OS Install;System;Devs\Keymaps;
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;OS Install;System;Devs\Printers;
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;OS Install;System;Expansion;
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;Emu68 FAT32 Folders;Emu68BOOT;Install;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;Emu68 FAT32 Folders;Emu68BOOT;Kickstarts;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;OS Install;System;PiStorm;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;Emu68 Imager Documentation;System;PiStorm\Docs;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;Emu68 Imager Workbench Files;System;PiStorm\Emu68 Utilities;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;akDatatypes;System;Prefs\akDatatypes;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;OS Install;System;Prefs\Presets;
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;OS Install;System;Programs;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;Amelinium;System;Programs\Amelinium;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;AmigaAmp;System;Programs\AmigaAMP;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;AmigaAmp;System;Programs\AmigaAMP\Recordings;
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;AmigaTestKit;System;Programs\AmigaTestKit;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;AmiSpeedTest;System;Programs\AmiSpeedTest;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;AmiSSL;System;Programs\AMISSL;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;AmiSSL;System;Programs\AMISSL\Doc;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;AmiTCPNG;System;Programs\AmiTCP;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;BSDSockTest;System;Programs\bsdsocktest;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;Demo - State of the Art;System;Programs\Demos;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;DirectoryOpus;System;Programs\DOpus;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;DirectoryOpus;System;Programs\DOpus\Docs;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3;Github Downloader;System;Programs\GithubDownloader;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;HippoPlayer;System;Programs\HippoPlayer;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;Ibrowse;System;Programs\Ibrowse\Cache;
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;JanoEditor;System;Programs\JanoEditor;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;Roadshow - Common;System;Programs\Miami;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;MUI50;System;Programs\MUI;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;Picasso96;System;Programs\Picasso96;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;Roadshow - Common;System;Programs\Roadshow;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;SnoopDos;System;Programs\SnoopDOS;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;SysInfo;System;Programs\SysInfo;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;xSysInfo;System;Programs\xSysInfo;TRUE
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;OS Install;System;Storage\DataTypes;
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;OS Install;System;Storage\Keymaps;
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;OS Install;System;Storage\Printers;
+FALSE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;OS Install;System;Trashcan;
+TRUE;2.3;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;Shared FAT32 Folders;Shared;Install;TRUE
+TRUE;2.3;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;Shared FAT32 Folders;Shared;Kickstarts;TRUE
+TRUE;2.3;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;OS Install;System;WBStartup\Disabled;TRUE
+#START_Packages
+Include;MinimumInstallerVersion;InstallerVersionLessThan;KickstartVersion;PackageType;PackagetoRemove;PackageName;PackageNameFriendlyName;PackageNameGroup;PackageNameDescription;PackageURL;PackageAuthor;UserDefinableInstallPath;PackageDefaultDrive;PackageDefaultPath;;;
+TRUE;2.2.13;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;AHI;;AHI 4.18;;;;;;FALSE;;;;;
+TRUE;2.2.13;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;AHI;;AHI 6.0;;;;;;FALSE;;;;;
+TRUE;2.2;2.2.13;3.1,3.2,3.2.2.1,3.2.3,3.9;Selectable Package;;AHI 6.0;AHI;Drivers;AHI (AHI audio system) is a retargetable audio subsystem for AmigaOS. It breaks the original 4-channel hardware limit by offering standardized software mixing, higher bit-rates, and seamless support for both native chipsets and 16-bit sound cards.;;Martin Blom;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.9;Mandatory Package;;akDatatypes;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Selectable Package - DefaultInstall;;Amelinium;Amelinium;Applications;Web browser for the Amiga.;https://juen.in/;Pawel Nowak;TRUE;System;Programs\Amelinium;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Selectable Package;;AmigaAmp;AmigaAmp;Applications;AmigaAMP is a GUI based audio player using mpega.library and sndfile.library. Includes optional libraries for AmigaAMP to decode MPEG 1,2 layers I, II & III to audio pcm samples, AIFF, WAV and 8SVX support, and ProTracker, OctaMED and Scream Tracker;;Various;TRUE;System;Programs\AmigaAMP;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Selectable Package - DefaultInstall;;AmigaTestKit;Amiga Test Kit;Applications;Diagnostic software used to test and calibrate Commodore Amiga computers. It is designed to identify hardware faults across all major subsystems. ;https://github.com/keirf/amiga-stuff;Keir Fraser;TRUE;System;Programs\AmigaTestKit;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;NetworkStack;;AmiNetXDuo;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Selectable Package - DefaultInstall;;AmiSpeedTest;AmiSpeedTest;Applications;AmiSpeedTest performs LAN and Internet speed tests.;;Karl Jeacle;TRUE;System;Programs\AmiSpeedTest;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;AMISSL;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;NetworkStack;;AmiTCPNG;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;AuxFiles;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Emu68;;BCMPCIE Library;;;;;;FALSE;;;;;
+FALSE;2.2;9.9;3.2,3.2.2.1,3.2.3;Selectable Package;;BoingVNC;BoingVNC;Applications;A VNC server client for the Amiga;https://www.nine.com.au/tv-shows/mafs;Lemaru;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Selectable Package;;BSDSockTest;BSDSockTest;Applications;An open-source conformance test suite for Amiga bsdsocket.library --- the BSD socket API implemented by all Amiga TCP/IP stacks (Roadshow, AmiTCP, Miami, Genesis) and emulators (Amiberry, WinUAE). The suite exercises 142 tests across 12 categories covering socket lifecycle, data transfer, async I/O, name resolution, descriptor transfer, throughput benchmarks, and more. Cross-compiled C targeting m68k AmigaOS (68020+).;https://github.com/tbdye/bsdsocktest;tbdye;TRUE;System;Programs\bsdsocktest;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Selectable Package - DefaultInstall;;bustest;Bustest;Applications;Bustest is a small utility to measure data transfer speed to and from memory.;;mlestv;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Selectable Package - DefaultInstall;;CFD;CompactFlash.device;Drivers;Driver used to mount CompactFlash cards on A600 and A1200;;Torsten Jager (Original), Jaroslav Pulchart;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Selectable Package;;ChangeBootPri;ChangeBootPri;Utilities;Used to change HD parameters like boot priorities from the commandline;https://thomas-rapp.hier-im-netz.de/download.html;Thomas Rapp;FALSE;;;;;
+TRUE;2.2;9.9;3.1;Selectable Package;;ClassAct;ClassAct;Applications;ClassAct, a precursor to Reaction, which is part of OS3.2.;;Christopher Aldi, Timothy Aston, Osma Ahvenlampi and Petter Nilsen;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;Clicon;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;copyreplace;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Selectable Package;;Demo - State of the Art;Demo - State of the Art;Games & Demos;State of the Art, a popular Amiga demo from Spaceballs. ;;Spaceballs;TRUE;System;Programs\Demos\StateOfTheArt;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Selectable Package - DefaultInstall;;DirectoryOpus;DirectoryOpus;Applications;Directory Opus 4 - also known as 'Diropus' or 'DOpus' - is a legendary file manager for Amiga Computers. It features two directory windows, a very intuitive graphical user interface including Drag'n drop functionality and is probably one of the most configurable programs you'll ever come across.;http://dopus.free.fr;Jonathan Potter;TRUE;System;Programs\DOpus;;;
+TRUE;2.2.13.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;USB Stack;;Dwc2usb Device;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Emu68;;Emu68 Cmdline;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Emu68;;Emu68 ConfigTXT - Release;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Emu68;;Emu68 ConfigTXT - WIP;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Emu68;;Emu68 Core Files - Interpreter;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Emu68;;Emu68 Core Files - Release;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Emu68;;Emu68 Core Files - WIP;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Emu68;;Emu68 Core Files - WIP (Rondoval);;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Emu68;;Emu68 Core Files - WIP Common;;;;;;FALSE;;;;;
+TRUE;2.3;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;DiskType;;Emu68 FAT32 Folders;;;;;;FALSE;;;;;
+TRUE;2.2;2.3;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;Emu68 FAT32 Folders;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Selectable Package - DefaultInstall;;Emu68 Imager Documentation;Emu68 Imager Documentation;Documentation;Documentation on Emu68 Imager and installed image.;https://mja65.github.io/Emu68-Imager/index.html;Emu68 Imager;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;Emu68 Imager Install Files;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;Emu68 Imager Workbench Files;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;Emu68 Tools;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;Emu68 Utilities;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;Emu68Reboot;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;FAT95;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;FileSysbox;;;;;;FALSE;;;;;
+TRUE;2.3;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;FindDevice;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;NetworkStack;;genet.device - Netdev 4.x;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;NetworkStack;;genet.device - Netdev 4.x - rangeops;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;NetworkStack;;genet.device - SANA 1.x;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;NetworkStack;;genet.device - SANA 3.x;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;NetworkStack;;genet.device - SANA 3.x - rangeops;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3;Selectable Package;;Github Downloader;Github Downloader;Applications;Download software from Github repositories from your Amiga (as Ibrowse does not easily navigate the Github site);;Shaytan;TRUE;System;Programs\GithubDownloader;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Selectable Package - DefaultInstall;;HippoPlayer;HippoPlayer;Applications;Popular audio player. HippoPlayer is a multiformat module player for Amiga.  It works on any Amiga model, offers a number of features while still not using a lot of resources.;https://github.com/koobo/HippoPlayer/;Kari-Pekka Koljonen;TRUE;System;Programs\HippoPlayer;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Selectable Package - DefaultInstall;;Ibrowse;IBrowse;Internet;Demo version of Ibrowse (time limited to 30 minutes) of the popular Amiga Web Browser.;https://www.ibrowse-dev.net/;Oliver Roberts;TRUE;System;Programs\IBrowse;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;IconLib;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;IdeFix97;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;Identify;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;Installer;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;JanoEditor;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;LHA;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;Llist;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;NetworkStack;;lwip-amiga;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;LZX;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.9;Mandatory Package;;MD5Sum;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;Mecho;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;NetworkStack;;Miami;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;UserFile;;Miami - Full;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;MUI;;MUI38;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;MUI;;MUI50;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;NetworkStack;;Network Utilities - AmiNetXDuo;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;NetworkStack;;Network Utilities - AmiTCPNG;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;NetworkStack;  ;Network Utilities - Common;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;NetworkStack;;Network Utilities - Lwip;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;NetworkStack;;Network Utilities - Miami;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;NetworkStack;;Network Utilities - Roadshow;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;USB Stack;;NVME Device;NVME Device;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;USB Stack;;NVME Device - rangeops;NVME Device;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;USB Stack;;NVME Utilities;NVME Utilities;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;oc666.library;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Selectable Package - DefaultInstall;;ODFileSystem;ODFileSystem;Drivers;ODFileSystem is a read-only optical-disc filesystem driver for Amiga systems, allowing it to mount and browse CD-ROM, DVD, Blu-ray, and image-based media.;https://github.com/reinauer/ODFileSystem;Stefan Reinauer;FALSE;;;;;
+TRUE;2.3;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;OpenGL ES 2.0;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Emu68;;OpenPCI Library;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3,3.9,3.1;OS;;OS Install;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.9;Selectable OS;;OS Install - Locale - BS (Bosnian);Bosnian (BS) Locale Files;OS Files - Locale Files;Alternative language and keyboard files for non-English speaking countries.;;;FALSE;;;;;
+TRUE;2.2;9.9;3.9;Selectable OS;;OS Install - Locale - CA (Catalan);Catalan (CA) Locale Files;OS Files - Locale Files;Alternative language and keyboard files for non-English speaking countries.;;;FALSE;;;;;
+TRUE;2.2;9.9;3.2.3, 3.9;Selectable OS;;OS Install - Locale - CZ (Czech);Czech (CZ) Locale Files;OS Files - Locale Files;Alternative language and keyboard files for non-English speaking countries.;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1, 3.2, 3.2.2.1, 3.2.3, 3.9;Selectable OS;;OS Install - Locale - DE (German);German (DE) Locale Files;OS Files - Locale Files;Alternative language and keyboard files for non-English speaking countries.;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1, 3.2, 3.2.2.1, 3.2.3, 3.9;Selectable OS;;OS Install - Locale - DK (Danish);Danish (DK) Locale Files;OS Files - Locale Files;Alternative language and keyboard files for non-English speaking countries.;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1, 3.2, 3.2.2.1, 3.2.3, 3.9;Selectable OS;;OS Install - Locale - ES (Spanish);Spanish (ES ) Locale Files;OS Files - Locale Files;Alternative language and keyboard files for non-English speaking countries.;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1, 3.2, 3.2.2.1, 3.2.3, 3.9;Selectable OS;;OS Install - Locale - FR (French);French (FR) Locale Files;OS Files - Locale Files;Alternative language and keyboard files for non-English speaking countries.;;;FALSE;;;;;
+TRUE;2.2;9.9;3.2, 3.2.2.1, 3.2.3;Selectable OS;;OS Install - Locale - GR (Greek);Greek (GR) Locale Files;OS Files - Locale Files;Alternative language and keyboard files for non-English speaking countries.;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1, 3.2, 3.2.2.1, 3.2.3, 3.9;Selectable OS;;OS Install - Locale - IT (Italian);Italian (IT) Locale Files;OS Files - Locale Files;Alternative language and keyboard files for non-English speaking countries.;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1, 3.2, 3.2.2.1, 3.2.3, 3.9;Selectable OS;;OS Install - Locale - NL (Dutch);Dutch (NL) Locale Files;OS Files - Locale Files;Alternative language and keyboard files for non-English speaking countries.;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1, 3.2, 3.2.2.1, 3.2.3, 3.9;Selectable OS;;OS Install - Locale - NO (Norwegian);NO (Norwegian) Locale Files;OS Files - Locale Files;Alternative language and keyboard files for non-English speaking countries.;;;FALSE;;;;;
+TRUE;2.2;9.9;3.2, 3.2.2.1, 3.2.3, 3.9;Selectable OS;;OS Install - Locale - PL (Polish);PO (Polish) Locale Files;OS Files - Locale Files;Alternative language and keyboard files for non-English speaking countries.;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1, 3.2, 3.2.2.1, 3.2.3, 3.9;Selectable OS;;OS Install - Locale - PT (Portuguese);PT (Portuguese) Locale Files;OS Files - Locale Files;Alternative language and keyboard files for non-English speaking countries.;;;FALSE;;;;;
+TRUE;2.2;9.9;3.9;Selectable OS;;OS Install - Locale - PT-br (Portuguese-Brazilian);PT-br  (Portuguese Brazilian) Locale Files;OS Files - Locale Files;Alternative language and keyboard files for non-English speaking countries.;;;FALSE;;;;;
+TRUE;2.2;9.9;3.2, 3.2.2.1, 3.2.3, 3.9;Selectable OS;;OS Install - Locale - RU (Russian);Russian (RU) Locale Files;OS Files - Locale Files;Alternative language and keyboard files for non-English speaking countries.;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1, 3.2, 3.2.2.1, 3.2.3, 3.9;Selectable OS;;OS Install - Locale - SE (Swedish);Swedish (SE) Locale Files;OS Files - Locale Files;Alternative language and keyboard files for non-English speaking countries.;;;FALSE;;;;;
+TRUE;2.2;9.9;3.9;Selectable OS;;OS Install - Locale - SK (Slovakian);Slovakian (SK) Locale Files;OS Files - Locale Files;Alternative language and keyboard files for non-English speaking countries.;;;FALSE;;;;;
+TRUE;2.2;9.9;3.2.3, 3.9;Selectable OS;;OS Install - Locale - SR (Serbian);Serbian (SR) Locale Files;OS Files - Locale Files;Alternative language and keyboard files for non-English speaking countries.;;;FALSE;;;;;
+TRUE;2.2;9.9;3.9;Selectable OS;;OS Install - Locale - SU (Finnish);Finnish (SU) Locale Files;OS Files - Locale Files;Alternative language and keyboard files for non-English speaking countries.;;;FALSE;;;;;
+TRUE;2.2;9.9;3.2, 3.2.2.1, 3.2.3, 3.9;Selectable OS;;OS Install - Locale - TR (Turkish);Turkish (TR) Locale Files;OS Files - Locale Files;Alternative language and keyboard files for non-English speaking countries.;;;FALSE;;;;;
+TRUE;2.2;9.9;3.2, 3.2.2.1, 3.2.3;Selectable OS - DefaultInstall;;OS Install - Locale - UK (English);English (UK) Locale Files;OS Files - Locale Files;Alternative language and keyboard files for UK English.;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;PFS - Additional Tools;;;;;;FALSE;;;;;
+TRUE;2.2;2.3;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;Picasso96;Picasso96;RTG;Shareware version of P96 used for RTG (Retargatable Graphics);;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Selectable Package - DefaultInstall;;PiStorm3D;PiStorrm3D;Drivers;Hardware-accelerated MiniGL for PiStorm. PiStorm3D brings hardware-accelerated 3D graphics to classic Amigas equipped with a compatible PiStorm and Raspberry Pi 4, Pi 4B or CM4.;;Dennis Boon, Steffen Haeuser;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Poseidon;;Poseidon 4.x;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Poseidon;;Poseidon 6.x;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Selectable Package;;Ranchero;Ranchero;Utilities;A pop-up notification system designed for Amiga OS 3 systems. It runs as a background commodity and allows any program that utilizes ARexx or which directly support it to send push notifications directly to the Workbench screen;;Rob the Nerd;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.9;Mandatory Package;;Reboot;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;ReqTools;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;Rexxtricks;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;NetworkStack;;Roadshow - Common;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;NetworkStack;;Roadshow - Demo;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;UserFile;;Roadshow - Full;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;RTB Files - SKick;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;SearchReplace;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;SetDST;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1;Mandatory Package;;Setpatch;;;;;;FALSE;;;;;
+TRUE;2.3;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;DiskType;;Shared FAT32 Folders;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;SMBFS;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Selectable Package - DefaultInstall;;SnoopDOS;SnoopDOS;Applications;SnoopDOS is a classic system-monitoring utility originally created by Eddy Carroll for the Amiga computer ecosystem. It acts like a diagnostic tool by tracking files, libraries, and system operations in real-time, helping users see exactly which resources a program is trying to load and if it succeeds.;;Eddy Carroll;TRUE;System;Programs\SnoopDOS;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;SRename;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;StackAttack2;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Selectable Package - DefaultInstall;;SysInfo;SysInfo;Applications;Standard benchmarking program. SysInfo is an application for Motorola 680x0 based Classic Amiga and is used for getting information about the system like OS and library versions, hardware revisions and stuff.;https://sysinfo.d0.se/;Nic Wilson (Original);TRUE;System;Programs\SysInfo;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;TTTool;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;UHCTools;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;UniTool;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;Unzip;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Emu68;;Videocore;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Emu68;;Videocore - Legacy;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;Vinced;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;WHDLoad;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;WHDLoadWrapper;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;WifiPi.device;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;NetworkStack;;WirelessManager13;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;NetworkStack;;WirelessManager13_AminetXDuo;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;NetworkStack;;WirelessManager15;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.9;Mandatory Package;;Wizard Library;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1;Mandatory Package;;Workbench.library;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;XADMaster;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;USB Stack;;Xhci Driver 5.x;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;USB Stack;;Xhci Driver 6.x;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;USB Stack;;Xhci Driver 6.x - Rangeops;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;XPK;;;;;;FALSE;;;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Selectable Package;;xSysInfo;xSysInfo;Applications;New version of SysInfo. xSysInfo is a comprehensive system information utility designed for AmigaOS. It provides detailed insights into your Amiga system's hardware and software configuration, along with benchmarking capabilities.;https://github.com/reinauer/xSysInfo;Stefan Reinauer;TRUE;System;Programs\xSysInfo;;;
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Mandatory Package;;ZIP;;;;;;FALSE;;;;;
+TRUE;2.3;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;RTG;;Picasso96;;;;;;FALSE;;;;;
+TRUE;2.3;9.9;3.2,3.2.2.1,3.2.3;RTG;Picasso96;Picasso96 - Full;;;;;;FALSE;;;;;
+TRUE;2.3;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Poseidon;;Unipad - Common;;;;;;FALSE;;;;;
+TRUE;2.3;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Poseidon;;Unipad - Poseidon;;;;;;FALSE;;;;;
+TRUE;2.3;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Poseidon;;Unipad - Neptune;;;;;;FALSE;;;;;
+#START_InfoFiles
+Include;MinimumInstallerVersion;InstallerVersionLessThan;KickstartVersion;PackageName;DrivetoInstall;LocationtoInstall;FileName;DestinationPath;UseCustomInstallPath;ModifyInfoFileType;ModifyInfoFileTooltype;PathtoRevisedToolTypeInfo
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;DirectoryOpus;System;Programs\DOpus;DirectoryOpus.info;Programs\DOpus\DirectoryOpus.info;TRUE;FALSE;Modify;System\Programs\DOpus\DirectoryOpus.info.txt
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3;OS Install;System;Tools;HDToolBoxPi3.info;Tools\HDToolBoxPi3.info;FALSE;FALSE;Modify;System\Tools\HDToolBoxPi3.info.txt
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3;OS Install;System;Tools;HDToolBoxPi4.info;Tools\HDToolBoxPi4.info;FALSE;FALSE;Modify;System\Tools\HDToolBoxPi4.info.txt
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Picasso96;System;Devs\Monitors;Videocore.info;Devs\Monitors\Videocore.info;FALSE;FALSE;Replace;System\Devs\Monitors\Videocore.info.txt
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3;Picasso96 - Full;System;Devs\Monitors;Videocore.info;Devs\Monitors\Videocore.info;FALSE;FALSE;Replace;System\Devs\Monitors\Videocore.info.txt
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Emu68 Imager Workbench Files;System;Devs\DosDrivers;SD0.info;Devs\DosDrivers\SD0.info;FALSE;FALSE;Replace;System\Devs\DosDrivers\SD0.info.txt
+TRUE;2.2;9.9;3.1,3.2,3.2.2.1,3.2.3,3.9;Emu68 Imager Workbench Files;System;Storage\DosDrivers;SMB0.info;Storage\DosDrivers\SMB0.info;FALSE;FALSE;Replace;System\Storage\DosDrivers\SMB0.info.txt
+#START_Emu68Versions
+Include;MinimumInstallerVersion;InstallerVersionLessThan;Packages;Emu68VersionType;Emu68VersionTypeFriendlyName;Default;EnableBupTest;AllowC790;MUIVersion;MUIVersionDefault;PoseidonVersion;PoseidonVersionDefault;NetworkStack;NetworkStackDefault;RunImageMessage
+TRUE;2.2;9.9;Emu68 Core Files - Release,Videocore - Legacy,Emu68 Cmdline,Emu68 ConfigTXT - Release;Release;Latest Official Release (1.0.7);TRUE;TRUE;FALSE;3.8,5.0;3.8;None;;Roadshow - Demo,Miami - Demo,Roadshow - Full,Miami - Full,AmiTCPNG,;Roadshow;
+TRUE;2.2;9.9;Emu68 Core Files - WIP Common,Emu68 Core Files - WIP,BCMPCIE Library,Videocore,Emu68 ConfigTXT - WIP,OpenPCI Library;WIP;Emu68 1.1 Beta 1;FALSE;FALSE;TRUE;3.8,5.0;3.8;None,Poseidon 4.x,Poseidon 6.x;4.x;Roadshow - Demo,Miami - Demo,Roadshow - Full,Miami - Full,AmiTCPNG,lwip-amiga;Roadshow;You have selected Emu68 1.1 beta. This is still in development and there may be issues
+FALSE;2.2;9.9;Emu68 Core Files - WIP Common,Emu68 Core Files - WIP (Rondoval),BCMPCIE Library,Videocore,Emu68 ConfigTXT - WIP,Emu68 Cmdline,OpenPCI Library;WIP (Rondoval);Emu68 1.1 Alpha - Rondoval;FALSE;FALSE;TRUE;3.8,5.0;3.8;None,Poseidon 4.x,Poseidon 6.x;6.x;Roadshow - Demo,Miami - Demo,Roadshow - Full,Miami - Full,AmiTCPNG,lwip-amiga;Roadshow;You have selected Emu68 1.1 Alpha. This is an unofficial build from Rondoval. 
+FALSE;2.2;9.9;Emu68 Core Files - WIP Common,Emu68 Core Files - Interpreter,BCMPCIE Library,Videocore,Emu68 ConfigTXT - WIP,Emu68 Cmdline,OpenPCI Library;WIP (Interpeter);Emu68 1.1 WIP - Interpreter;FALSE;FALSE;TRUE;3.8,5.0;3.8;None,Poseidon 4.x;4.x;Roadshow - Demo,Miami - Demo,Roadshow - Full,Miami - Full,AmiTCPNG,lwip-amiga;Roadshow;
+#START_PoseidonVersions
+Include;MinimumInstallerVersion;InstallerVersionLessThan;Packages;PoseidonVersion;PoseidonVersionFriendlyName;Default;MUIVersion;MUIVersionDefault;Emu68VersionType;Emu68VersionTypeDefault;NetworkStack;NetworkStackDefault;RunImageMessage
+TRUE;2.2;2.3;Poseidon 4.x;4.x;Poseidon 4.5;FALSE;3.8,5.0;;WIP,WIP (Rondoval);;lwip-amiga,Roadshow - Demo,Roadshow - Full,Miami - Demo,Miami - Full,AmiTCPNG,AmiNetXDuo;;
+TRUE;2.2;2.3;Poseidon 6.x;6.x;Poseidon 6.x;FALSE;3.8,5.0;;WIP (Rondoval),WIP;;lwip-amiga,Roadshow - Demo,Roadshow - Full,Miami - Demo,Miami - Full,AmiTCPNG,AmiNetXDuo;;
+TRUE;2.2;9.9;;;None;TRUE;3.8,5.0;;Release,WIP,WIP (Rondoval);;lwip-amiga,Roadshow - Demo,Roadshow - Full,Miami - Demo,Miami - Full,AmiTCPNG,AmiNetXDuo;;
+TRUE;2.3;9.9;Poseidon 4.x,Unipad - Common,Unipad - Poseidon;4.x;Poseidon 4.5;FALSE;3.8,5.0;;WIP,WIP (Rondoval);;lwip-amiga,Roadshow - Demo,Roadshow - Full,Miami - Demo,Miami - Full,AmiTCPNG,AmiNetXDuo;;
+TRUE;2.3;9.9;Poseidon 6.x,Unipad - Common,Unipad - Poseidon;6.x;Poseidon 6.x;FALSE;3.8,5.0;;WIP (Rondoval),WIP;;lwip-amiga,Roadshow - Demo,Roadshow - Full,Miami - Demo,Miami - Full,AmiTCPNG,AmiNetXDuo;;
+#START_NetworkStackVersions
+Include;MinimumInstallerVersion;InstallerVersionLessThan;Packages;NetworkStack;NetworkStackFriendlyName;IncludeforUserSelection;Default;MUIVersion;MUIVersionDefault;Emu68VersionType;Emu68VersionTypeDefault;PoseidonVersion;PoseidonVersionDefault;RunImageMessage
+TRUE;2.2;9.9;lwip-amiga,Network Utilities - Lwip,WirelessManager13,Network Utilities - Common;lwip-amiga;lwip-amiga;TRUE;FALSE;3.8,5.0;;WIP,WIP (Rondoval);;4.x,6.x;;
+TRUE;2.2;9.9;AmiTCPNG,Network Utilities - AmiTCPNG,WirelessManager13,Network Utilities - Common;AmiTCPNG;AmiTCP_NG;TRUE;FALSE;3.8,5.0;;Release,WIP,WIP (Rondoval);;4.x,6.x;;
+TRUE;2.2;9.9;Roadshow - Common,Roadshow - Demo,Network Utilities - Roadshow,WirelessManager13,Network Utilities - Common;Roadshow - Demo;Roadshow - Demo;TRUE;TRUE;3.8,5.0;;Release,WIP,WIP (Rondoval);;4.x,6.x;;
+TRUE;2.2;9.9;Miami,Network Utilities - Miami,WirelessManager13,Network Utilities - Common;Miami - Demo;Miami;TRUE;FALSE;3.8,5.0;;Release,WIP,WIP (Rondoval);;4.x,6.x;;
+TRUE;2.2;9.9;Roadshow - Common,Roadshow - Full,Network Utilities - Roadshow,WirelessManager13,Network Utilities - Common;Roadshow - Full;Roadshow - Full;FALSE;FALSE;3.8,5.0;;Release,WIP,WIP (Rondoval);;4.x,6.x;;
+TRUE;2.2;9.9;Miami, Miami - Full,Network Utilities - Miami,WirelessManager13,Network Utilities - Common;Miami - Full;Miami - Full;FALSE;FALSE;3.8,5.0;;Release,WIP,WIP (Rondoval);;4.x,6.x;;
+TRUE;2.2;9.9;AmiNetXDuo,Network Utilities - AmiNetXDuo,WirelessManager13,Network Utilities - Common;AmiNetXDuo;AmiNetXDuo;TRUE;FALSE;3.8,5.0;;Release,WIP,WIP (Rondoval);;4.x,6.x;;
+TRUE;2.2;9.9;;;None;TRUE;FALSE;3.8,5.0;;Release,WIP,WIP (Rondoval);;4.x,6.x;;
+#START_MUIVersions
+Include;MinimumInstallerVersion;InstallerVersionLessThan;Packages;MUIVersion;MUIVersionFriendlyName;Default;Emu68VersionType;Emu68VersionTypeDefault;PoseidonVersion;PoseidonVersionDefault;NetworkStack;NetworkStackDefault
+TRUE;2.2;9.9;MUI38;3.8;MUI 3.8;TRUE;Release,WIP,WIP (Rondoval);;4.x,6.x;;lwip-amiga,lwip-amiga,Roadshow - Demo,Roadshow - Full,Miami - Demo,Miami - Full,AmiTCPNG,AmiNetXDuo;
+TRUE;2.2;9.9;MUI50;5.0;MUI 5.0;FALSE;Release,WIP,WIP (Rondoval);;4.x,6.x;;lwip-amiga,lwip-amiga,Roadshow - Demo,Roadshow - Full,Miami - Demo,Miami - Full,AmiTCPNG,AmiNetXDuo;
+#START_GENETVersions
+Include;MinimumInstallerVersion;InstallerVersionLessThan;Packages;GenetVersion;Emu68VersionType;NetworkStack
+TRUE;2.2;9.9;genet.device - SANA 1.x;1.x;Release;Roadshow - Demo,Roadshow - Full,Miami - Demo,Miami - Full,AmiTCPNG,AmiNetXDuo
+TRUE;2.2;9.9;genet.device - Netdev 4.x;4.x NetDev;WIP;lwip-amiga,Roadshow - Demo,Roadshow - Full,Miami - Demo,Miami - Full,AmiTCPNG,AmiNetXDuo
+#START_USBStackVersions
+Include;MinimumInstallerVersion;InstallerVersionLessThan;Packages;USBStackVersion;USBEnabled;USBStackVersionFriendlyName;Emu68VersionType;PoseidonVersion
+TRUE;2.2;2.2.13.2;Xhci Driver 5.x,NVME Device,NVME Utilities;5.x;TRUE;;WIP;4.x
+TRUE;2.2;2.2.13.2;Xhci Driver 6.x,NVME Device,NVME Utilities;6.x;TRUE;;WIP, WIP (Interpreter);6.x
+TRUE;2.2;9.9;;;FALSE;;Release,WIP,WIP (Rondoval), WIP (Interpreter);
+TRUE;2.2.13.2;9.9;Xhci Driver 5.x,NVME Device,NVME Utilities,Dwc2usb Device;5.x;TRUE;;WIP;4.x
+TRUE;2.2.13.2;9.9;Xhci Driver 6.x,NVME Device,NVME Utilities,Dwc2usb Device;6.x;TRUE;;WIP, WIP (Interpreter);6.x
+#START_DiskTypes
+Include;MinimumInstallerVersion;InstallerVersionLessThan;DiskType;DiskTypeFriendlyName;Default;DiskHeaderSizeBytes;GapAtStartBytes;FirstPartitionStartSector;HSTImagerOverheadBytes;MaximumNumberPartitions;SectorSizeBytes;Emu68VersionType;Packages
+TRUE;2.0;9.9;MBR;PiStorm - MBR;TRUE;512;1048576;2048;50688;4;512;Release,WIP,WIP (Rondoval),WIP (Interpeter);Emu68 FAT32 Folders
+TRUE;2.3;9.9;GPT;PiStorm - GPT;FALSE;17408;1048576;2048;50688;100;512;WIP;Shared FAT32 Folders
+#START_PartitionTypes
+Include;MinimumInstallerVersion;InstallerVersionLessThan;DiskType;DefaultPartition;PartitionType;PartitionCodeEmu68Imager;PartitionCode;UserCanAdd;DefaultUserAddPartition;PartitionLabelGUI;PartitionLabel;PartitionName;DefaultMaximumAddSizeBytes;MinimumSizeBytes;DefaultAddSizeBytes;SizeDivider
+TRUE;2.3;9.9;MBR;TRUE;Emu68BOOT;;0xB;;;;FAT32 (Default);Emu68Boot;1073741824;36700160;1073741824;15
+TRUE;2.3;9.9;GPT;TRUE;Emu68BOOT;;C12A7328-F81F-11D2-BA4B-00A0C93EC93B;;;;System;Emu68Boot;209715200;209715200;;
+TRUE;2.3;9.9;MBR;TRUE;Amiga;ID76;0x76;TRUE;TRUE;Amiga Host Partition (0x76 );0x76 (Default);;1073741824;36700160;1073741824;15
+TRUE;2.3;9.9;GPT;TRUE;Amiga;Amiga;3F82EEBC-87C9-4097-8165-89D6540557C0;TRUE;TRUE;Amiga Host Partition;Amiga (Default);;1073741824;36700160;1073741824;15
+TRUE;2.3;9.9;MBR;FALSE;Data;FAT32;0xB;TRUE;;Data (Fat32);FAT32;Shared_;1073741824;36700160;1073741824;15
+TRUE;2.3;9.9;GPT;TRUE;Data;;EBD0A0A2-B9E5-4433-87C0-68B6B72699C7;;;;Data (Default);Shared;1073741824;36700160;1073741824;15
+TRUE;2.3;9.9;GPT;FALSE;Data;Data;EBD0A0A2-B9E5-4433-87C0-68B6B72699C7;TRUE;;Data;Data;Shared_;1073741824;36700160;1073741824;15
+#START_KickstartComponents
+Include;MinimumInstallerVersion;InstallerVersionLessThan;Emu68VersionType;Component;ComponentType;Chunk;ChunkSequence;PackageName;SourcePath;SourcePathMangled;SourceLocation
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);exec.library;Kickstart;0xF80000;1;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);2Mb_Scantable.3.2.bin;Capitoline;0xF80000;2;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);expansion.library;Kickstart;0xF80000;3;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);mathieeesingbas.library;Kickstart;0xF80000;4;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);graphics.library;Kickstart;0xF80000;5;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);dos.library;Kickstart;0xF80000;6;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);filesystem;Kickstart;0xF80000;7;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);console.device;Kickstart;0xF80000;8;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);layers.library;Kickstart;0xF80000;9;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);scsi.device;Kickstart;0xF80000;10;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);con-handler;Kickstart;0xF80000;11;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);bootmenu;Kickstart;0xF80000;12;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);syscheck;Kickstart;0xF80000;13;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);audio.device;Kickstart;0xF80000;14;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);card.resource;Kickstart;0xF80000;15;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);utility.library;Kickstart;0xF80000;16;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);battclock.resource;Kickstart;0xF80000;17;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);carddisk.device;Kickstart;0xF80000;18;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);ramdrive.device;Kickstart;0xF80000;19;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);mathffp.library;Kickstart;0xF80000;20;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);cia.resource;Kickstart;0xF80000;21;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);battmem.resource;Kickstart;0xF80000;22;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);potgo.resource;Kickstart;0xF80000;23;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);FileSystem.resource;Kickstart;0xF80000;24;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);misc.resource;Kickstart;0xF80000;25;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);disk.resource;Kickstart;0xF80000;26;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);ramlib;Kickstart;0xF80000;27;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);keymap.library;Kickstart;0xF80000;28;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);timer.device;Kickstart;0xF80000;29;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);romboot;Kickstart;0xF80000;30;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);input.device;Kickstart;0xF80000;31;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);keyboard.device;Kickstart;0xF80000;32;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);gameport.device;Kickstart;0xF80000;33;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);trackdisk.device;Kickstart;0xF80000;34;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);ram-handler;Kickstart;0xF80000;35;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);shell;Kickstart;0xF80000;36;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);intuition.library;Kickstart;0xF80000;37;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);gadtools.library;Kickstart;0xF80000;38;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);system-startup;Kickstart;0xF80000;39;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);syslog;Kickstart;0xF80000;40;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);ROMHeader_A8;Capitoline;0xA80000;1;;;;
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);hubss.class;File;0xA80000;3;Poseidon 6.x;Neptune-6.*\Devs\Classes\USB\hubss.class;;Neptune.lha
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);hub.class;File;0xA80000;4;Poseidon 6.x;Neptune-6.*\Devs\Classes\USB\hub.class;;Neptune.lha
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);massstorage.class;File;0xA80000;5;Poseidon 6.x;Neptune-6.*\Devs\Classes\USB\massstorage.class;;Neptune.lha
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);bootmouse.class;File;0xA80000;6;Poseidon 6.x;Neptune-6.*\Devs\Classes\USB\bootmouse.class;;Neptune.lha
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);bootkeyboard.class;File;0xA80000;7;Poseidon 6.x;Neptune-6.*\Devs\Classes\USB\bootkeyboard.class;;Neptune.lha
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);usbromstart;File;0xA80000;8;Poseidon 6.x;Poseidon-6.*\rom\usbromstart;;Poseidon.lha
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);fat95;File;0xA80000;9;FAT95;fat95\l\68020\fat95;;Fat95.Lha
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);ODFileSystem;File;0xA80000;10;ODFileSystem;ODFileSystem020;;ODFileSystem.lha
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);compactflash.device;File;0xA80000;11;cfd;CFD\full\68020\devs\compactflash.device;;cfd.lha
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);nvme.device;File;0xA80000;12;NVME Device;Devs\nvme.device;;emu68-drivers.lha
+TRUE;2.2.10;9.9;WIP (Rondoval);xhci.device;File;0xA80000;13;Xhci Driver 6.x;Devs\USBHardware\xhci.device;;emu68-drivers.lha
+TRUE;2.2.10;9.9;WIP (Rondoval);xhci.device;File;0xA80000;13;Xhci Driver 6.x - Rangeops;Devs\USBHardware\xhci.device;;emu68-drivers-rangeops.lha
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);bcmpcie.library;File;0xA80000;14;BCMPCIE Library;Libs\bcmpcie.library;;emu68-drivers.lha
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);ptable.library;File;0xA80000;15;cfd;cfd\full\68020\libs\ptable.library;;cfd.lha
+TRUE;2.2.10;9.9;WIP,WIP (Rondoval);ROMHeader_E0;Capitoline;0xE00000;1;;;;
+#START_OSLanguages
+Include;MinimumInstallerVersion;InstallerVersionLessThan;KickstartVersion;Language
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3;Greek
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3;Russian
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3;Turkish
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3;Polish
+TRUE;2.2;9.9;3.2.3;Czech
+TRUE;2.2;9.9;3.2.3;Russian
+TRUE;2.2;9.9;3.2.2.1;Turkish
+TRUE;2.2;9.9;3.2.3;Turkish
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3;German
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3;Danish
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3;Spanish
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3;French
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3;Italian
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3;Dutch
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3;Norwegian
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3;Portuguese
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3;Swedish
+TRUE;2.2;9.9;3.2,3.2.2.1,3.2.3;EnglishUK
+TRUE;2.2;9.9;3.2.3;Serbian
+TRUE;2.2;9.9;3.9;Bosnian
+TRUE;2.2;9.9;3.9;Catalan
+TRUE;2.2;9.9;3.9;Czech
+TRUE;2.2;9.9;3.9;Danish
+TRUE;2.2;9.9;3.9;French
+TRUE;2.2;9.9;3.9;Italian
+TRUE;2.2;9.9;3.9;Dutch
+TRUE;2.2;9.9;3.9;PortugueseBrazilian
+TRUE;2.2;9.9;3.9;Portuguese
+TRUE;2.2;9.9;3.9;Russian
+TRUE;2.2;9.9;3.9;Slovakian
+TRUE;2.2;9.9;3.9;Serbian
+TRUE;2.2;9.9;3.9;Finnish
+TRUE;2.2;9.9;3.9;Swedish
+TRUE;2.2;9.9;3.9;Turkish
+TRUE;2.2;9.9;3.2;German
+TRUE;2.2;9.9;3.2;Danish
+TRUE;2.2;9.9;3.2;Spanish
+TRUE;2.2;9.9;3.2;French
+TRUE;2.2;9.9;3.2;Italian
+TRUE;2.2;9.9;3.2;Dutch
+TRUE;2.2;9.9;3.2;Polish
+TRUE;2.2;9.9;3.2;Portuguese
+TRUE;2.2;9.9;3.2;Russian
+TRUE;2.2;9.9;3.2;Swedish
+TRUE;2.2;9.9;3.2;Turkish
+TRUE;2.2;9.9;3.2;EnglishUK
+TRUE;2.2;9.9;3.2,3.2.2.1;Greek
+TRUE;2.2;9.9;3.2,3.2.2.1;Norwegian
+TRUE;2.2;9.9;3.2.2.1;German
+TRUE;2.2;9.9;3.2.2.1;Danish
+TRUE;2.2;9.9;3.2.2.1;Spanish
+TRUE;2.2;9.9;3.2.2.1;French
+TRUE;2.2;9.9;3.2.2.1;Italian
+TRUE;2.2;9.9;3.2.2.1;Dutch
+TRUE;2.2;9.9;3.2.2.1;Polish
+TRUE;2.2;9.9;3.2.2.1;Portuguese
+TRUE;2.2;9.9;3.2.2.1;Russian
+TRUE;2.2;9.9;3.2.2.1;Swedish
+TRUE;2.2;9.9;3.2.2.1;EnglishUK
+TRUE;2.2;9.9;3.2.3;German
+TRUE;2.2;9.9;3.2.3;Danish
+TRUE;2.2;9.9;3.2.3;Spanish
+TRUE;2.2;9.9;3.2.3;French
+TRUE;2.2;9.9;3.2.3;Greek
+TRUE;2.2;9.9;3.2.3;Italian
+TRUE;2.2;9.9;3.2.3;Dutch
+TRUE;2.2;9.9;3.2.3;Norwegian
+TRUE;2.2;9.9;3.2.3;Polish
+TRUE;2.2;9.9;3.2.3;Portuguese
+TRUE;2.2;9.9;3.2.3;Swedish
+TRUE;2.2;9.9;3.2.3;EnglishUK
+TRUE;2.2;9.9;3.9;German
+TRUE;2.2;9.9;3.9;Spanish
+TRUE;2.2;9.9;3.1;German
+TRUE;2.2;9.9;3.1;Danish
+TRUE;2.2;9.9;3.1;Spanish
+TRUE;2.2;9.9;3.1;French
+TRUE;2.2;9.9;3.1;Italian
+TRUE;2.2;9.9;3.1;Dutch
+TRUE;2.2;9.9;3.1;Norwegian
+TRUE;2.2;9.9;3.1;Portuguese
+TRUE;2.2;9.9;3.1;Swedish
+TRUE;2.2;9.9;3.9;Norwegian
+TRUE;2.2;9.9;3.2,3.2.3;Dutch
+TRUE;2.2;9.9;3.2,3.2.2.1;German
+TRUE;2.2;9.9;3.2,3.2.2.1;Danish
+TRUE;2.2;9.9;3.2,3.2.2.1;Spanish
+TRUE;2.2;9.9;3.2,3.2.2.1;French
+TRUE;2.2;9.9;3.2,3.2.2.1;Italian
+TRUE;2.2;9.9;3.2,3.2.2.1;Dutch
+TRUE;2.2;9.9;3.2,3.2.2.1;Polish
+TRUE;2.2;9.9;3.2,3.2.2.1;Portuguese
+TRUE;2.2;9.9;3.2,3.2.2.1;Russian
+TRUE;2.2;9.9;3.2,3.2.2.1;Swedish
+TRUE;2.2;9.9;3.2,3.2.2.1;Turkish
+TRUE;2.2;9.9;3.2,3.2.2.1;EnglishUK
+TRUE;2.2;9.9;3.9;Polish
+TRUE;2.2;9.9;3.2,3.2.3;Polish
+#START_PackageLanguages
+Include;MinimumInstallerVersion;InstallerVersionLessThan;Language
+TRUE;2.2.13;9.9;Danish
+TRUE;2.2.13;9.9;German
+TRUE;2.2.13;9.9;Spanish
+TRUE;2.2.13;9.9;French
+TRUE;2.2.13;9.9;Croatian
+TRUE;2.2.13;9.9;Italian
+TRUE;2.2.13;9.9;Hungarian
+TRUE;2.2.13;9.9;Dutch
+TRUE;2.2.13;9.9;Norwegian
+TRUE;2.2.13;9.9;Polish
+TRUE;2.2.13;9.9;Portuguese
+TRUE;2.2.13;9.9;Russian
+TRUE;2.2.13;9.9;Serbian
+TRUE;2.2.13;9.9;Finnish
+TRUE;2.2.13;9.9;Swedish
+TRUE;2.2;9.9;Catalan
+TRUE;2.2;9.9;Danish
+TRUE;2.2;9.9;German
+TRUE;2.2;9.9;Spanish
+TRUE;2.2;9.9;French
+TRUE;2.2;9.9;Croatian
+TRUE;2.2;9.9;Italian
+TRUE;2.2;9.9;Hungarian
+TRUE;2.2;9.9;Dutch
+TRUE;2.2;9.9;Norwegian
+TRUE;2.2;9.9;Polish
+TRUE;2.2;9.9;Portuguese
+TRUE;2.2;9.9;Russian
+TRUE;2.2;9.9;Serbian
+TRUE;2.2;9.9;Finnish
+TRUE;2.2;9.9;Swedish
+TRUE;2.2;9.9;Czech
+TRUE;2.2;9.9;Turkish
+#START_P96Resolutions
+Include;MinimumInstallerVersion;InstallerVersionLessThan;Horizontal;Vertical;Ratio;Value;Display;IsCustom;Selected
+TRUE;2.3;9.9;320;200;1.6;RTG:320x200;320x200;FALSE;TRUE
+TRUE;2.3;9.9;320;240;1.333333333;RTG:320x240;320x240;FALSE;TRUE
+TRUE;2.3;9.9;640;400;1.6;RTG:640x400;640x400;FALSE;TRUE
+TRUE;2.3;9.9;640;480;1.333333333;RTG:640x480;640x480;FALSE;TRUE
+TRUE;2.3;9.9;720;400;1.8;RTG:720x400;720x400;FALSE;TRUE
+TRUE;2.3;9.9;768;576;1.333333333;RTG:768x576;768x576;FALSE;TRUE
+TRUE;2.3;9.9;800;600;1.333333333;RTG:800x600;800x600;FALSE;TRUE
+TRUE;2.3;9.9;1024;768;1.333333333;RTG:1024x768;1024x768;FALSE;TRUE
+TRUE;2.3;9.9;1280;720;1.777777778;RTG:1280x720;1280x720;FALSE;TRUE
+TRUE;2.3;9.9;960;540;1.777777778;RTG:960x540;960x540;FALSE;TRUE
+TRUE;2.3;9.9;640;360;1.777777778;RTG:640x360;640x360;FALSE;TRUE
+TRUE;2.3;9.9;320;256;1.25;RTG:320x256;320x256;FALSE;TRUE
+TRUE;2.3;9.9;304;224;1.357142857;RTG:304x224;304x224;FALSE;TRUE
+TRUE;2.3;9.9;1366;768;1.778645833;RTG:1366x768;1366x768;FALSE;TRUE
+TRUE;2.3;9.9;640;380;1.684210526;RTG:640x380;640x380;FALSE;TRUE
+TRUE;2.3;9.9;640;256;2.5;RTG:640x256;640x256;FALSE;TRUE
+TRUE;2.3;9.9;640;512;1.25;RTG:640x512;640x512;FALSE;TRUE
+TRUE;2.3;9.9;256;256;1;RTG:256x256;256x256;FALSE;TRUE
+TRUE;2.3;9.9;224;288;0.7777777778;RTG:224x288;224x288;FALSE;TRUE
+TRUE;2.3;9.9;512;480;1.066666667;RTG:512x480;512x480;FALSE;TRUE
+TRUE;2.3;9.9;512;256;2;RTG:512x256;512x256;FALSE;TRUE
+TRUE;2.3;9.9;384;256;1.5;RTG:384x256;384x256;FALSE;TRUE
+TRUE;2.3;9.9;224;256;0.875;RTG:224x256;224x256;FALSE;TRUE
+TRUE;2.3;9.9;480;512;0.9375;RTG:480x512;480x512;FALSE;TRUE
+TRUE;2.3;9.9;336;256;1.3125;RTG:336x256;336x256;FALSE;TRUE
+TRUE;2.3;9.9;288;224;1.285714286;RTG:288x224;288x224;FALSE;TRUE
+TRUE;2.3;9.9;304;256;1.1875;RTG:304x256;304x256;FALSE;TRUE
+TRUE;2.3;9.9;320;224;1.428571429;RTG:320x224;320x224;FALSE;TRUE
+TRUE;2.3;9.9;640;448;1.428571429;RTG:640x448;640x448;FALSE;TRUE
+TRUE;2.3;9.9;800;450;1.777777778;RTG:800x450;800x450;FALSE;TRUE
+TRUE;2.3;9.9;640;240;2.666666667;RTG:640x240;640x240;FALSE;TRUE
+TRUE;2.3;9.9;640;350;1.828571429;RTG:640x350;640x350;FALSE;TRUE
+TRUE;2.3;9.9;640;272;2.352941176;RTG:640x272;640x272;FALSE;TRUE
+TRUE;2.3;9.9;320;400;0.8;RTG:320x400;320x400;FALSE;TRUE
+TRUE;2.3;9.9;640;200;3.2;RTG:640x200;640x200;FALSE;TRUE
+TRUE;2.3;9.9;256;212;1.20754717;RTG:256x212;256x212;FALSE;TRUE
+TRUE;2.3;9.9;512;212;2.41509434;RTG:512x212;512x212;FALSE;TRUE
+TRUE;2.3;9.9;256;424;0.6037735849;RTG:256x424;256x424;FALSE;TRUE
+TRUE;2.3;9.9;512;424;1.20754717;RTG:512x424;512x424;FALSE;TRUE
+TRUE;2.3;9.9;800;480;1.666666667;RTG:800x480;800x480;FALSE;TRUE
+TRUE;2.3;9.9;480;270;1.777777778;RTG:480x270;480x270;FALSE;TRUE
+TRUE;2.3;9.9;854;480;1.779166667;RTG:854x480;854x480;FALSE;TRUE
+TRUE;2.3;9.9;848;480;1.766666667;RTG:848x480;848x480;FALSE;TRUE
+TRUE;2.3;9.9;768;432;1.777777778;RTG:768x432;768x432;FALSE;TRUE
+TRUE;2.3;9.9;400;300;1.333333333;RTG:400x300;400x300;FALSE;TRUE
+TRUE;2.3;9.9;398;224;1.776785714;RTG:398x224;398x224;FALSE;TRUE
+TRUE;2.3;9.9;796;448;1.776785714;RTG:796x448;796x448;FALSE;TRUE
+TRUE;2.3;9.9;1920;1080;1.777777778;RTG:1920x1080;1920x1080;FALSE;TRUE
+TRUE;2.3;9.9;1280;1024;1.25;RTG:1280x1024;1280x1024;FALSE;TRUE
+TRUE;2.3;9.9;512;384;1.333333333;RTG:512x384;512x384;FALSE;TRUE
+TRUE;2.3;9.9;720;480;1.5;RTG:720x480;720x480;FALSE;TRUE
+TRUE;2.3;9.9;672;544;1.235294118;RTG:672x544;672x544;FALSE;TRUE
+TRUE;2.3;9.9;1400;1050;1.333333333;RTG:1400x1050;1400x1050;FALSE;TRUE
+TRUE;2.3;9.9;1920;1200;1.6;RTG:1920x1200;1920x1200;FALSE;TRUE
+TRUE;2.3;9.9;1680;1050;1.6;RTG:1680x1050;1680x1050;FALSE;TRUE
+TRUE;2.3;9.9;1600;1200;1.333333333;RTG:1600x1200;1600x1200;FALSE;TRUE
+TRUE;2.3;9.9;1600;900;1.777777778;RTG:1600x900;1600x900;FALSE;TRUE
+TRUE;2.3;9.9;720;200;3.6;RTG:720x200;720x200;FALSE;FALSE
+TRUE;2.3;9.9;768;288;2.666666667;RTG:768x288;768x288;FALSE;FALSE
+TRUE;2.3;9.9;800;300;2.666666667;RTG:800x300;800x300;FALSE;FALSE
+TRUE;2.3;9.9;1024;384;2.666666667;RTG:1024x384;1024x384;FALSE;FALSE
+TRUE;2.3;9.9;1152;432;2.666666667;RTG:1152x432;1152x432;FALSE;FALSE
+TRUE;2.3;9.9;1152;864;1.333333333;RTG:1152x864;1152x864;FALSE;FALSE
+TRUE;2.3;9.9;1280;360;3.555555556;RTG:1280x360;1280x360;FALSE;FALSE
+TRUE;2.3;9.9;1280;400;3.2;RTG:1280x400;1280x400;FALSE;FALSE
+TRUE;2.3;9.9;1280;480;2.666666667;RTG:1280x480;1280x480;FALSE;FALSE
+TRUE;2.3;9.9;1280;512;2.5;RTG:1280x512;1280x512;FALSE;FALSE
+TRUE;2.3;9.9;1280;800;1.6;RTG:1280x800;1280x800;FALSE;FALSE
+TRUE;2.3;9.9;1280;960;1.333333333;RTG:1280x960;1280x960;FALSE;FALSE
+TRUE;2.3;9.9;1368;384;3.5625;RTG:1368x384;1368x384;FALSE;FALSE
+TRUE;2.3;9.9;1368;768;1.78125;RTG:1368x768;1368x768;FALSE;FALSE
+TRUE;2.3;9.9;1400;525;2.666666667;RTG:1400x525;1400x525;FALSE;FALSE
+TRUE;2.3;9.9;1440;450;3.2;RTG:1440x450;1440x450;FALSE;FALSE
+TRUE;2.3;9.9;1440;900;1.6;RTG:1440x900;1440x900;FALSE;FALSE
+TRUE;2.3;9.9;1600;600;2.666666667;RTG:1600x600;1600x600;FALSE;FALSE
+TRUE;2.3;9.9;1680;525;3.2;RTG:1680x525;1680x525;FALSE;FALSE
+TRUE;2.3;9.9;1792;672;2.666666667;RTG:1792x672;1792x672;FALSE;FALSE
+TRUE;2.3;9.9;1792;1344;1.333333333;RTG:1792x1344;1792x1344;FALSE;FALSE
+TRUE;2.3;9.9;1856;696;2.666666667;RTG:1856x696;1856x696;FALSE;FALSE
+TRUE;2.3;9.9;1856;1392;1.333333333;RTG:1856x1392;1856x1392;FALSE;FALSE
+TRUE;2.3;9.9;1920;540;3.555555556;RTG:1920x540;1920x540;FALSE;FALSE
+TRUE;2.3;9.9;1920;600;3.2;RTG:1920x600;1920x600;FALSE;FALSE
+TRUE;2.3;9.9;1920;720;2.666666667;RTG:1920x720;1920x720;FALSE;FALSE
+TRUE;2.3;9.9;1920;1440;1.333333333;RTG:1920x1440;1920x1440;FALSE;FALSE
+#START_AHIVersions
+Include;MinimumInstallerVersion;InstallerVersionLessThan;Packages;AHIVersion;Default
+TRUE;2.2.13;9.9;;None;TRUE
+TRUE;2.2.13;9.9;AHI 4.18;4.18;FALSE
+TRUE;2.2.13;9.9;AHI 6.0;6.0;FALSE
+#START_DiskIcons
+Include;MinimumInstallerVersion;InstallerVersionLessThan;KickstartVersion;IconSet;DiskType;IconType;IconSource;SourceLocation;InstallMedia;FilestoInstall;ModifyInfoFileType;IconX;IconY;DrawerX;DrawerY;DWidth;DHeight
+TRUE;2.3;9.9;3.1;Standard;Amiga;RamDisk;Storage3_1;Local;ADF;;FALSE;15;;50;50;533;160
+TRUE;2.3;9.9;3.2,3.2.2.1,3.2.3;Standard;Amiga;RamDisk;Storage3_2;Local;ADF;DefIcons\def_RAM.info;FALSE;15;;50;50;500;160
+TRUE;2.3;9.9;3.2,3.2.2.1,3.2.3;GlowIcons;Amiga;RamDisk;GlowIcons3_2;Local;ADF;Prefs\Env-Archive\Sys\def_ram.info;FALSE;15;;50;50;500;160
+TRUE;2.3;9.9;3.9;Standard;Amiga;RamDisk;AmigaOS3_9;Local;CD;OS-Version3.9\Workbench3.9\Prefs\ENV-Archive\Sys\def_ram.info;FALSE;15;;50;50;533;160
+TRUE;2.3;9.9;3.1;Standard;Amiga;NewFolder;Storage3_1;Local;ADF;Monitors.info;FALSE;;;;;;
+TRUE;2.3;9.9;3.2,3.2.2.1,3.2.3;Standard;Amiga;NewFolder;Storage3_2;Local;ADF;Monitors.info;FALSE;;;;;;
+TRUE;2.3;9.9;3.2,3.2.2.1,3.2.3;GlowIcons;Amiga;NewFolder;GlowIcons3_2;Local;ADF;Prefs\Env-Archive\Sys\def_drawer.info;FALSE;;;;;;
+TRUE;2.3;9.9;3.9;Standard;Amiga;NewFolder;AmigaOS3_9;Local;CD;OS-Version3.9\Icons\drawer.info;Drawer;;;;;;
+TRUE;2.3;9.9;3.1;Standard;Amiga;System;Install3_1;Local;ADF;Update/Disk.info;FALSE;15;;50;50;500;160
+TRUE;2.3;9.9;3.2,3.2.2.1,3.2.3;Standard;Amiga;System;Install3_2;Local;ADF;Update/Disk.info;FALSE;15;;50;50;500;160
+TRUE;2.3;9.9;3.2,3.2.2.1,3.2.3;GlowIcons;Amiga;System;GlowIcons3_2;Local;ADF;Disk.Info;FALSE;15;;50;50;533;160
+TRUE;2.3;9.9;3.9;Standard;Amiga;System;AmigaOS3_9;Local;CD;OS-VERSION3.9\ICONS\DISK.INFO;Disk;15;;50;50;500;160
+TRUE;2.3;9.9;3.1;Standard;Amiga;Work;Install3_1;Local;ADF;Update/Disk.info;FALSE;15;;50;50;500;160
+TRUE;2.3;9.9;3.2,3.2.2.1,3.2.3;Standard;Amiga;Work;Install3_2;Local;ADF;Update/Disk.info;FALSE;15;;50;50;533;160
+TRUE;2.3;9.9;3.2,3.2.2.1,3.2.3;GlowIcons;Amiga;Work;GlowIcons3_2;Local;ADF;Prefs\Env-Archive\Sys\def_harddisk.info;FALSE;15;;50;50;500;160
+TRUE;2.3;9.9;3.9;Standard;Amiga;Work;AmigaOS3_9;Local;CD;OS-Version3.9\Icons\HD.info;Disk;15;;50;50;500;160
+TRUE;2.3;9.9;3.1;Standard;GPT,MBR;Emu68BOOT,System;Install3_1;Local;ADF;Update/Disk.info;FALSE;15;;50;50;533;160
+TRUE;2.3;9.9;3.2,3.2.2.1,3.2.3;Standard;GPT,MBR;Emu68BOOT,System;Install3_2;Local;ADF;Update/Disk.info;FALSE;15;;50;50;500;160
+TRUE;2.3;9.9;3.2,3.2.2.1,3.2.3;GlowIcons;GPT,MBR;Emu68BOOT,System;GlowIcons3_2;Local;ADF;Prefs\Env-Archive\Sys\def_harddisk.info;FALSE;15;;50;50;500;160
+TRUE;2.3;9.9;3.9;Standard;GPT,MBR;Emu68BOOT,System;AmigaOS3_9;Local;CD;OS-Version3.9\Workbench3.9\Prefs\ENV-Archive\Sys\def_disk.info;FALSE;15;;50;50;533;160
+TRUE;2.3;9.9;3.1;Standard;GPT,MBR;Data;Install3_1;Local;ADF;Update/Disk.info;FALSE;15;;50;50;500;160
+TRUE;2.3;9.9;3.2,3.2.2.1,3.2.3;Standard;GPT,MBR;Data;Install3_2;Local;ADF;Update/Disk.info;FALSE;15;;50;50;533;160
+TRUE;2.3;9.9;3.2,3.2.2.1,3.2.3;GlowIcons;GPT,MBR;Data;GlowIcons3_2;Local;ADF;Prefs\Env-Archive\Sys\def_harddisk.info;FALSE;15;;50;50;500;160
+TRUE;2.3;9.9;3.9;Standard;GPT,MBR;Data;AmigaOS3_9;Local;CD;OS-Version3.9\Workbench3.9\Prefs\ENV-Archive\Sys\def_disk.info;FALSE;15;;50;50;500;160
+#START_RTGVersions
+Include;MinimumInstallerVersion;InstallerVersionLessThan;Packages;PicassoVersion;KickstartVersion
+TRUE;2.3;9.9;Picasso96;Shareware;3.1,3.2,3.2.2.1,3.2.3,3.9
+TRUE;2.3;9.9;Picasso96 - Full;Full;3.2,3.2.2.1,3.2.3
+TRUE;2.3;9.9;Picasso96;Full;3.1,3.9

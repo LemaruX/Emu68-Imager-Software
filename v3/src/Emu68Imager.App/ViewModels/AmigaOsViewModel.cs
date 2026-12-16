@@ -1,12 +1,13 @@
 // Step 1: Workbench version, Emu68 version, and the Kickstart and install media folders.
-// Uses dummy data for now; later the choices come from the spreadsheet data and the folder
-// checks really scan the folders.
+// The Workbench and Emu68 versions come from the input data (OSVersionstoInstall and
+// Emu68Versions); the folder checks are still dummy data until they really scan the folders.
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Emu68Imager.Core.InputData;
 using Emu68Imager.Core.Settings;
 
 namespace Emu68Imager.App.ViewModels;
@@ -27,28 +28,30 @@ public partial class AmigaOsViewModel : StepViewModel
         "Pick the Workbench version and point the imager at your Kickstart ROM and install media. " +
         "Files are matched by checksum, so names don't matter.")
     {
-        SelectedOs = OsChoices[1];
-        _selectedEmu68Version = Emu68Versions[0];
+        var sheet = InputDataStore.Current;
+        foreach (var row in sheet["OSVersionstoInstall"])
+        {
+            var media = row["InstallMedia"];
+            OsChoices.Add(new OsChoice(row["KickstartVersion"], $"OS {row["KickstartVersion"]}",
+                media == "CD" ? "From the CD." : "From ADF disk images.", row["KickstartVersionFriendlyName"], media));
+        }
+        SelectedOs = OsChoices.FirstOrDefault(o => o.Version == "3.2.3") ?? OsChoices.LastOrDefault();
+
+        foreach (var row in sheet["Emu68Versions"])
+            Emu68Versions.Add(new Choice(row["Emu68VersionType"], row["Emu68VersionTypeFriendlyName"]));
+        var defaultRow = sheet["Emu68Versions"].FirstOrDefault(r => r.GetBool("Default")) ?? sheet["Emu68Versions"].FirstOrDefault();
+        _selectedEmu68Version = Emu68Versions.FirstOrDefault(c => c.Value == defaultRow?["Emu68VersionType"])
+                                ?? Emu68Versions.FirstOrDefault() ?? new Choice("Release", "Release");
     }
 
     // Settings: KickstartVersiontoUse, KickstartVersiontoUseFriendlyName, OSInstallMediaType.
-    // Placeholder values until the OS list comes from the input data.
-    public ObservableCollection<OsChoice> OsChoices { get; } =
-    [
-        new("3.1", "OS 3.1", "From ADFs. Classic and light.", "Workbench 3.1", "ADF"),
-        new("3.2.3", "OS 3.2.3", "Recommended. From ADFs.", "Workbench 3.2.3", "ADF"),
-        new("3.9", "OS 3.9", "From the CD ISO.", "Workbench 3.9", "CD"),
-    ];
+    public ObservableCollection<OsChoice> OsChoices { get; } = [];
 
     [ObservableProperty]
     private OsChoice? _selectedOs;
 
-    // Setting: Emu68VersionType. Placeholder values until the list comes from the input data.
-    public ObservableCollection<Choice> Emu68Versions { get; } =
-    [
-        new("Release", "Release 1.0.6 (stable)"),
-        new("Nightly", "Nightly"),
-    ];
+    // Setting: Emu68VersionType
+    public ObservableCollection<Choice> Emu68Versions { get; } = [];
 
     [ObservableProperty]
     private Choice _selectedEmu68Version;
