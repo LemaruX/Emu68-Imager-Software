@@ -124,7 +124,7 @@
                     <TextBlock IsVisible="{Binding HasUnicamProblem}" Text="{Binding UnicamProblem}" Foreground="{StaticResource BadBrush}"
                                TextWrapping="Wrap" />
                     <TextBlock Classes="muted" TextWrapping="Wrap"
-                               Text="This Emu68 version can't use the C790 camera chip, so FT is used. Choose an Emu68 version that supports C790 to use it."
+                               Text="This Emu68 version doesn't support C790."
                                IsVisible="{Binding C790Refused}" />
                 </StackPanel>
             </StackPanel>
