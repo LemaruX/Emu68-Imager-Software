@@ -153,6 +153,18 @@ public class LayoutTests
                 && DesiredWidth(c) > c.Bounds.Width + 0.5)
                 yield return $"squeezed: {Describe(c)} needs {DesiredWidth(c):0} but got {c.Bounds.Width:0}";
 
+            // 1b. A one-line label whose whole text is wider than the room it was given. (A panel of
+            //     fixed width measures its children against that width, so check 1 misses these.)
+            if (c is TextBlock { TextWrapping: TextWrapping.NoWrap, TextTrimming: var trim } label && trim == TextTrimming.None
+                && !string.IsNullOrEmpty(label.Text) && label.Bounds.Width > 0)
+            {
+                var layout = new Avalonia.Media.TextFormatting.TextLayout(label.Text,
+                    new Typeface(label.FontFamily, label.FontStyle, label.FontWeight), label.FontSize, null);
+                double room = label.Bounds.Width - label.Padding.Left - label.Padding.Right;
+                if (layout.Width > room + 0.5)
+                    yield return $"text cut off: {Describe(c)} needs {layout.Width:0} but got {room:0}";
+            }
+
             // 2. Sticks out of the layout panel it sits in, sideways.
             // (A negative margin is allowed to reach out on purpose.)
             if (string.IsNullOrEmpty(c.Name) && c.GetVisualParent() is Panel parent && parent.Bounds.Width > 0

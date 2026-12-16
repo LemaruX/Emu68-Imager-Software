@@ -79,7 +79,7 @@
                 <Border BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8"
                         ClipToBounds="True">
                     <StackPanel>
-                        <Grid ColumnDefinitions="40,*,130,290" Background="#F7F8FA">
+                        <Grid ColumnDefinitions="40,*,130,260" Background="#F7F8FA">
                             <TextBlock Grid.Column="1" Text="Package" Classes="muted" FontWeight="SemiBold" Margin="0,10" />
                             <TextBlock Grid.Column="2" Text="Install drive" Classes="muted" FontWeight="SemiBold" Margin="8,10" />
                             <TextBlock Grid.Column="3" Text="Path" Classes="muted" FontWeight="SemiBold" Margin="8,10" />
@@ -89,11 +89,11 @@
                                 <DataTemplate x:DataType="vm:PackageItem">
                                     <Border BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,1,0,0"
                                             Padding="0,8">
-                                        <Grid ColumnDefinitions="40,*,130,290">
+                                        <Grid ColumnDefinitions="40,*,130,260">
                                             <CheckBox Grid.Column="0" IsChecked="{Binding Selected}" Margin="12,0,0,0"
                                                       VerticalAlignment="Center" />
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextWrapping="Wrap" />
                                                 <TextBlock Text="{Binding Description}" Classes="muted" TextWrapping="Wrap" />
                                             </StackPanel>
                                             <ComboBox Grid.Column="2" Margin="8,0" HorizontalAlignment="Stretch" IsEnabled="{Binding CanChangeLocation}"
