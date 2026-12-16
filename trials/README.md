@@ -71,5 +71,6 @@ https://github.com/henrikstengaard/hst-imager/releases and unzip it there.
   - change the button text and colour.
 - How easy is it to read? How much code did each need?
 - How does it look on each OS? How quickly does it start?
-- How big is the download? (On Windows, without HST Imager: about 100 MB for C# and about
-  130 MB for Python. Both include everything needed, so nothing else has to be installed.)
+- How big is the download? On Windows, not counting HST Imager: C# is about 32 MB
+  (17 MB zipped) and Python about 67 MB (27 MB zipped). Both include everything needed,
+  so nothing else has to be installed.

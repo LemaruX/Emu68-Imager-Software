@@ -48,7 +48,9 @@ jobs:
           dotnet-version: '10.0.x'
       - name: Build C# + Avalonia
         working-directory: trials/avalonia
-        run: dotnet publish -c Release -r ${{ matrix.rid }} --self-contained -p:PublishSingleFile=true -o ../../out/avalonia
+        run: |
+          dotnet publish -c Release -r ${{ matrix.rid }} --self-contained -p:PublishSingleFile=true -o ../../out/avalonia
+          rm -f ../../out/avalonia/*.pdb   # debug files, not needed to run it
       - uses: actions/upload-artifact@v4
         with:
           name: trial-csharp-avalonia-${{ matrix.name }}
@@ -63,10 +65,22 @@ jobs:
         run: |
           pip install -r requirements.txt pyinstaller
           SEP=":"; [ "$RUNNER_OS" = "Windows" ] && SEP=";"
-          pyinstaller --noconfirm --windowed --name Emu68Trial \
+          # Leave out the parts of Qt the app doesn't use.
+          EXCLUDE=""
+          for m in QtQml QtQuick QtQuickWidgets QtOpenGLWidgets QtPdf QtNetwork QtSvg; do
+            EXCLUDE="$EXCLUDE --exclude-module PySide6.$m"
+          done
+          pyinstaller --noconfirm --windowed --name Emu68Trial $EXCLUDE \
             --add-data "main_window.ui${SEP}." \
             --add-data "../tools/hst-imager${SEP}tools/hst-imager" \
             --distpath ../../out/python main.py
+          # Qt files PyInstaller copies anyway that this app doesn't need.
+          find ../../out/python -type d -name translations -prune -exec rm -rf {} +
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            # Tested on Windows only; the app still starts and works without these.
+            cd ../../out/python/Emu68Trial/_internal/PySide6
+            rm -f opengl32sw.dll Qt6Pdf.dll Qt6VirtualKeyboard.dll Qt6Quick.dll Qt6Qml*.dll
+          fi
       - uses: actions/upload-artifact@v4
         with:
           name: trial-python-pyside6-${{ matrix.name }}
