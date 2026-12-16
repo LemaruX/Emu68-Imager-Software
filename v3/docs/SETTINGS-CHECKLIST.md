@@ -12,7 +12,15 @@ byte with files saved by the current imager's own save code (`tests/Emu68Imager.
 Values the current imager stores: AHIVersion `4.18`/`6.0`/empty, MUIVersion `3.8`/`5.0`,
 PoseidonVersion `4.x`/`6.x`, ScreenModeType `Native`/`RTG`, AgnusType empty/`NTSC`/`PAL`,
 UnicamScalingType `Integer`/`Smooth`, SDOverClockSpeed 30 to 100 in steps of 10,
-ScreenModeWBColourDepth 1 to 24 (bits), DiskType `MBR`/`GPT`, OutputType `Disk`/`Image`.
+ScreenModeWBColourDepth in bits (limited by the Workbench mode; see below), DiskType `MBR`/`GPT`, OutputType `Disk`/`Image`.
+CustomScreenMode_Margins `Disabled`/`Enabled`, CustomScreenMode_Interlace `Progressive`/`Interlace`,
+CustomScreenMode_RB `Normal`/`Reduced`, CustomScreenMode_Aspect `4:3`/`14:9`/`16:9`/`5:4`/`16:10`/`15:9`.
+
+Screen modes come from the input data's ScreenModes and ScreenModesWB tables (a copy is in
+`src/Emu68Imager.Core/InputData/snapshot.txt` until v3 downloads the sheet). Native Workbench
+modes allow depths up to their MaxDepthAGA, and each depth shows which chipsets (from
+MaxDepthOCS/MaxDepthECS) can display it; RTG modes have a fixed depth and must fit inside the
+Pi screen mode.
 
 | Setting | v3 step | Current control |
 |---|---|---|

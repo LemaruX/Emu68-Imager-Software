@@ -62,9 +62,10 @@ public sealed class SettingsLoadSaveTests : IDisposable
         Assert.Contains("Workbench", software.Drives);
 
         var display = Step<DisplayViewModel>(vm);
-        Assert.Equal("1920 x 1080 @ 50Hz", display.SelectedPiScreenMode.Label); // not in the list, so added
+        Assert.Equal("1080p 50hz", display.SelectedPiScreenMode.Label);
         Assert.Equal("RTG", display.SelectedOutputType.Value);
-        Assert.Equal(16, display.ColourDepth);
+        Assert.Equal("VideoCore:1920x1080 32bit BGRA (1920*1080)", display.SelectedWorkbenchScreenMode?.Mode.FriendlyName);
+        Assert.Equal(24, display.SelectedDepth?.Bits);
         Assert.True(display.UnicamEnabled);
         Assert.Equal("1000", display.UnicamAspectRatio);
         Assert.Equal("100", display.SelectedSdSpeed.Value);

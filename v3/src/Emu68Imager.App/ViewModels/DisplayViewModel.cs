@@ -1,53 +1,136 @@
 // Step 3: Pi screen mode, Workbench output, Unicam and the SD card and chipset options.
-// Dummy data for now; later the screen modes come from the spreadsheet data.
+// The screen modes are the real ones from the input data (Core/Display/ScreenModes.cs), with
+// the current imager's rules for which Workbench modes and colour depths can be chosen.
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Emu68Imager.Core.Display;
+using Emu68Imager.Core.InputData;
 using Emu68Imager.Core.Settings;
 
 namespace Emu68Imager.App.ViewModels;
 
+/// <summary>A Workbench screen mode in the drop-down, with which Amigas can show it.</summary>
+public sealed record WorkbenchModeChoice(WorkbenchScreenMode Mode)
+{
+    public override string ToString() =>
+        Mode.IsRtg ? Mode.FriendlyName : $"{Mode.FriendlyName} · {Mode.ChipsetText}";
+}
+
+/// <summary>A colour depth the chosen Workbench mode can use, with the Amigas that can show it.</summary>
+public sealed record DepthChoice(int Bits, string Label)
+{
+    public override string ToString() => Label;
+}
+
 public partial class DisplayViewModel : StepViewModel
 {
-    // How the current imager saves the custom mode.
-    private const string CustomModeValue = "Custom";
+    private static readonly ScreenModes Modes = ScreenModes.FromSheet(InputDataSheet.LoadSnapshot());
+
+    // One choice per Workbench mode, made once, so a mode stays selected when the list is refilled.
+    private static readonly Dictionary<WorkbenchScreenMode, WorkbenchModeChoice> ModeChoices =
+        Modes.WorkbenchModes.ToDictionary(m => m, m => new WorkbenchModeChoice(m));
+
+    private bool _loading;
+    private bool _refreshing;
 
     public DisplayViewModel() : base(3, "Display & Pi", "Display and Raspberry Pi settings",
         "Screen modes for the Pi and Workbench, Unicam, and the SD card and chipset options.")
     {
-        _selectedPiScreenMode = PiScreenModes[0];
-        _selectedOutputType = OutputTypes[1];
+        foreach (var mode in Modes.PiModes)
+            PiScreenModes.Add(new Choice(mode.Name, mode.FriendlyName, mode.FriendlyName));
+        PiScreenModes.Add(new Choice(ScreenModes.CustomName, "Custom resolution...", ScreenModes.CustomFriendlyName));
+
+        _selectedPiScreenMode = PiScreenModes[0];   // Automatic, as the current imager starts
+        _selectedOutputType = OutputTypes[0];       // Native, as the current imager starts
+        _customAspect = CustomAspects[2];           // 16:9
+        _customMargins = CustomMarginChoices[0];
+        _customScan = CustomScanChoices[0];
+        _customBlanking = CustomBlankingChoices[0];
         _unicamScaling = UnicamScalingTypes[1];
         _selectedSdSpeed = SdSpeeds.First(s => s.Value == "50");
         _selectedAgnus = AgnusTypes[0];
+        RefreshWorkbenchModes();
     }
 
     // ---- Raspberry Pi screen mode. Settings: ScreenModetoUse, ScreenModetoUseFriendlyName, CustomScreenMode_* ----
-    // Placeholder values until the list comes from the input data.
-    public ObservableCollection<Choice> PiScreenModes { get; } =
-    [
-        new("1920x1080p60", "1920x1080 @ 60Hz"),
-        new("1280x720p60", "1280x720 @ 60Hz"),
-        new("1024x768p60", "1024x768 @ 60Hz"),
-        new("800x600p60", "800x600 @ 60Hz"),
-        new(CustomModeValue, "Custom resolution...", "Custom ScreenMode"),
-    ];
+    public ObservableCollection<Choice> PiScreenModes { get; } = [];
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsCustomMode))]
     private Choice _selectedPiScreenMode;
 
-    public bool IsCustomMode => SelectedPiScreenMode.Value == CustomModeValue;
+    public bool IsCustomMode => SelectedPiScreenMode.Value == ScreenModes.CustomName;
 
-    [ObservableProperty] private string _customWidth = "1920";
-    [ObservableProperty] private string _customHeight = "1080";
-    [ObservableProperty] private string _customFramerate = "60";
-    [ObservableProperty] private string _customAspect = "16:9";
-    [ObservableProperty] private string _customMargins = "0";
-    [ObservableProperty] private bool _customInterlace;
-    [ObservableProperty] private bool _customReducedBlanking;
+    partial void OnSelectedPiScreenModeChanged(Choice? oldValue, Choice newValue)
+    {
+        // Choosing the custom mode starts it from the current imager's starting values.
+        if (!_loading && newValue.Value == ScreenModes.CustomName && oldValue?.Value != ScreenModes.CustomName)
+        {
+            CustomWidth = "";
+            CustomHeight = "";
+            CustomAspect = "16:9";
+            CustomMargins = CustomMarginChoices[0];
+            CustomScan = CustomScanChoices[0];
+            CustomBlanking = CustomBlankingChoices[0];
+        }
+        RefreshWorkbenchModes();
+    }
+
+    public string CustomWidthHint => $"{ScreenModes.CustomMinWidth} to {ScreenModes.CustomMaxWidth}";
+    public string CustomHeightHint => $"{ScreenModes.CustomMinHeight} to {ScreenModes.CustomMaxHeight}";
+    public string CustomFramerateHint => $"{ScreenModes.CustomMinFramerate} to {ScreenModes.CustomMaxFramerate}";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CustomProblem), nameof(HasCustomProblem))]
+    private string _customWidth = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CustomProblem), nameof(HasCustomProblem))]
+    private string _customHeight = "";
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CustomProblem), nameof(HasCustomProblem))]
+    private string _customFramerate = "";
+
+    partial void OnCustomWidthChanged(string value) => RefreshWorkbenchModes();
+    partial void OnCustomHeightChanged(string value) => RefreshWorkbenchModes();
+
+    public IReadOnlyList<string> CustomAspects { get; } = ["4:3", "14:9", "16:9", "5:4", "16:10", "15:9"];
+    [ObservableProperty] private string _customAspect;
+
+    public IReadOnlyList<Choice> CustomMarginChoices { get; } = [new("Disabled", "No margins"), new("Enabled", "Margins")];
+    [ObservableProperty] private Choice _customMargins;
+
+    public IReadOnlyList<Choice> CustomScanChoices { get; } = [new("Progressive", "Progressive"), new("Interlace", "Interlaced")];
+    [ObservableProperty] private Choice _customScan;
+
+    public IReadOnlyList<Choice> CustomBlankingChoices { get; } = [new("Normal", "Normal blanking"), new("Reduced", "Reduced blanking")];
+    [ObservableProperty] private Choice _customBlanking;
+
+    private static int? InRange(string text, int min, int max) =>
+        int.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out var v) && v >= min && v <= max ? v : null;
+
+    private int? ValidCustomWidth => InRange(CustomWidth, ScreenModes.CustomMinWidth, ScreenModes.CustomMaxWidth);
+    private int? ValidCustomHeight => InRange(CustomHeight, ScreenModes.CustomMinHeight, ScreenModes.CustomMaxHeight);
+    private int? ValidCustomFramerate => InRange(CustomFramerate, ScreenModes.CustomMinFramerate, ScreenModes.CustomMaxFramerate);
+
+    /// <summary>What's wrong with the custom resolution, or null when it's complete and in range.</summary>
+    public string? CustomProblem
+    {
+        get
+        {
+            var problems = new List<string>();
+            if (ValidCustomWidth is null) problems.Add($"a width from {CustomWidthHint}");
+            if (ValidCustomHeight is null) problems.Add($"a height from {CustomHeightHint}");
+            if (ValidCustomFramerate is null) problems.Add($"a frame rate from {CustomFramerateHint}");
+            return problems.Count == 0 ? null : "Enter " + JoinAnd(problems) + ".";
+        }
+    }
+
+    public bool HasCustomProblem => CustomProblem is not null;
 
     // ---- Workbench output. Settings: ScreenModeType, ScreenModetoUseWB, ScreenModeWBColourDepth,
     //      WorkbenchBackDropEnabled. (The P96 resolutions aren't saved in settings files.) ----
@@ -55,26 +138,106 @@ public partial class DisplayViewModel : StepViewModel
         [new("Native", "Native (Amiga chipset)"), new("RTG", "RTG (Picasso96)")];
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsRtg), nameof(UnicamAvailable), nameof(UnicamNote))]
     private Choice _selectedOutputType;
 
-    public ObservableCollection<string> WorkbenchScreenModes { get; } =
-        ["1920x1080", "1280x720", "1024x768", "800x600", "640x480"];
+    public bool IsRtg => SelectedOutputType.Value == "RTG";
 
-    [ObservableProperty]
-    private string _selectedWorkbenchScreenMode = "1280x720";
-
-    // Colour depth in bits, 1 to 24, as the current imager's slider.
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ColourDepthText))]
-    private double _colourDepth = 16;
-
-    public string ColourDepthText
+    partial void OnSelectedOutputTypeChanged(Choice value)
     {
-        get
+        // Unicam needs RTG output; the current imager unticks it for native output.
+        if (!IsRtg) UnicamEnabled = false;
+        RefreshWorkbenchModes();
+    }
+
+    public ObservableCollection<WorkbenchModeChoice> WorkbenchScreenModes { get; } = [];
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanChooseDepth), nameof(DepthNote))]
+    private WorkbenchModeChoice? _selectedWorkbenchScreenMode;
+
+    /// <summary>Why there are no Workbench modes to choose, or null.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasWorkbenchProblem))]
+    private string? _workbenchProblem;
+
+    public bool HasWorkbenchProblem => WorkbenchProblem is not null;
+
+    partial void OnSelectedWorkbenchScreenModeChanged(WorkbenchModeChoice? oldValue, WorkbenchModeChoice? newValue)
+    {
+        if (_refreshing && newValue is null) return; // the list is being refilled
+        DepthOptions.Clear();
+        if (newValue is null)
         {
-            var bits = (int)ColourDepth;
-            return $"{bits}-bit · {(1L << bits).ToString("N0", CultureInfo.CurrentCulture)} colours";
+            SelectedDepth = null;
+            return;
         }
+        foreach (var bits in newValue.Mode.Depths)
+            DepthOptions.Add(new DepthChoice(bits, DepthLabel(newValue.Mode, bits)));
+        // A new mode starts at its default depth, as in the current imager.
+        SelectedDepth = DepthOptions.FirstOrDefault(d => d.Bits == newValue.Mode.DefaultDepth) ?? DepthOptions.LastOrDefault();
+    }
+
+    // Refills the Workbench modes for the output and Pi mode, keeping the chosen one if it's still offered.
+    private void RefreshWorkbenchModes()
+    {
+        if (_loading) return;
+        var piMode = Modes.PiModes.FirstOrDefault(m => m.Name == SelectedPiScreenMode.Value);
+        int? width = piMode?.Width, height = piMode?.Height;
+        WorkbenchProblem = null;
+        if (IsCustomMode)
+        {
+            width = ValidCustomWidth;
+            height = ValidCustomHeight;
+            if (width is null || height is null)
+                WorkbenchProblem = "Set the custom resolution first.";
+        }
+
+        var modes = WorkbenchProblem is null ? Modes.WorkbenchModesFor(IsRtg, width, height) : [];
+        var keep = SelectedWorkbenchScreenMode is { } current && modes.Contains(current.Mode) ? current : null;
+        var keptDepth = keep is null ? null : SelectedDepth?.Bits;
+
+        // Refilling the list can make the drop-down clear its selection, so the kept mode and
+        // its depth are put back afterwards.
+        _refreshing = true;
+        WorkbenchScreenModes.Clear();
+        foreach (var mode in modes)
+            WorkbenchScreenModes.Add(ModeChoices[mode]);
+        _refreshing = false;
+
+        var pick = keep?.Mode ?? ScreenModes.DefaultFrom(modes, IsRtg, piIsAutomatic: width is null);
+        if (pick is null)
+        {
+            SelectedWorkbenchScreenMode = null;
+            WorkbenchProblem ??= "No Workbench screen mode fits this Raspberry Pi screen mode.";
+            return;
+        }
+        if (SelectedWorkbenchScreenMode == ModeChoices[pick])
+            OnPropertyChanged(nameof(SelectedWorkbenchScreenMode));
+        else
+            SelectedWorkbenchScreenMode = ModeChoices[pick];
+        if (keptDepth is { } bits && DepthOptions.FirstOrDefault(d => d.Bits == bits) is { } depth)
+            SelectedDepth = depth;
+    }
+
+    public ObservableCollection<DepthChoice> DepthOptions { get; } = [];
+
+    [ObservableProperty]
+    private DepthChoice? _selectedDepth;
+
+    public bool CanChooseDepth => SelectedWorkbenchScreenMode?.Mode.CanChangeDepth == true;
+
+    public string DepthNote => SelectedWorkbenchScreenMode?.Mode switch
+    {
+        null => "",
+        { IsRtg: true } => "RTG screen modes always use this colour depth.",
+        _ => "Each depth says which Amigas can show it in this screen mode.",
+    };
+
+    private static string DepthLabel(WorkbenchScreenMode mode, int bits)
+    {
+        var colours = $"{ScreenModes.ColourCount(bits)} colours ({bits}-bit)";
+        return mode.IsRtg ? colours : $"{colours} · {ScreenModes.DescribeChipsets(mode.ChipsetsFor(bits))}";
     }
 
     [ObservableProperty]
@@ -87,6 +250,8 @@ public partial class DisplayViewModel : StepViewModel
     private bool _unicamEnabled;
 
     public bool UnicamOptionsVisible => UnicamEnabled;
+    public bool UnicamAvailable => IsRtg;
+    public string UnicamNote => IsRtg ? "" : "Unicam needs RTG output. Choose RTG under Workbench output to use it.";
 
     [ObservableProperty] private bool _unicamStartOnBoot;
     public ObservableCollection<Choice> UnicamScalingTypes { get; } = [new("Integer", "Integer"), new("Smooth", "Smooth")];
@@ -127,30 +292,60 @@ public partial class DisplayViewModel : StepViewModel
 
     public override void LoadSettings(SettingsFile file, ICollection<string> warnings)
     {
-        var mode = file.Get("ScreenModetoUse");
-        if (!string.IsNullOrEmpty(mode))
-            SelectedPiScreenMode = Choice.Pick(PiScreenModes, mode, SelectedPiScreenMode, file.Get("ScreenModetoUseFriendlyName"));
-        CustomWidth = TextOr(file, "CustomScreenMode_Width", CustomWidth);
-        CustomHeight = TextOr(file, "CustomScreenMode_Height", CustomHeight);
-        CustomFramerate = TextOr(file, "CustomScreenMode_Framerate", CustomFramerate);
-        CustomAspect = TextOr(file, "CustomScreenMode_Aspect", CustomAspect);
-        CustomMargins = TextOr(file, "CustomScreenMode_Margins", CustomMargins);
-        CustomInterlace = file.GetBool("CustomScreenMode_Interlace") ?? CustomInterlace;
-        CustomReducedBlanking = file.GetBool("CustomScreenMode_RB") ?? CustomReducedBlanking;
+        _loading = true;
+        try
+        {
+            var mode = file.Get("ScreenModetoUse");
+            if (!string.IsNullOrEmpty(mode))
+                SelectedPiScreenMode = Find(PiScreenModes, mode, "Raspberry Pi screen mode", SelectedPiScreenMode, warnings);
+            CustomWidth = TextOr(file, "CustomScreenMode_Width", CustomWidth);
+            CustomHeight = TextOr(file, "CustomScreenMode_Height", CustomHeight);
+            CustomFramerate = TextOr(file, "CustomScreenMode_Framerate", CustomFramerate);
+            var aspect = file.Get("CustomScreenMode_Aspect");
+            if (!string.IsNullOrEmpty(aspect))
+            {
+                if (CustomAspects.Contains(aspect)) CustomAspect = aspect;
+                else warnings.Add($"The custom aspect ratio {aspect} isn't one the imager offers, so 16:9 is used.");
+            }
+            CustomMargins = FindIfSet(CustomMarginChoices, file.Get("CustomScreenMode_Margins"), "custom margins", CustomMargins, warnings);
+            CustomScan = FindIfSet(CustomScanChoices, file.Get("CustomScreenMode_Interlace"), "custom interlace", CustomScan, warnings);
+            CustomBlanking = FindIfSet(CustomBlankingChoices, file.Get("CustomScreenMode_RB"), "custom blanking", CustomBlanking, warnings);
 
-        var outputType = file.Get("ScreenModeType");
-        if (!string.IsNullOrEmpty(outputType))
-            SelectedOutputType = Choice.Pick(OutputTypes, outputType, SelectedOutputType);
-        SelectedWorkbenchScreenMode = Choice.PickText(WorkbenchScreenModes, file.Get("ScreenModetoUseWB"), SelectedWorkbenchScreenMode);
-        if (file.GetInt("ScreenModeWBColourDepth") is { } depth)
-            ColourDepth = System.Math.Clamp(depth, 1, 24);
+            var outputType = file.Get("ScreenModeType");
+            if (!string.IsNullOrEmpty(outputType))
+                SelectedOutputType = Find(OutputTypes, outputType, "Workbench output", SelectedOutputType, warnings);
+        }
+        finally
+        {
+            _loading = false;
+        }
+        if (!IsRtg) UnicamEnabled = false;
+        RefreshWorkbenchModes();
+
+        var wbMode = file.Get("ScreenModetoUseWB");
+        if (!string.IsNullOrEmpty(wbMode))
+        {
+            var found = WorkbenchScreenModes.FirstOrDefault(c => c.Mode.FriendlyName == wbMode);
+            if (found is not null)
+                SelectedWorkbenchScreenMode = found;
+            else
+                warnings.Add($"The Workbench screen mode \"{wbMode}\" isn't available with these display settings, " +
+                             $"so {SelectedWorkbenchScreenMode?.Mode.FriendlyName ?? "none"} is used.");
+        }
+        if (file.GetInt("ScreenModeWBColourDepth") is { } bits)
+        {
+            var depth = DepthOptions.FirstOrDefault(d => d.Bits == bits);
+            if (depth is not null)
+                SelectedDepth = depth;
+            else if (SelectedWorkbenchScreenMode is not null)
+                warnings.Add($"{bits}-bit colour isn't possible in {SelectedWorkbenchScreenMode.Mode.FriendlyName}, " +
+                             $"so {SelectedDepth?.Bits}-bit is used.");
+        }
         Backdrop = file.GetBool("WorkbenchBackDropEnabled") ?? Backdrop;
 
-        UnicamEnabled = file.GetBool("UnicamEnabled") ?? UnicamEnabled;
+        UnicamEnabled = (file.GetBool("UnicamEnabled") ?? UnicamEnabled) && UnicamAvailable;
         UnicamStartOnBoot = file.GetBool("UnicamStartonBoot") ?? UnicamStartOnBoot;
-        var scaling = file.Get("UnicamScalingType");
-        if (!string.IsNullOrEmpty(scaling))
-            UnicamScaling = Choice.Pick(UnicamScalingTypes, scaling, UnicamScaling);
+        UnicamScaling = FindIfSet(UnicamScalingTypes, file.Get("UnicamScalingType"), "Unicam scaling", UnicamScaling, warnings);
         UnicamAspectRatio = file.Get("UnicamAspectRatio") ?? UnicamAspectRatio;
         UnicamSizeX = file.Get("UnicamSizeX") ?? UnicamSizeX;
         UnicamSizeY = file.Get("UnicamSizeY") ?? UnicamSizeY;
@@ -164,14 +359,13 @@ public partial class DisplayViewModel : StepViewModel
 
         SdLowSpeed = file.GetBool("SDLowSpeed") ?? SdLowSpeed;
         SdOverclock = file.GetBool("SDOverClock") ?? SdOverclock;
-        var speed = file.Get("SDOverClockSpeed");
-        if (!string.IsNullOrEmpty(speed))
-            SelectedSdSpeed = Choice.Pick(SdSpeeds, speed, SelectedSdSpeed, $"{speed} MHz");
+        SelectedSdSpeed = FindIfSet(SdSpeeds, file.Get("SDOverClockSpeed"), "SD speed", SelectedSdSpeed, warnings);
 
         EnableBupTest = file.GetBool("EnableBupTest") ?? EnableBupTest;
         DisableScsiDevice = file.GetBool("SCSIDeviceDisabled") ?? DisableScsiDevice;
         // An empty Agnus type means automatic, so it is read even when empty.
-        SelectedAgnus = Choice.Pick(AgnusTypes, file.Get("AgnusType"), SelectedAgnus);
+        if (file.Get("AgnusType") is { } agnus)
+            SelectedAgnus = Find(AgnusTypes, agnus, "Agnus type", SelectedAgnus, warnings);
         EnableDma = file.GetBool("DMAEnabled") ?? EnableDma;
         EnableIrq = file.GetBool("IRQEnabled") ?? EnableIrq;
     }
@@ -188,14 +382,14 @@ public partial class DisplayViewModel : StepViewModel
             file.Set("CustomScreenMode_Height", CustomHeight);
             file.Set("CustomScreenMode_Framerate", CustomFramerate);
             file.Set("CustomScreenMode_Aspect", CustomAspect);
-            file.Set("CustomScreenMode_Margins", CustomMargins);
-            file.SetBool("CustomScreenMode_Interlace", CustomInterlace);
-            file.SetBool("CustomScreenMode_RB", CustomReducedBlanking);
+            file.Set("CustomScreenMode_Margins", CustomMargins.Value);
+            file.Set("CustomScreenMode_Interlace", CustomScan.Value);
+            file.Set("CustomScreenMode_RB", CustomBlanking.Value);
         }
 
         file.Set("ScreenModeType", SelectedOutputType.Value);
-        file.Set("ScreenModetoUseWB", SelectedWorkbenchScreenMode);
-        file.SetInt("ScreenModeWBColourDepth", (int)ColourDepth);
+        file.Set("ScreenModetoUseWB", SelectedWorkbenchScreenMode?.Mode.FriendlyName ?? "");
+        file.SetInt("ScreenModeWBColourDepth", SelectedDepth?.Bits);
         file.SetBool("WorkbenchBackDropEnabled", Backdrop);
 
         file.SetBool("UnicamEnabled", UnicamEnabled);
@@ -226,4 +420,20 @@ public partial class DisplayViewModel : StepViewModel
         file.SetBool("DMAEnabled", EnableDma);
         file.SetBool("IRQEnabled", EnableIrq);
     }
+
+    // These lists hold every value the imager allows, so a value from a file that isn't in
+    // them is reported and replaced rather than added.
+    private static Choice Find(IReadOnlyList<Choice> choices, string value, string what, Choice current, ICollection<string> warnings)
+    {
+        var found = choices.FirstOrDefault(c => string.Equals(c.Value, value, System.StringComparison.OrdinalIgnoreCase));
+        if (found is not null) return found;
+        warnings.Add($"The {what} \"{value}\" isn't one the imager offers, so {current.Label} is used.");
+        return current;
+    }
+
+    private static Choice FindIfSet(IReadOnlyList<Choice> choices, string? value, string what, Choice current, ICollection<string> warnings) =>
+        string.IsNullOrEmpty(value) ? current : Find(choices, value, what, current, warnings);
+
+    private static string JoinAnd(IReadOnlyList<string> items) =>
+        items.Count == 1 ? items[0] : string.Join(", ", items.Take(items.Count - 1)) + " and " + items[^1];
 }

@@ -119,9 +119,9 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void DismissNotice() => Notice = null;
 
-    // Update banner. Dummy for now: later this checks GitHub for a newer release.
+    // Update banner. Hidden until v3 checks GitHub for a newer release; the layout test shows it.
     [ObservableProperty]
-    private bool _updateAvailable = true;
+    private bool _updateAvailable;
     public string UpdateText => "Emu68 Imager 3.0.1 is available.";
 
     [RelayCommand]

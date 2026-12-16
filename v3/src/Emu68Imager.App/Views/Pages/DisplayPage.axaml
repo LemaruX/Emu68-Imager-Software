@@ -1,4 +1,4 @@
-﻿<!-- Step 3: Display & Pi -->
+<!-- Step 3: Display & Pi -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Emu68Imager.App.ViewModels"
@@ -12,23 +12,47 @@
                 <TextBlock Text="Raspberry Pi screen mode" Classes="h2" Margin="0,0,0,16" />
                 <ComboBox ItemsSource="{Binding PiScreenModes}" SelectedItem="{Binding SelectedPiScreenMode}"
                           HorizontalAlignment="Stretch" />
-                <Grid IsVisible="{Binding IsCustomMode}" Margin="0,20,0,0" ColumnDefinitions="*,*,*,*"
-                      RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16">
-                    <TextBlock Grid.Column="0" Text="Width" Classes="label" />
-                    <TextBlock Grid.Column="1" Text="Height" Classes="label" />
-                    <TextBlock Grid.Column="2" Text="Frame rate" Classes="label" />
-                    <TextBlock Grid.Column="3" Text="Aspect ratio" Classes="label" />
-                    <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding CustomWidth}" />
-                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding CustomHeight}" />
-                    <TextBox Grid.Row="1" Grid.Column="2" Text="{Binding CustomFramerate}" />
-                    <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding CustomAspect}" />
-                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Margins" Classes="label" Margin="0,16,0,6" />
-                    <TextBox Grid.Row="3" Grid.Column="0" Text="{Binding CustomMargins}" />
-                    <CheckBox Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Content="Interlace"
-                              IsChecked="{Binding CustomInterlace}" />
-                    <CheckBox Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="2" Content="Reduced blanking"
-                              IsChecked="{Binding CustomReducedBlanking}" HorizontalAlignment="Right" />
-                </Grid>
+                <StackPanel IsVisible="{Binding IsCustomMode}" Margin="0,20,0,0" Spacing="12">
+                    <TextBlock Classes="muted" TextWrapping="Wrap"
+                               Text="Check these values against your screen: a mode it can't show gives no picture." />
+                    <!-- Fixed-width fields that wrap onto more rows in a narrow window. -->
+                    <WrapPanel ItemSpacing="16" LineSpacing="12">
+                        <StackPanel Width="170" Spacing="6">
+                            <TextBlock Text="Width" Classes="label" Margin="0" />
+                            <TextBox Text="{Binding CustomWidth}" PlaceholderText="{Binding CustomWidthHint}" />
+                        </StackPanel>
+                        <StackPanel Width="170" Spacing="6">
+                            <TextBlock Text="Height" Classes="label" Margin="0" />
+                            <TextBox Text="{Binding CustomHeight}" PlaceholderText="{Binding CustomHeightHint}" />
+                        </StackPanel>
+                        <StackPanel Width="170" Spacing="6">
+                            <TextBlock Text="Frame rate (Hz)" Classes="label" Margin="0" />
+                            <TextBox Text="{Binding CustomFramerate}" PlaceholderText="{Binding CustomFramerateHint}" />
+                        </StackPanel>
+                        <StackPanel Width="170" Spacing="6">
+                            <TextBlock Text="Aspect ratio" Classes="label" Margin="0" />
+                            <ComboBox ItemsSource="{Binding CustomAspects}" SelectedItem="{Binding CustomAspect}"
+                                      HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                        <StackPanel Width="170" Spacing="6">
+                            <TextBlock Text="Scan" Classes="label" Margin="0" />
+                            <ComboBox ItemsSource="{Binding CustomScanChoices}" SelectedItem="{Binding CustomScan}"
+                                      HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                        <StackPanel Width="170" Spacing="6">
+                            <TextBlock Text="Blanking" Classes="label" Margin="0" />
+                            <ComboBox ItemsSource="{Binding CustomBlankingChoices}" SelectedItem="{Binding CustomBlanking}"
+                                      HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                        <StackPanel Width="170" Spacing="6">
+                            <TextBlock Text="Margins" Classes="label" Margin="0" />
+                            <ComboBox ItemsSource="{Binding CustomMarginChoices}" SelectedItem="{Binding CustomMargins}"
+                                      HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </WrapPanel>
+                    <TextBlock IsVisible="{Binding HasCustomProblem}" Text="{Binding CustomProblem}"
+                               Foreground="{StaticResource BadBrush}" TextWrapping="Wrap" />
+                </StackPanel>
             </StackPanel>
         </Border>
 
@@ -36,24 +60,19 @@
         <Border Classes="card">
             <StackPanel>
                 <TextBlock Text="Workbench output" Classes="h2" Margin="0,0,0,16" />
-                <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
-                    <StackPanel Grid.Column="0">
-                        <TextBlock Text="Output" Classes="label" />
-                        <ComboBox ItemsSource="{Binding OutputTypes}" SelectedItem="{Binding SelectedOutputType}"
-                                  HorizontalAlignment="Stretch" />
-                    </StackPanel>
-                    <StackPanel Grid.Column="1">
-                        <TextBlock Text="Workbench screen mode" Classes="label" />
-                        <ComboBox ItemsSource="{Binding WorkbenchScreenModes}"
-                                  SelectedItem="{Binding SelectedWorkbenchScreenMode}" HorizontalAlignment="Stretch" />
-                    </StackPanel>
-                </Grid>
-                <TextBlock Text="Colours" Classes="label" Margin="0,20,0,0" />
-                <Grid ColumnDefinitions="*,220" ColumnSpacing="16">
-                    <Slider Grid.Column="0" Minimum="1" Maximum="24" TickFrequency="1" IsSnapToTickEnabled="True"
-                            TickPlacement="BottomRight" Value="{Binding ColourDepth}" />
-                    <TextBlock Grid.Column="1" Text="{Binding ColourDepthText}" VerticalAlignment="Center" />
-                </Grid>
+                <TextBlock Text="Output" Classes="label" />
+                <ComboBox ItemsSource="{Binding OutputTypes}" SelectedItem="{Binding SelectedOutputType}" MinWidth="260" />
+                <TextBlock Text="Workbench screen mode" Classes="label" Margin="0,20,0,6" />
+                <ComboBox ItemsSource="{Binding WorkbenchScreenModes}" SelectedItem="{Binding SelectedWorkbenchScreenMode}"
+                          HorizontalAlignment="Stretch" IsVisible="{Binding !HasWorkbenchProblem}" />
+                <TextBlock IsVisible="{Binding HasWorkbenchProblem}" Text="{Binding WorkbenchProblem}"
+                           Foreground="{StaticResource BadBrush}" TextWrapping="Wrap" />
+                <StackPanel IsVisible="{Binding !HasWorkbenchProblem}">
+                    <TextBlock Text="Colours" Classes="label" Margin="0,20,0,6" />
+                    <ComboBox ItemsSource="{Binding DepthOptions}" SelectedItem="{Binding SelectedDepth}"
+                              IsEnabled="{Binding CanChooseDepth}" HorizontalAlignment="Stretch" />
+                    <TextBlock Text="{Binding DepthNote}" Classes="muted" TextWrapping="Wrap" Margin="0,6,0,0" />
+                </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="24" Margin="0,16,0,0">
                     <CheckBox Content="Backdrop" IsChecked="{Binding Backdrop}" />
                     <Button Classes="secondary" Content="Customise P96 resolutions..." />
@@ -65,7 +84,8 @@
         <Border Classes="card">
             <StackPanel Spacing="12">
                 <TextBlock Text="Unicam (camera input)" Classes="h2" />
-                <CheckBox Content="Enable Unicam" IsChecked="{Binding UnicamEnabled}" />
+                <CheckBox Content="Enable Unicam" IsChecked="{Binding UnicamEnabled}" IsEnabled="{Binding UnicamAvailable}" />
+                <TextBlock IsVisible="{Binding !UnicamAvailable}" Text="{Binding UnicamNote}" Classes="muted" TextWrapping="Wrap" />
                 <TextBlock IsVisible="{Binding UnicamOptionsVisible}" Classes="muted" TextWrapping="Wrap"
                            Text="Leave a field empty to use the Unicam default." />
                 <StackPanel IsVisible="{Binding UnicamOptionsVisible}" Spacing="12">

@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <EmbeddedResource Include="InputData\snapshot.txt" LogicalName="Emu68Imager.Core.InputData.snapshot.txt" />
+  </ItemGroup>
+
 </Project>

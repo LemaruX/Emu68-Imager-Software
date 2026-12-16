@@ -62,8 +62,8 @@ Reset-State
 $A = $Script:GUIActions
 $A.DeleteAllDownloadedFiles = $false
 $A.RunParallel = $true
-$A.ScreenModetoUse = '1920x1080p50'
-$A.ScreenModetoUseFriendlyName = '1920 x 1080 @ 50Hz'
+$A.ScreenModetoUse = '1920*1080-50'
+$A.ScreenModetoUseFriendlyName = '1080p 50hz'
 $A.KickstartVersiontoUse = [system.version]'3.2.3'
 $A.Emu68VersionType = 'Release'
 $A.KickstartVersiontoUseFriendlyName = 'Workbench 3.2.3'
@@ -83,9 +83,9 @@ $A.SelectedIconSet = 'GlowIcons'
 $A.InstallOSFiles = $true
 $A.DefaultPackagesSelected = $false
 $A.ScreenModeType = 'RTG'
-$A.ScreenModetoUseWB = 'UAEGFX:1920x1080'
+$A.ScreenModetoUseWB = 'VideoCore:1920x1080 32bit BGRA (1920*1080)'
 $A.WorkbenchBackDropEnabled = $true
-$A.ScreenModeWBColourDepth = 16
+$A.ScreenModeWBColourDepth = 24
 $A.EnableBupTest = $false
 $A.SCSIDeviceDisabled = $false
 $A.DMAEnabled = $true
@@ -113,9 +113,9 @@ $A.CustomScreenMode_Width = 1920
 $A.CustomScreenMode_Height = 1080
 $A.CustomScreenMode_Framerate = 50
 $A.CustomScreenMode_Aspect = '16:9'
-$A.CustomScreenMode_Margins = 0
-$A.CustomScreenMode_Interlace = $false
-$A.CustomScreenMode_RB = $false
+$A.CustomScreenMode_Margins = 'Disabled'
+$A.CustomScreenMode_Interlace = 'Progressive'
+$A.CustomScreenMode_RB = 'Normal'
 $A.Languages.Add('english')
 $A.Languages.Add('deutsch')
 $A.Languages.Add("fran$([char]0xE7)ais")

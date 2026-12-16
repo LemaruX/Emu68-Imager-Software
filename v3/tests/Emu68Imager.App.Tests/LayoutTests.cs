@@ -49,6 +49,7 @@ public class LayoutTests
     // Turns on every option that reveals more controls, so they all get checked.
     private static void ShowEverything(MainViewModel vm)
     {
+        vm.UpdateAvailable = true;
         vm.Notice = "Loaded the settings from a file with a rather long name.e68. The settings file writes to " +
                     @"\\.\PhysicalDrive9, which isn't connected. Choose the disk again in step 4.";
         foreach (var s in vm.Steps)
@@ -56,7 +57,10 @@ public class LayoutTests
             switch (s)
             {
                 case DisplayViewModel d:
+                    d.SelectedOutputType = d.OutputTypes.Single(o => o.Value == "RTG"); // Unicam needs RTG
                     d.SelectedPiScreenMode = d.PiScreenModes.Single(m => m.Value == "Custom");
+                    d.CustomWidth = "1920";
+                    d.CustomHeight = "1080";
                     d.UnicamEnabled = true;
                     d.SdOverclock = true;
                     break;
