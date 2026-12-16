@@ -335,26 +335,4 @@ public sealed class DisplayRulesTests
         Assert.Equal("c790", d.SelectedUnicamDevice.Value);
         Assert.False(d.C790Refused);
     }
-
-    [Fact]
-    public void Scan_lines_are_greyed_out_for_Emu68_1_0_7()
-    {
-        var d = new DisplayViewModel();
-        var os = new AmigaOsViewModel();
-        d.Follow(os);
-
-        os.SelectedEmu68Version = os.Emu68Versions.Single(v => v.Value == "Release");   // 1.0.7
-        Assert.False(d.CanUseScanLines);
-        Assert.False(d.CanChangeScanLines);
-
-        os.SelectedEmu68Version = os.Emu68Versions.Single(v => v.Value == "WIP");       // 1.1 Beta
-        Assert.True(d.CanUseScanLines);
-        d.UnicamScanLinesEnabled = true;
-        d.UnicamScanLinesNonLaced = "2";
-
-        // Going back to 1.0.7 turns them off.
-        os.SelectedEmu68Version = os.Emu68Versions.Single(v => v.Value == "Release");
-        Assert.False(d.UnicamScanLinesEnabled);
-        Assert.Equal("", d.UnicamScanLinesNonLaced);
-    }
 }

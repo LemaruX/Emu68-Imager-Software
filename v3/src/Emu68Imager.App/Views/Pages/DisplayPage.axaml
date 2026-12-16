@@ -92,7 +92,7 @@
                 <StackPanel IsVisible="{Binding UnicamOptionsVisible}" Spacing="12">
                     <StackPanel Orientation="Horizontal" Spacing="24">
                         <CheckBox Content="Start on boot" IsChecked="{Binding UnicamStartOnBoot}" />
-                        <CheckBox Content="Enable scan lines" IsChecked="{Binding UnicamScanLinesEnabled}" IsEnabled="{Binding CanChangeScanLines}" />
+                        <CheckBox Content="Enable scan lines" IsChecked="{Binding UnicamScanLinesEnabled}" />
                     </StackPanel>
                     <!-- Fixed-width fields that wrap onto more rows in a narrow window. -->
                     <WrapPanel ItemSpacing="16" LineSpacing="12">
@@ -121,8 +121,6 @@
                             <ComboBox ItemsSource="{Binding UnicamScanLineChoices}" SelectedValueBinding="{Binding Value}" SelectedValue="{Binding UnicamScanLinesLaced}" HorizontalAlignment="Stretch" />
                         </StackPanel>
                     </WrapPanel>
-                    <TextBlock Classes="muted" TextWrapping="Wrap" IsVisible="{Binding !CanUseScanLines}"
-                               Text="This Emu68 version doesn't support scan lines." />
                     <TextBlock IsVisible="{Binding HasUnicamProblem}" Text="{Binding UnicamProblem}" Foreground="{StaticResource BadBrush}"
                                TextWrapping="Wrap" />
                     <TextBlock Classes="muted" TextWrapping="Wrap"

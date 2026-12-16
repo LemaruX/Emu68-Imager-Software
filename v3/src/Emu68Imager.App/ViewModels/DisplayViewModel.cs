@@ -343,22 +343,8 @@ public partial class DisplayViewModel : StepViewModel
     // so no scan lines are saved or written. Turning it on starts both at 0, as the sliders do.
     [ObservableProperty] private bool _unicamScanLinesEnabled;
 
-    // The Framethrower draws scan lines; Emu68 tells it the level at boot from config.txt
-    // (dtparam=sc/scl on the unicam overlay). Only versions that use the 1.1 config.txt template
-    // ("Emu68 ConfigTXT - WIP") do that. Emu68 1.0.7 reads options from cmdline.txt and has no
-    // scan line option, so the imager's "scanline=" there does nothing (see
-    // docs/ORIGINAL-IMAGER-ISSUES.md, item 2). The sheet has no column for this, unlike AllowC790.
-    public bool CanUseScanLines =>
-        InputDataStore.Current["Emu68Versions"].FirstOrDefault(r => r["Emu68VersionType"] == _emu68VersionType)?["Packages"]
-            .Split(',').Contains("Emu68 ConfigTXT - WIP") ?? false;
-
-    /// <summary>The box can be ticked only where scan lines work, but can always be unticked
-    /// (a settings file loaded for 1.0.7 may have them on).</summary>
-    public bool CanChangeScanLines => CanUseScanLines || UnicamScanLinesEnabled;
-
     partial void OnUnicamScanLinesEnabledChanged(bool value)
     {
-        OnPropertyChanged(nameof(CanChangeScanLines));
         if (value)
         {
             if (UnicamScanLinesNonLaced.Length == 0) UnicamScanLinesNonLaced = "0";
@@ -397,8 +383,6 @@ public partial class DisplayViewModel : StepViewModel
         InstallOsFiles = os.InstallOsFiles;
         _emu68VersionType = os.SelectedEmu68Version.Value;
         OnPropertyChanged(nameof(ShowBetaOptions));
-        OnPropertyChanged(nameof(CanUseScanLines));
-        OnPropertyChanged(nameof(CanChangeScanLines));
         OnPropertyChanged(nameof(CanEnableBupTest));
         var first = _appliedEmu68Type is null;
         var changed = _appliedEmu68Type != _emu68VersionType;
@@ -408,9 +392,6 @@ public partial class DisplayViewModel : StepViewModel
 
         OnPropertyChanged(nameof(CanUseC790));
         C790Refused = false;
-        // A version that can't set scan lines turns them off. (A loaded file keeps what it has.)
-        if (!CanUseScanLines)
-            UnicamScanLinesEnabled = false;
         if (SelectedUnicamDevice.Value == "c790" && !CanUseC790)
         {
             // This version can't use the C790 camera, so Unicam goes back to off with its defaults.
