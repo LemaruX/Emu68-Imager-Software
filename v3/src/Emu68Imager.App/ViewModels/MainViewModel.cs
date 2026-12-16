@@ -20,11 +20,13 @@ public partial class MainViewModel : ObservableObject
         var os = new AmigaOsViewModel();
         var software = new SoftwareViewModel();
         software.Follow(os);
+        var display = new DisplayViewModel();
+        display.Follow(os);
         Steps =
         [
             os,
             software,
-            new DisplayViewModel(),
+            display,
             disk,
             new ReviewViewModel(index => CurrentStepIndex = index, disk),
         ];

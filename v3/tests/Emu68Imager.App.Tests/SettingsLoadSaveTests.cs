@@ -55,7 +55,7 @@ public sealed class SettingsLoadSaveTests : IDisposable
         Assert.Equal("6.0", software.SelectedAhi.Value);
         Assert.Equal("Roadshow - Demo", software.SelectedNetworkStack.Value);
         Assert.Equal("Home Network", software.Ssid);
-        Assert.Equal("english, deutsch, français", software.LanguagesText);
+        Assert.Equal(["English", "French", "German"], software.Languages.Where(l => l.IsSelected).Select(l => l.Name));
         // The file's choices show on the packages the input data offers; "Hidden" isn't one of them.
         Assert.DoesNotContain(software.Packages, p => p.Key == "Hidden");
         Assert.True(software.Packages.Single(p => p.Key == "HippoPlayer").Selected);
@@ -308,6 +308,31 @@ public sealed class SettingsLoadSaveTests : IDisposable
         os.SelectedEmu68Version = os.Emu68Versions.Single(v => v.Value == "Release");
         Assert.DoesNotContain(software.NetworkStacks, n => n.Value == "lwip-amiga");
         Assert.Contains(software.NetworkStacks, n => n.Value == "Roadshow - Demo");
+    }
+
+    [Fact]
+    public void Icon_sets_and_languages_follow_the_workbench_version()
+    {
+        var vm = new MainViewModel();
+        var os = Step<AmigaOsViewModel>(vm);
+        var software = Step<SoftwareViewModel>(vm);
+
+        os.SelectedOs = os.OsChoices.Single(o => o.Version == "3.2.3");
+        Assert.Equal(["Standard", "GlowIcons"], software.IconSets);
+        Assert.Equal("GlowIcons", software.SelectedIconSet);
+        Assert.Contains(software.Languages, l => l.Name == "Greek");
+        software.Languages.Single(l => l.Name == "Greek").IsSelected = true;
+        software.Languages.Single(l => l.Name == "German").IsSelected = true;
+
+        os.SelectedOs = os.OsChoices.Single(o => o.Version == "3.1");
+
+        Assert.Equal(["Standard"], software.IconSets);
+        Assert.Equal("Standard", software.SelectedIconSet);
+        // A language stays ticked when the new version still has it (German), and goes when it doesn't (Greek).
+        Assert.True(software.Languages.Single(l => l.Name == "German").IsSelected);
+        Assert.DoesNotContain(software.Languages, l => l.Name == "Greek");
+        Assert.True(software.Languages.Single(l => l.Name == "English").IsSelected);
+        Assert.False(software.Languages.Single(l => l.Name == "English").CanChange);
     }
 }
 

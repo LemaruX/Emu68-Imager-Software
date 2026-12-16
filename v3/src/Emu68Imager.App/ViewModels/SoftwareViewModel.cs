@@ -43,6 +43,16 @@ public partial class PackageItem(string name, string description, bool selected,
     private string _installPath = path;
 }
 
+/// <summary>A language the user can tick. English is always on.</summary>
+public partial class LanguageItem(string name, bool selected) : ObservableObject
+{
+    public string Name { get; } = name;
+    public bool CanChange { get; init; } = true;
+
+    [ObservableProperty]
+    private bool _isSelected = selected;
+}
+
 public partial class SoftwareViewModel : StepViewModel
 {
     public SoftwareViewModel() : base(2, "Software", "Choose your software",
@@ -50,9 +60,7 @@ public partial class SoftwareViewModel : StepViewModel
     {
         var sheet = InputDataStore.Current;
 
-        foreach (var set in sheet["IconSets"].Select(r => r["IconSet"]).Where(n => n.Length > 0).Distinct())
-            IconSets.Add(set);
-        _selectedIconSet = IconSets.Contains("GlowIcons") ? "GlowIcons" : IconSets.FirstOrDefault() ?? "";
+        _selectedIconSet = "";
 
         // "None" is saved as an empty value, as the current imager does.
         AhiVersions.Add(new Choice("", "None"));
@@ -85,11 +93,19 @@ public partial class SoftwareViewModel : StepViewModel
             Drives.Add(row["Disk"]);
         RefreshVersionChoices();
 
-        AvailableLanguages = ["English", .. sheet["OSLanguages"].Select(r => r["Language"]).Where(l => l.Length > 0).Distinct().OrderBy(l => l)];
+        RefreshOsChoices();
     }
 
-    // Setting: SelectedIconSet
+    // Setting: SelectedIconSet. The icon sets on offer depend on the Workbench version, and
+    // choosing another version selects that version's default set, as in the current imager.
     public ObservableCollection<string> IconSets { get; } = [];
+
+    /// <summary>What the chosen icon set is like (IconSets table), shown under the list.</summary>
+    public string IconSetDescription =>
+        InputDataStore.Current["IconSets"].FirstOrDefault(r => r["IconSet"] == SelectedIconSet && Items(r["KickstartVersion"]).Contains(_kickstartVersion))
+            ?["IconSetDescription"] ?? "";
+
+    partial void OnSelectedIconSetChanged(string value) => OnPropertyChanged(nameof(IconSetDescription));
 
     [ObservableProperty]
     private string _selectedIconSet;
@@ -106,11 +122,12 @@ public partial class SoftwareViewModel : StepViewModel
     [ObservableProperty]
     private Choice _selectedMui;
 
-    // Setting: Languages
-    public IReadOnlyList<string> AvailableLanguages { get; }
+    // Setting: Languages. English is always installed; the others on offer depend on the Workbench
+    // version (OSLanguages table) and the packages (PackageLanguages table), as in the current imager.
+    public ObservableCollection<LanguageItem> Languages { get; } = [];
 
-    [ObservableProperty]
-    private string _languagesText = "English";
+    /// <summary>Languages in a loaded file that this version doesn't offer. They are kept and saved back unchanged.</summary>
+    private List<string> _unknownLanguages = [];
 
     // Settings: NetworkStack, SSID, WifiPassword
     public ObservableCollection<Choice> NetworkStacks { get; } = [];
@@ -167,11 +184,14 @@ public partial class SoftwareViewModel : StepViewModel
 
     private void ApplyOs(AmigaOsViewModel os)
     {
+        var versionChanged = _kickstartVersion != (os.SelectedOs?.Version ?? _kickstartVersion);
         _kickstartVersion = os.SelectedOs?.Version ?? _kickstartVersion;
         _emu68VersionType = os.SelectedEmu68Version.Value;
         OnPropertyChanged(nameof(CanAddUsbToKickstart));
         if (!CanAddUsbToKickstart)
             AddUsbToKickstart = false;
+        if (versionChanged)
+            RefreshOsChoices();
         RefreshVersionChoices();
     }
 
@@ -249,6 +269,30 @@ public partial class SoftwareViewModel : StepViewModel
     private static List<string> Items(string cell) =>
         cell.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
 
+    // The icon sets and languages follow the Workbench version. Switching version selects the default icon
+    // set and drops languages the new version doesn't have.
+    private void RefreshOsChoices()
+    {
+        var sheet = InputDataStore.Current;
+
+        var sets = sheet["IconSets"].Where(r => Items(r["KickstartVersion"]).Contains(_kickstartVersion)).ToList();
+        IconSets.Clear();
+        foreach (var name in sets.Select(r => r["IconSet"]).Distinct())
+            IconSets.Add(name);
+        SelectedIconSet = sets.FirstOrDefault(r => r.GetBool("IconsDefaultInstall"))?["IconSet"] ?? IconSets.FirstOrDefault() ?? "";
+        OnPropertyChanged(nameof(IconSetDescription));
+
+        var ticked = Languages.Where(l => l.IsSelected).Select(l => l.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var available = sheet["OSLanguages"].Where(r => Items(r["KickstartVersion"]).Contains(_kickstartVersion)).Select(r => r["Language"])
+            .Concat(sheet["PackageLanguages"].Select(r => r["Language"]))
+            .Where(l => l.Length > 0 && !l.Equals("English", StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase).Order(StringComparer.OrdinalIgnoreCase);
+        Languages.Clear();
+        Languages.Add(new LanguageItem("English", true) { CanChange = false });
+        foreach (var name in available)
+            Languages.Add(new LanguageItem(name, ticked.Contains(name)));
+    }
+
     private void RebuildPackages()
     {
         if (_loading)
@@ -288,13 +332,27 @@ public partial class SoftwareViewModel : StepViewModel
         _kickstartVersion = TextOr(file, "KickstartVersiontoUse", _kickstartVersion);
         OnPropertyChanged(nameof(CanAddUsbToKickstart));
         _emu68VersionType = TextOr(file, "Emu68VersionType", _emu68VersionType);
+        RefreshOsChoices();
         RefreshVersionChoices();
         SelectedIconSet = Choice.PickText(IconSets, file.Get("SelectedIconSet"), SelectedIconSet);
         // An empty AHI version means none, so it is read even when empty.
         SelectedAhi = Choice.Pick(AhiVersions, file.Get("AHIVersion"), SelectedAhi);
         SelectedMui = Choice.Pick(MuiVersions, file.Get("MUIVersion"), SelectedMui);
         if (file.Languages.Count > 0)
-            LanguagesText = string.Join(", ", file.Languages);
+        {
+            _unknownLanguages = [];
+            foreach (var name in file.Languages)
+            {
+                var item = Languages.FirstOrDefault(l => l.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+                if (item is not null)
+                    item.IsSelected = true;
+                else
+                {
+                    _unknownLanguages.Add(name);
+                    warnings.Add($"The language \"{name}\" isn't offered for this Workbench version, so it won't be installed.");
+                }
+            }
+        }
 
         SelectedNetworkStack = Choice.Pick(NetworkStacks, file.Get("NetworkStack"), SelectedNetworkStack);
         Ssid = file.Get("SSID") ?? Ssid;
@@ -344,7 +402,8 @@ public partial class SoftwareViewModel : StepViewModel
         file.Set("AHIVersion", SelectedAhi.Value);
         file.Set("MUIVersion", SelectedMui.Value);
         file.Languages.Clear();
-        file.Languages.AddRange(LanguagesText.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+        file.Languages.AddRange(Languages.Where(l => l.IsSelected).Select(l => l.Name));
+        file.Languages.AddRange(_unknownLanguages);
 
         file.Set("NetworkStack", SelectedNetworkStack.Value);
         file.Set("SSID", Ssid);

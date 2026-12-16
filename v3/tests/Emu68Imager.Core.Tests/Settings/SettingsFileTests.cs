@@ -52,7 +52,7 @@ public class SettingsFileTests
         Assert.False(file.GetBool("SDLowSpeed"));
         Assert.Equal(100, file.GetInt("SDOverClockSpeed"));
         Assert.Equal(0.3, file.GetDouble("UnicamBParameter"));
-        Assert.Equal(["english", "deutsch", "français"], file.Languages);
+        Assert.Equal(["English", "French", "German"], file.Languages);
     }
 
     [Fact]
@@ -147,6 +147,9 @@ public class SettingsFileTests
         Assert.True(ReadBytes(WriteToBytes(file)).GetBool("SomethingNew"));
     }
 
+    private static string? PackageDescription(SettingsFile file) =>
+        file.Packages.Rows.Single(r => r["PackageName"] == "HippoPlayer")["PackageNameDescription"];
+
     [Fact]
     public void Files_without_a_byte_order_mark_still_load()
     {
@@ -155,8 +158,8 @@ public class SettingsFileTests
         var utf8 = ReadBytes(new UTF8Encoding(false).GetBytes(text.Replace("\r\n", "\n")));
         var latin1 = ReadBytes(Encoding.Latin1.GetBytes(text));
 
-        Assert.Equal("français", utf8.Languages[2]);
-        Assert.Equal("français", latin1.Languages[2]);
+        Assert.Equal("Lecteur de modules français", PackageDescription(utf8));
+        Assert.Equal("Lecteur de modules français", PackageDescription(latin1));
     }
 
     [Theory]

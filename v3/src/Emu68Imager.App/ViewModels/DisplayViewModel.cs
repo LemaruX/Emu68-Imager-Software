@@ -66,6 +66,8 @@ public partial class DisplayViewModel : StepViewModel
         _unicamScaling = UnicamScalingTypes[1];
         _selectedSdSpeed = SdSpeeds.First(s => s.Value == "50");
         _selectedAgnus = AgnusTypes[0];
+        _sdLowSpeed = true;   // as the current imager starts: low speed on, DMA and IRQ off
+        _enableBupTest = StableEmu68Row()?.GetBool("EnableBupTest") ?? false;
         RefreshWorkbenchModes();
     }
 
@@ -284,28 +286,116 @@ public partial class DisplayViewModel : StepViewModel
     [ObservableProperty] private string _unicamScanLinesLaced = "";
     [ObservableProperty] private string _unicamScanLinesNonLaced = "";
 
+    // ---- Emu68 version. The SD card and chipset options follow the chosen Emu68 version, as in the
+    // current imager: a stable release ("Release") only has the Buptest and low speed options. ----
+    private string _emu68VersionType = "Release";
+    private string? _appliedEmu68Type;
+
+    /// <summary>Make the SD card and chipset options follow the Emu68 version chosen on the Amiga OS page.</summary>
+    public void Follow(AmigaOsViewModel os)
+    {
+        ApplyEmu68(os);
+        os.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(AmigaOsViewModel.SelectedEmu68Version))
+                ApplyEmu68(os);
+        };
+    }
+
+    private static InputDataRow? StableEmu68Row() =>
+        InputDataStore.Current["Emu68Versions"].FirstOrDefault(r => r["Emu68VersionType"] == "Release")
+        ?? InputDataStore.Current["Emu68Versions"].FirstOrDefault(r => r.GetBool("Default"));
+
+    private void ApplyEmu68(AmigaOsViewModel os)
+    {
+        _emu68VersionType = os.SelectedEmu68Version.Value;
+        OnPropertyChanged(nameof(ShowBetaOptions));
+        OnPropertyChanged(nameof(CanEnableBupTest));
+        var first = _appliedEmu68Type is null;
+        var changed = _appliedEmu68Type != _emu68VersionType;
+        _appliedEmu68Type = _emu68VersionType;
+        if (first || !changed || _loading)
+            return;
+
+        // Choosing another Emu68 version puts the options back to how that version starts.
+        DisableScsiDevice = false;
+        EnableDma = false;
+        EnableIrq = false;
+        SelectedAgnus = AgnusTypes[0];
+        SdLowSpeed = true;
+        SdOverclock = false;
+        if (!CanEnableBupTest)
+            EnableBupTest = false;
+    }
+
+    /// <summary>SCSI, Agnus, DMA, IRQ and overclock options are for the beta Emu68 versions, not the stable release.</summary>
+    public bool ShowBetaOptions => _emu68VersionType != "Release";
+
+    /// <summary>Some Emu68 versions can't run the Buptest, so the option stays off.</summary>
+    public bool CanEnableBupTest =>
+        InputDataStore.Current["Emu68Versions"].FirstOrDefault(r => r["Emu68VersionType"] == _emu68VersionType)?.GetBool("EnableBupTest") ?? true;
+
+    partial void OnEnableBupTestChanged(bool value)
+    {
+        if (value && !CanEnableBupTest)
+            EnableBupTest = false;
+    }
+
     // ---- SD card. Settings: SDLowSpeed, SDOverClock, SDOverClockSpeed ----
+    // Low speed and overclock exclude each other. Overclock starts at 50 MHz, and anything over 50 is an overclock.
     [ObservableProperty] private bool _sdLowSpeed;
+
+    partial void OnSdLowSpeedChanged(bool value)
+    {
+        if (value && !_loading)
+            SdOverclock = false;
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SdSpeedVisible))]
     private bool _sdOverclock;
 
+    partial void OnSdOverclockChanged(bool value)
+    {
+        if (value && !_loading)
+        {
+            SdLowSpeed = false;
+            SelectedSdSpeed = SdSpeeds.First(s => s.Value == "50");
+        }
+    }
+
     public bool SdSpeedVisible => SdOverclock;
+
+    /// <summary>True when the chosen speed is over the normal 50 MHz.</summary>
+    public bool SdSpeedIsOverclock => int.TryParse(SelectedSdSpeed.Value, out var mhz) && mhz > 50;
 
     // 30 to 100 MHz in steps of 10, as the current imager's slider.
     public ObservableCollection<Choice> SdSpeeds { get; } =
         new(Enumerable.Range(3, 8).Select(i => new Choice((i * 10).ToString(CultureInfo.InvariantCulture), $"{i * 10} MHz")));
 
-    [ObservableProperty] private Choice _selectedSdSpeed;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(SdSpeedIsOverclock))]
+    private Choice _selectedSdSpeed;
 
     // ---- Chipset and boot. Settings: EnableBupTest, SCSIDeviceDisabled, AgnusType, DMAEnabled, IRQEnabled ----
     [ObservableProperty] private bool _enableBupTest;
     [ObservableProperty] private bool _disableScsiDevice;
     public ObservableCollection<Choice> AgnusTypes { get; } = [new("", "Automatic"), new("NTSC", "NTSC"), new("PAL", "PAL")];
     [ObservableProperty] private Choice _selectedAgnus;
-    [ObservableProperty] private bool _enableDma = true;
-    [ObservableProperty] private bool _enableIrq = true;
+    // DMA and IRQ go on and off together, and IRQ can't be changed while DMA is on.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanChangeIrq))]
+    private bool _enableDma;
+
+    [ObservableProperty] private bool _enableIrq;
+
+    public bool CanChangeIrq => !EnableDma;
+
+    partial void OnEnableDmaChanged(bool value)
+    {
+        if (!_loading)
+            EnableIrq = value;
+    }
 
     public override void LoadSettings(SettingsFile file, ICollection<string> warnings)
     {

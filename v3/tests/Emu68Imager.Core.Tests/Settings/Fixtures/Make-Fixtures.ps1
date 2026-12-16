@@ -116,14 +116,14 @@ $A.CustomScreenMode_Aspect = '16:9'
 $A.CustomScreenMode_Margins = 'Disabled'
 $A.CustomScreenMode_Interlace = 'Progressive'
 $A.CustomScreenMode_RB = 'Normal'
-$A.Languages.Add('english')
-$A.Languages.Add('deutsch')
-$A.Languages.Add("fran$([char]0xE7)ais")
+$A.Languages.Add('English')
+$A.Languages.Add('French')
+$A.Languages.Add('German')
 
 [void]$A.AvailableIconSets.Rows.Add(@('GlowIcons', 'Glow icons (default)', $true))
 [void]$A.AvailableIconSets.Rows.Add(@('MagicWB', 'MagicWB icons', $false))
 
-[void]$A.AvailablePackages.Rows.Add(@($true, $true, 'HippoPlayer', 'Selectable Package - DefaultInstall', 'HippoPlayer', 'Music', 'Module player', 'https://aminet.net/', 'Patrik Hoglund', $true, 'System', 'System', 'Programs\HippoPlayer', 'Programs\HippoPlayer', $true))
+[void]$A.AvailablePackages.Rows.Add(@($true, $true, 'HippoPlayer', 'Selectable Package - DefaultInstall', 'HippoPlayer', 'Music', "Lecteur de modules fran$([char]0xE7)ais", 'https://aminet.net/', 'Patrik Hoglund', $true, 'System', 'System', 'Programs\HippoPlayer', 'Programs\HippoPlayer', $true))
 [void]$A.AvailablePackages.Rows.Add(@($true, $false, 'AmigaAmp', 'Selectable Package', 'AmigaAmp', 'Music', 'MP3 player', 'https://aminet.net/', 'Unknown', $true, 'System', 'Work', 'Programs\AmigaAMP', 'Music\AmigaAmp', $true))
 [void]$A.AvailablePackages.Rows.Add(@($true, $false, 'Hidden', 'Archive', 'Not offered', 'Other', '', '', '', $false, 'Work', 'Work', '', '', $false))
 

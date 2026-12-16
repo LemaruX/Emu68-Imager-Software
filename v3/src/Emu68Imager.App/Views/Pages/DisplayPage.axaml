@@ -147,10 +147,14 @@
             <StackPanel Spacing="12">
                 <TextBlock Text="SD card" Classes="h2" />
                 <CheckBox Content="Enable low speed option (for SD extenders)" IsChecked="{Binding SdLowSpeed}" />
-                <CheckBox Content="Overclock the SD card" IsChecked="{Binding SdOverclock}" />
+                <CheckBox Content="Overclock the SD card" IsChecked="{Binding SdOverclock}" IsVisible="{Binding ShowBetaOptions}" />
                 <StackPanel IsVisible="{Binding SdSpeedVisible}" Margin="28,0,0,0">
                     <TextBlock Text="SD speed" Classes="label" />
                     <ComboBox ItemsSource="{Binding SdSpeeds}" SelectedItem="{Binding SelectedSdSpeed}" MinWidth="200" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Margin="0,8,0,0"
+                               Text="Any value over 50 is an overclock and is not recommended. Think about the quality and speed rating of your SD card and whether you use an SD card extender. You may get errors." />
+                    <TextBlock IsVisible="{Binding SdSpeedIsOverclock}" Foreground="{StaticResource BadBrush}" FontWeight="SemiBold"
+                               Margin="0,6,0,0" Text="This is an overclock." />
                 </StackPanel>
             </StackPanel>
         </Border>
@@ -159,11 +163,12 @@
         <Border Classes="card">
             <StackPanel Spacing="12">
                 <TextBlock Text="Chipset and boot" Classes="h2" />
-                <CheckBox Content="Enable Buptest on first boot" IsChecked="{Binding EnableBupTest}" />
-                <CheckBox Content="Disable scsi.device" IsChecked="{Binding DisableScsiDevice}" />
-                <CheckBox Content="Enable DMA" IsChecked="{Binding EnableDma}" />
-                <CheckBox Content="Enable IRQ" IsChecked="{Binding EnableIrq}" />
-                <StackPanel>
+                <CheckBox Content="Enable Buptest on first boot" IsChecked="{Binding EnableBupTest}" IsEnabled="{Binding CanEnableBupTest}" />
+                <CheckBox Content="Disable scsi.device" IsChecked="{Binding DisableScsiDevice}" IsVisible="{Binding ShowBetaOptions}" />
+                <CheckBox Content="Enable DMA" IsChecked="{Binding EnableDma}" IsVisible="{Binding ShowBetaOptions}" />
+                <CheckBox Content="Enable IRQ" IsChecked="{Binding EnableIrq}" IsEnabled="{Binding CanChangeIrq}"
+                          IsVisible="{Binding ShowBetaOptions}" />
+                <StackPanel IsVisible="{Binding ShowBetaOptions}">
                     <TextBlock Text="Force Agnus type" Classes="label" />
                     <ComboBox ItemsSource="{Binding AgnusTypes}" SelectedItem="{Binding SelectedAgnus}" MinWidth="200" />
                 </StackPanel>

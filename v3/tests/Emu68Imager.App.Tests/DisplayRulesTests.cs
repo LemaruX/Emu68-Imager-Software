@@ -195,4 +195,87 @@ public sealed class DisplayRulesTests
         Assert.Equal(24, d.SelectedDepth?.Bits);
         Assert.Equal(["32-bit colour isn't possible in VideoCore:1920x1080 32bit BGRA (1920*1080), so 24-bit is used."], warnings);
     }
+
+    private static (MainViewModel Main, AmigaOsViewModel Os, DisplayViewModel Display) Pages()
+    {
+        var main = new MainViewModel();
+        return (main, (AmigaOsViewModel)main.Steps[0], (DisplayViewModel)main.Steps[2]);
+    }
+
+    [Fact]
+    public void The_sd_card_and_chipset_options_start_as_the_current_imager_starts()
+    {
+        var (_, _, d) = Pages();
+
+        Assert.True(d.SdLowSpeed);
+        Assert.False(d.SdOverclock);
+        Assert.False(d.EnableDma);
+        Assert.False(d.EnableIrq);
+        Assert.False(d.DisableScsiDevice);
+        Assert.True(d.EnableBupTest);   // the stable release allows it
+    }
+
+    [Fact]
+    public void A_stable_release_only_has_the_buptest_and_low_speed_options()
+    {
+        var (_, os, d) = Pages();
+
+        Assert.False(d.ShowBetaOptions);
+        os.SelectedEmu68Version = os.Emu68Versions.Single(v => v.Value == "WIP");
+        Assert.True(d.ShowBetaOptions);
+    }
+
+    [Fact]
+    public void Dma_and_irq_go_together_and_irq_is_locked_while_dma_is_on()
+    {
+        var (_, _, d) = Pages();
+
+        d.EnableDma = true;
+        Assert.True(d.EnableIrq);
+        Assert.False(d.CanChangeIrq);
+        d.EnableDma = false;
+        Assert.False(d.EnableIrq);
+        Assert.True(d.CanChangeIrq);
+    }
+
+    [Fact]
+    public void Low_speed_and_overclock_exclude_each_other_and_overclock_starts_at_50()
+    {
+        var (_, _, d) = Pages();
+        d.SelectedSdSpeed = d.SdSpeeds.Single(s => s.Value == "80");
+
+        d.SdOverclock = true;
+
+        Assert.False(d.SdLowSpeed);
+        Assert.Equal("50", d.SelectedSdSpeed.Value);
+        Assert.False(d.SdSpeedIsOverclock);
+        d.SelectedSdSpeed = d.SdSpeeds.Single(s => s.Value == "60");
+        Assert.True(d.SdSpeedIsOverclock);
+        d.SdLowSpeed = true;
+        Assert.False(d.SdOverclock);
+    }
+
+    [Fact]
+    public void Choosing_another_emu68_version_puts_the_options_back_and_a_beta_cant_run_buptest()
+    {
+        var (_, os, d) = Pages();
+        os.SelectedEmu68Version = os.Emu68Versions.Single(v => v.Value == "WIP");
+        d.EnableDma = true;
+        d.DisableScsiDevice = true;
+        d.SdOverclock = true;
+        d.SelectedAgnus = d.AgnusTypes.Single(a => a.Value == "PAL");
+        Assert.False(d.CanEnableBupTest);
+        d.EnableBupTest = true;
+        Assert.False(d.EnableBupTest);
+
+        os.SelectedEmu68Version = os.Emu68Versions.Single(v => v.Value == "Release");
+
+        Assert.False(d.EnableDma);
+        Assert.False(d.EnableIrq);
+        Assert.False(d.DisableScsiDevice);
+        Assert.False(d.SdOverclock);
+        Assert.True(d.SdLowSpeed);
+        Assert.Equal("", d.SelectedAgnus.Value);
+    }
 }
+
