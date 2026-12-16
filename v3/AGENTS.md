@@ -31,6 +31,8 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
   name the PowerShell function in a comment. Don't write rules from memory. Where v3 does
   something differently on purpose, say so in a comment. Report a bug in the current imager
   only once it has been shown to happen, for example by running its code or testing on hardware.
+  Log every such bug in `docs/ORIGINAL-IMAGER-ISSUES.md`, with how it was shown and its status,
+  and keep the test script in `docs/original-imager-tests`. They are reported together.
 - **Settings files must pass between the two imagers unchanged.** Loading a `.e68` file and
   saving it again must give the same bytes (UTF-16 LE with BOM, CRLF, `;` fields, empty tables
   written as `NOTAVAILABLE`). The fixtures in `tests/Emu68Imager.Core.Tests/Settings/Fixtures`
