@@ -1,0 +1,56 @@
+# Emu68 Imager v3: notes for coding agents
+
+v3 is a rewrite of Emu68 Imager in C# (.NET 10) with Avalonia 12 and CommunityToolkit.Mvvm.
+It runs on Windows, macOS and Linux. The current imager (PowerShell 5.1 + WPF) is in the
+same repository, outside `v3/`. Leave it unchanged unless the task is about it.
+
+## Layout
+
+- `src/Emu68Imager.Core`: rules and data, no UI. `Settings` (the `.e68` file), `InputData`
+  (the input data spreadsheet and its built-in snapshot), `Display`, `Disk`.
+- `src/Emu68Imager.App`: the Avalonia app. `ViewModels` (one per wizard step), `Views/Pages`,
+  `Controls/PartitionBar.cs`, `Styles/AppStyles.axaml`.
+- `tests/Emu68Imager.Core.Tests`, `tests/Emu68Imager.App.Tests` (xUnit; the App tests use
+  Avalonia.Headless, including a layout test that opens every step at three window widths).
+- `docs/SETTINGS-CHECKLIST.md`: every setting of the current imager and where v3 handles it.
+- CI: `.github/workflows/v3-build.yml` runs the tests and builds previews for each platform.
+
+## Commands (run in `v3/`)
+
+```
+dotnet build Emu68Imager.slnx
+dotnet test Emu68Imager.slnx
+dotnet run --project src/Emu68Imager.App
+dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:PublishSingleFile=true -o <folder>
+```
+
+## Rules
+
+- **The current imager is the specification.** Take every rule, default, limit and message
+  from its code (`Assets/Functions`, `Assets/UIActions`) or from the input data sheet, and
+  name the PowerShell function in a comment. Don't write rules from memory. Where v3 does
+  something differently on purpose, say so in a comment. Report a bug in the current imager
+  only once it has been shown to happen, for example by running its code or testing on hardware.
+- **Settings files must pass between the two imagers unchanged.** Loading a `.e68` file and
+  saving it again must give the same bytes (UTF-16 LE with BOM, CRLF, `;` fields, empty tables
+  written as `NOTAVAILABLE`). The fixtures in `tests/Emu68Imager.Core.Tests/Settings/Fixtures`
+  were made by the current imager's own save code (`Make-Fixtures.ps1`). Keep every column v3
+  doesn't use, so it can be written back.
+- **Options come from the input data sheet**, through `InputDataStore.Current`, not from hard-coded lists.
+- **Disk writing uses the Hst.Imager.Core NuGet package** in the app, not the hst.imager.exe
+  program the current imager runs.
+- **Rules go in Core and get tests.** View models only connect Core to the page. A view model
+  asks the user through `IUserDialogs`, so tests can give the answers. Tests use
+  `InputDataSheet.LoadSnapshot()` and `TestDisks`, never the real disks of the computer running them.
+- **Disk layout:** one page, no Simple/Advanced mode. Never offer the disk the computer runs
+  from, or the one the imager runs from.
+- **Layout test:** when you add controls to a page, show them in `LayoutTests.ShowEverything` so
+  the overflow check covers them.
+- **Writing:** comments and UI text in plain English, in full sentences, with no jargon a user
+  wouldn't know.
+
+## Git
+
+- Work on branch `v3` of the fork. Upstream (`mja65/Emu68-Imager-Software`) only ever gets
+  pull requests, and the maintainer decides whether to merge them. Never push, merge or approve there.
+- PR descriptions don't carry a "Generated with" line.
