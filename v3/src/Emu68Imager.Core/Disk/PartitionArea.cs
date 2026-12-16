@@ -91,24 +91,34 @@ public sealed class PartitionArea
         return end > start ? new Segment(start, end - start, null) : null;
     }
 
-    // Smallest size the partition can have: the rule for its kind; for an Amiga host enough
-    // room for the RDB and the Amiga partitions in it; for an Amiga partition its imported files.
+    // Smallest size the partition can have: the rule for its kind; for an Amiga host room for the
+    // RDB and each Amiga partition in it at its smallest (they give up space when the host
+    // shrinks); for an Amiga partition its imported files.
+    // (v3: the current imager stops a host at the Amiga partitions' present sizes.)
     public long MinimumSizeOf(Partition partition)
     {
         long minimum = partition.MinimumBytes;
         if (partition.Children is { } children)
-            minimum = Math.Max(minimum, children.UsedBytes + DiskSetup.RdbOverheadBytes);
+            minimum = Math.Max(minimum, children._partitions.Sum(children.MinimumSizeOf) + DiskSetup.RdbOverheadBytes);
         minimum = Math.Max(minimum, partition.ImportedFilesSpaceBytes);
         return Rules.AlignUp(minimum);
     }
 
-    // Largest size the partition can grow to without moving: up to the next partition or the
-    // end, and no more than its file system allows.
+    // Largest size the partition can grow to without moving: up to the next partition, or into
+    // it when that partition may start later (it is pushed, down to its smallest size), or to
+    // the end; and no more than its file system allows.
+    // (v3: the current imager only grows a partition into free space.)
     public long MaximumSizeOf(Partition partition) =>
-        Math.Min(NextStart(partition) - partition.StartBytes, Rules.AlignDown(partition.MaximumBytes));
+        Math.Min(GrowLimit(partition) - partition.StartBytes, Rules.AlignDown(partition.MaximumBytes));
+
+    private long GrowLimit(Partition partition) =>
+        Next(partition) is { CanResizeStart: true } next
+            ? Math.Max(next.StartBytes, next.EndBytes - MinimumSizeOf(next))
+            : NextStart(partition);
 
     // Changes the size, keeping the start. The size is clamped to what fits and rounded to
-    // the alignment. Returns the size actually set.
+    // the alignment; a partition that grows into the next one makes it smaller from its start.
+    // Returns the size actually set.
     public long Resize(Partition partition, long newSizeBytes)
     {
         CheckOwned(partition);
@@ -117,6 +127,13 @@ public sealed class PartitionArea
         long size = Math.Clamp(Rules.AlignDown(newSizeBytes), min, max);
         if (size == partition.SizeBytes) return size;
 
+        long end = partition.StartBytes + size;
+        if (Next(partition) is { } next && end > next.StartBytes)
+        {
+            next.SizeBytes = next.EndBytes - end;
+            next.StartBytes = end;
+            ResizeChildren(next);
+        }
         partition.SizeBytes = size;
         ResizeChildren(partition);
         Changed?.Invoke();
@@ -200,21 +217,47 @@ public sealed class PartitionArea
         _partitions.Sort((a, b) => a.StartBytes.CompareTo(b.StartBytes));
     }
 
-    // For the inside of an Amiga host: follows the host's size, never smaller than what is used.
-    private void SetSize(long sizeBytes)
+    // For the inside of an Amiga host, when the host changes size. As the current imager, the
+    // Amiga partitions are packed to the start. Then (v3) if they no longer fit, the last one
+    // gives up space first, then the one before it, each down to its smallest size; and if the
+    // last one reached the end before, it grows to the new end.
+    private void FitTo(long sizeBytes)
     {
-        long size = Math.Max(Rules.AlignDown(sizeBytes), UsedBytes);
-        if (size == SizeBytes) return;
-        SizeBytes = size;
+        long size = Rules.AlignDown(sizeBytes);
+        bool lastReachedEnd = _partitions.Count > 0 && _partitions[^1].EndBytes >= SizeBytes;
+
+        long over = UsedBytes - size;
+        for (int i = _partitions.Count - 1; i >= 0 && over > 0; i--)
+        {
+            var p = _partitions[i];
+            long give = Math.Min(over, Math.Max(0, p.SizeBytes - MinimumSizeOf(p)));
+            p.SizeBytes -= give;
+            over -= give;
+        }
+        long at = 0;
+        foreach (var p in _partitions)
+        {
+            p.StartBytes = at;
+            at = p.EndBytes;
+        }
+        SizeBytes = Math.Max(size, UsedBytes);
+
+        if (lastReachedEnd)
+        {
+            var last = _partitions[^1];
+            long grow = Math.Min(SizeBytes - last.EndBytes, Rules.AlignDown(last.MaximumBytes) - last.SizeBytes);
+            if (grow > 0) last.SizeBytes += grow;
+        }
         Changed?.Invoke();
     }
 
-    // As the current imager, resizing an Amiga host packs its Amiga partitions to the start.
-    private static void ResizeChildren(Partition host)
+    private static void ResizeChildren(Partition host) =>
+        host.Children?.FitTo(DiskSetup.AmigaSpaceIn(host.SizeBytes));
+
+    private Partition? Next(Partition partition)
     {
-        if (host.Children is not { } children) return;
-        children.RemoveFreeSpace();
-        children.SetSize(DiskSetup.AmigaSpaceIn(host.SizeBytes));
+        int i = _partitions.IndexOf(partition);
+        return i < _partitions.Count - 1 ? _partitions[i + 1] : null;
     }
 
     private long PreviousEnd(Partition partition)

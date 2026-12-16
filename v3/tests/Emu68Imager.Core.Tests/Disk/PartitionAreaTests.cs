@@ -150,7 +150,7 @@ public class PartitionAreaTests
     }
 
     [Fact]
-    public void An_amiga_host_packs_its_partitions_when_resized_and_never_shrinks_below_them()
+    public void An_amiga_host_packs_its_partitions_when_resized()
     {
         var disk = DiskLayout.CreateDefault(Mbr, 16 * GiB);
         var host = disk.Area.Partitions[1];
@@ -158,11 +158,77 @@ public class PartitionAreaTests
         amiga.Resize(amiga.Partitions[1], 1 * GiB);
         amiga.Move(amiga.Partitions[1], amiga.SizeBytes - amiga.Partitions[1].SizeBytes);
 
-        disk.Area.Resize(host, 1);
+        disk.Area.Resize(host, 8 * GiB);
 
         Assert.Equal(amiga.Partitions[0].EndBytes, amiga.Partitions[1].StartBytes);   // packed
-        Assert.Equal(amiga.UsedBytes + DiskSetup.RdbOverheadBytes, host.SizeBytes);
-        Assert.Equal(amiga.UsedBytes, amiga.SizeBytes);
+        Assert.Equal(amiga.SizeBytes, amiga.Partitions[1].EndBytes);                   // it reached the end, so it grew
+    }
+
+    [Fact]
+    public void Shrinking_an_amiga_host_shrinks_the_last_amiga_partition_first()
+    {
+        var disk = DiskLayout.CreateDefault(Mbr, 16 * GiB);
+        var host = disk.Area.Partitions[1];
+        var (workbench, work) = (host.Children!.Partitions[0], host.Children.Partitions[1]);
+        long workbenchSize = workbench.SizeBytes;
+
+        disk.Area.Resize(host, 4 * GiB);
+
+        Assert.Equal(workbenchSize, workbench.SizeBytes);
+        Assert.Equal(host.Children.SizeBytes, work.EndBytes);   // Work fills what is left
+        Assert.Equal(DiskSetup.AmigaSpaceIn(4 * GiB), host.Children.SizeBytes);
+
+        // At its smallest (the sheet's 35 MiB) Work gives up all it can, then Workbench what is still needed.
+        disk.Area.Resize(host, 1);
+        Assert.Equal(36700160, host.SizeBytes);
+        Assert.Equal(21 * Cylinder, work.SizeBytes);
+        Assert.Equal(48 * Cylinder, workbench.SizeBytes);   // 69 whole cylinders after the RDB, less Work's 21
+    }
+
+    [Fact]
+    public void Growing_an_amiga_host_grows_the_last_amiga_partition_when_it_reached_the_end()
+    {
+        var disk = DiskLayout.CreateDefault(Mbr, 16 * GiB);
+        var host = disk.Area.Partitions[1];
+        disk.Area.Resize(host, 4 * GiB);
+        var work = host.Children!.Partitions[1];
+
+        disk.Area.Resize(host, 10 * GiB);
+
+        Assert.Equal(host.Children.SizeBytes, work.EndBytes);
+        Assert.Equal(DiskSetup.AmigaSpaceIn(10 * GiB), host.Children.SizeBytes);
+    }
+
+    [Fact]
+    public void Growing_a_partition_into_the_next_one_pushes_it()
+    {
+        var disk = DiskLayout.CreateDefault(Mbr, 16 * GiB);
+        var (boot, host) = (disk.Area.Partitions[0], disk.Area.Partitions[1]);
+        long hostEnd = host.EndBytes;
+
+        disk.Area.Resize(boot, 3 * GiB);
+
+        Assert.Equal(3 * GiB, boot.SizeBytes);
+        Assert.Equal(boot.EndBytes, host.StartBytes);
+        Assert.Equal(hostEnd, host.EndBytes);                       // the host keeps its end
+        Assert.Equal(host.Children!.SizeBytes, host.Children.Partitions[1].EndBytes);   // and Work shrank to fit
+
+        // No further than the next partition at its smallest.
+        disk.Area.Resize(boot, 100 * GiB);
+        Assert.Equal(disk.Area.MinimumSizeOf(host), host.SizeBytes);
+    }
+
+    [Fact]
+    public void A_partition_that_may_not_move_is_never_pushed()
+    {
+        var disk = DiskLayout.CreateDefault(Gpt, 16 * GiB);
+        var (system, data) = (disk.Area.Partitions[0], disk.Area.Partitions[1]);
+        long dataStart = data.StartBytes;
+
+        disk.Area.Resize(system, 1 * GiB);
+
+        Assert.Equal(200 * MiB, system.SizeBytes);
+        Assert.Equal(dataStart, data.StartBytes);
     }
 
     [Fact]

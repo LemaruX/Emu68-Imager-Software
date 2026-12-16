@@ -43,7 +43,11 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
   asks the user through `IUserDialogs`, so tests can give the answers. Tests use
   `InputDataSheet.LoadSnapshot()` and `TestDisks`, never the real disks of the computer running them.
 - **Disk layout:** one page, no Simple/Advanced mode. Never offer the disk the computer runs
-  from, or the one the imager runs from.
+  from, or the one the imager runs from. Sizes are typed as a number plus a unit chosen from
+  TiB/GiB/MiB/KiB/B, as in the current imager. Agreed changes from the current imager: an
+  ID 76/Amiga partition can shrink below its Amiga partitions (the last one gives up space
+  first), the last Amiga partition grows with it when it reached the end, and growing a
+  partition into the next one pushes that one if it may move.
 - **Layout test:** when you add controls to a page, show them in `LayoutTests.ShowEverything` so
   the overflow check covers them.
 - **Writing:** comments and UI text in plain English, in full sentences, with no jargon a user

@@ -82,8 +82,10 @@ public partial class DiskLayoutViewModel : StepViewModel
     [ObservableProperty]
     private string _imagePath = "";
 
-    [ObservableProperty]
-    private string _imageSizeText = "";
+    /// <summary>The image size: a number and a unit, as in the current imager.</summary>
+    public SizeEntry ImageSize { get; } = new("GiB");
+
+    public string ImageSizeText => Layout is null ? "" : ByteSize.Format(Layout.DiskSizeBytes);
 
     [ObservableProperty]
     private string _imageMessage = "";
@@ -169,14 +171,9 @@ public partial class DiskLayoutViewModel : StepViewModel
     private void SetImageSize()
     {
         ImageMessage = "";
-        if (string.IsNullOrWhiteSpace(ImageSizeText))
+        if (!ImageSize.TryGetBytes(out var bytes, out var problem))
         {
-            ImageMessage = "No value entered!";
-            return;
-        }
-        if (!ByteSize.TryParse(ImageSizeText, out var bytes) || bytes <= 0)
-        {
-            ImageMessage = "Size of image must be a number!";
+            ImageMessage = ImageSize.IsEmpty ? problem : "Size of image must be a number!";
             return;
         }
         var layout = DiskLayout.CreateDefault(SetupFor(DiskType), bytes);
@@ -185,7 +182,6 @@ public partial class DiskLayoutViewModel : StepViewModel
             ImageMessage = "The image is too small for the default partitions.";
             return;
         }
-        ImageSizeText = ByteSize.Format(bytes);
         SetLayout(layout);
     }
 
@@ -229,7 +225,7 @@ public partial class DiskLayoutViewModel : StepViewModel
     // ---- The partitions ----
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasLayout), nameof(TargetText), nameof(ImageSizeIsSet), nameof(CanSetImageSize))]
+    [NotifyPropertyChangedFor(nameof(HasLayout), nameof(TargetText), nameof(ImageSizeIsSet), nameof(CanSetImageSize), nameof(ImageSizeText))]
     private DiskLayout? _layout;
 
     public bool HasLayout => Layout is not null;
@@ -356,8 +352,7 @@ public partial class DiskLayoutViewModel : StepViewModel
     [ObservableProperty]
     private AddPositionChoice _selectedAddPosition;
 
-    [ObservableProperty]
-    private string _addSizeText = "";
+    public SizeEntry AddSize { get; } = new("GiB");
 
     [ObservableProperty]
     private string _addHint = "";
@@ -365,8 +360,7 @@ public partial class DiskLayoutViewModel : StepViewModel
     [ObservableProperty]
     private AddPositionChoice _selectedAmigaAddPosition;
 
-    [ObservableProperty]
-    private string _amigaAddSizeText = "";
+    public SizeEntry AmigaAddSize { get; } = new("GiB");
 
     [ObservableProperty]
     private string _amigaAddHint = "";
@@ -399,14 +393,14 @@ public partial class DiskLayoutViewModel : StepViewModel
             Disk.Message = why;
             return;
         }
-        if (!TrySize(AddSizeText, Layout.SizesForNew(type, position, selected)!.Value.Maximum, out var size, out var problem))
+        if (!TrySize(AddSize, Layout.SizesForNew(type, position, selected)!.Value.Maximum, out var size, out var problem))
         {
             Disk.Message = problem;
             return;
         }
         if (Layout.AddDiskPartition(type, position, selected, size) is { } added)
         {
-            AddSizeText = "";
+            AddSize.Clear();
             Disk.Select(added);
         }
     }
@@ -422,27 +416,24 @@ public partial class DiskLayoutViewModel : StepViewModel
             Amiga.Message = why;
             return;
         }
-        if (!TrySize(AmigaAddSizeText, Layout.SizesForNew(host, position, selected)!.Value.Maximum, out var size, out var problem))
+        if (!TrySize(AmigaAddSize, Layout.SizesForNew(host, position, selected)!.Value.Maximum, out var size, out var problem))
         {
             Amiga.Message = problem;
             return;
         }
         if (Layout.AddAmigaPartition(host, position, selected, size) is { } added)
         {
-            AmigaAddSizeText = "";
+            AmigaAddSize.Clear();
             Amiga.Select(added);
         }
     }
 
     // An empty box means as large as possible.
-    private static bool TrySize(string text, long largest, out long size, out string problem)
+    private static bool TrySize(SizeEntry entry, long largest, out long size, out string problem)
     {
         problem = "";
         size = largest;
-        if (string.IsNullOrWhiteSpace(text)) return true;
-        if (ByteSize.TryParse(text, out size) && size > 0) return true;
-        problem = "The size must be a number, such as 2 GiB or 512 MiB.";
-        return false;
+        return entry.IsEmpty || entry.TryGetBytes(out size, out problem);
     }
 
     // ---- Deleting partitions ----
@@ -540,7 +531,8 @@ public partial class DiskLayoutViewModel : StepViewModel
                 SelectedDisk = null;
                 _diskPath = "";
                 ImagePath = path;
-                ImageSizeText = layout is null ? "" : ByteSize.Format(layout.DiskSizeBytes);
+                if (layout is null) ImageSize.Clear();
+                else ImageSize.Show(layout.DiskSizeBytes);
             }
             else
             {

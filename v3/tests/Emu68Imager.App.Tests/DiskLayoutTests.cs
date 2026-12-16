@@ -129,11 +129,11 @@ public class DiskLayoutTests
         var (_, disk, _, _) = NewPage();
         disk.WriteToDisk = false;
 
-        disk.ImageSizeText = "lots";
+        disk.ImageSize.Text = "lots";
         disk.SetImageSizeCommand.Execute(null);
         Assert.Equal("Size of image must be a number!", disk.ImageMessage);
 
-        disk.ImageSizeText = "8 GiB";
+        disk.ImageSize.Text = "8";
         disk.SetImageSizeCommand.Execute(null);
         Assert.True(disk.HasLayout);
         Assert.Equal(8L * 1024 * 1024 * 1024, disk.Layout!.DiskSizeBytes);
@@ -160,7 +160,7 @@ public class DiskLayoutTests
         var work = disk.Amiga!.Rows[1];
         work.SizeText = "2 GiB";
 
-        disk.AmigaAddSizeText = "1 GiB";
+        disk.AmigaAddSize.Text = "1";
         disk.AddAmigaPartitionCommand.Execute(null);
 
         Assert.Equal(["Workbench", "Work", "Work_1"], disk.Amiga.Rows.Select(r => r.Name));
