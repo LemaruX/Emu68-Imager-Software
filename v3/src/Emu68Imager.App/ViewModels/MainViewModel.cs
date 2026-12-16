@@ -1,9 +1,12 @@
-// The main window: which step is showing, moving between steps, and the update banner.
+// The main window: which step is showing, moving between steps, loading and saving
+// settings files, and the banners at the top.
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Runtime.InteropServices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Emu68Imager.Core.Settings;
 
 namespace Emu68Imager.App.ViewModels;
 
@@ -46,6 +49,75 @@ public partial class MainViewModel : ObservableObject
     {
         if (CanGoBack) CurrentStepIndex--;
     }
+
+    // ---- Settings files ----
+
+    // The last file loaded, or a new one. Saving writes the pages' settings into it, so
+    // everything in a loaded file that v3 doesn't show yet is saved back unchanged.
+    private SettingsFile _settingsFile = SettingsFile.CreateNew();
+
+    /// <summary>Loads a settings file into every step. Returns false, and says why in the notice, if it can't.</summary>
+    public bool LoadSettings(string path)
+    {
+        SettingsFile file;
+        try
+        {
+            file = SettingsFileFormat.Load(path);
+        }
+        catch (Exception e) when (e is SettingsFileException or IOException or UnauthorizedAccessException)
+        {
+            ShowNotice($"Couldn't load {Path.GetFileName(path)}: {e.Message}", isError: true);
+            return false;
+        }
+
+        var warnings = new List<string>();
+        if (file.IsNewerThanFormat)
+            warnings.Add($"It was saved by a newer imager (version {file.Version}), so some settings may not show.");
+        foreach (var step in Steps)
+            step.LoadSettings(file, warnings);
+        _settingsFile = file;
+
+        ShowNotice(string.Join(" ", [$"Loaded the settings from {Path.GetFileName(path)}.", .. warnings]),
+            isError: false);
+        return true;
+    }
+
+    /// <summary>Saves every step's settings to a file. Returns false, and says why in the notice, if it can't.</summary>
+    public bool SaveSettings(string path)
+    {
+        foreach (var step in Steps)
+            step.SaveSettings(_settingsFile);
+        try
+        {
+            SettingsFileFormat.Save(_settingsFile, path);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            ShowNotice($"Couldn't save {Path.GetFileName(path)}: {e.Message}", isError: true);
+            return false;
+        }
+        ShowNotice($"Saved the settings to {Path.GetFileName(path)}.", isError: false);
+        return true;
+    }
+
+    // Notice banner: the result of loading or saving.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasNotice))]
+    private string? _notice;
+
+    [ObservableProperty]
+    private bool _noticeIsError;
+
+    public bool HasNotice => Notice is not null;
+
+    private void ShowNotice(string text, bool isError)
+    {
+        NoticeIsError = isError;
+        Notice = text;
+    }
+
+    [RelayCommand]
+    private void DismissNotice() => Notice = null;
 
     // Update banner. Dummy for now: later this checks GitHub for a newer release.
     [ObservableProperty]

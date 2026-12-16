@@ -13,6 +13,11 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
   </ItemGroup>
   <ItemGroup>
+    <!-- The settings files saved by the current imager, shared with the Core tests. -->
+    <None Include="..\Emu68Imager.Core.Tests\Settings\Fixtures\*.e68" Link="Fixtures\%(Filename)%(Extension)"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
   <ItemGroup>

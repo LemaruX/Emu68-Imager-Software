@@ -1,4 +1,4 @@
-<!-- Step 3: Display & Pi -->
+﻿<!-- Step 3: Display & Pi -->
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:Emu68Imager.App.ViewModels"
@@ -49,9 +49,9 @@
                     </StackPanel>
                 </Grid>
                 <TextBlock Text="Colours" Classes="label" Margin="0,20,0,0" />
-                <Grid ColumnDefinitions="*,140" ColumnSpacing="16">
-                    <Slider Grid.Column="0" Minimum="0" Maximum="3" TickFrequency="1" IsSnapToTickEnabled="True"
-                            TickPlacement="BottomRight" Value="{Binding ColourDepthIndex}" />
+                <Grid ColumnDefinitions="*,220" ColumnSpacing="16">
+                    <Slider Grid.Column="0" Minimum="1" Maximum="24" TickFrequency="1" IsSnapToTickEnabled="True"
+                            TickPlacement="BottomRight" Value="{Binding ColourDepth}" />
                     <TextBlock Grid.Column="1" Text="{Binding ColourDepthText}" VerticalAlignment="Center" />
                 </Grid>
                 <StackPanel Orientation="Horizontal" Spacing="24" Margin="0,16,0,0">
@@ -66,6 +66,8 @@
             <StackPanel Spacing="12">
                 <TextBlock Text="Unicam (camera input)" Classes="h2" />
                 <CheckBox Content="Enable Unicam" IsChecked="{Binding UnicamEnabled}" />
+                <TextBlock IsVisible="{Binding UnicamOptionsVisible}" Classes="muted" TextWrapping="Wrap"
+                           Text="Leave a field empty to use the Unicam default." />
                 <StackPanel IsVisible="{Binding UnicamOptionsVisible}" Spacing="12">
                     <CheckBox Content="Start on boot" IsChecked="{Binding UnicamStartOnBoot}" />
                     <!-- Fixed-width fields that wrap onto more rows in a narrow window. -->
@@ -76,43 +78,43 @@
                         </StackPanel>
                         <StackPanel Width="170" Spacing="6">
                             <TextBlock Text="Aspect ratio" Classes="label" Margin="0" />
-                            <TextBox Text="{Binding UnicamAspectRatio}" />
+                            <TextBox Text="{Binding UnicamAspectRatio}" PlaceholderText="Default" />
                         </StackPanel>
                         <StackPanel Width="170" Spacing="6">
                             <TextBlock Text="Size X" Classes="label" Margin="0" />
-                            <TextBox Text="{Binding UnicamSizeX}" />
+                            <TextBox Text="{Binding UnicamSizeX}" PlaceholderText="Default" />
                         </StackPanel>
                         <StackPanel Width="170" Spacing="6">
                             <TextBlock Text="Size Y" Classes="label" Margin="0" />
-                            <TextBox Text="{Binding UnicamSizeY}" />
+                            <TextBox Text="{Binding UnicamSizeY}" PlaceholderText="Default" />
                         </StackPanel>
                         <StackPanel Width="170" Spacing="6">
                             <TextBlock Text="Offset X" Classes="label" Margin="0" />
-                            <TextBox Text="{Binding UnicamOffsetX}" />
+                            <TextBox Text="{Binding UnicamOffsetX}" PlaceholderText="Default" />
                         </StackPanel>
                         <StackPanel Width="170" Spacing="6">
                             <TextBlock Text="Offset Y" Classes="label" Margin="0" />
-                            <TextBox Text="{Binding UnicamOffsetY}" />
+                            <TextBox Text="{Binding UnicamOffsetY}" PlaceholderText="Default" />
                         </StackPanel>
                         <StackPanel Width="170" Spacing="6">
                             <TextBlock Text="Phase" Classes="label" Margin="0" />
-                            <TextBox Text="{Binding UnicamPhase}" />
+                            <TextBox Text="{Binding UnicamPhase}" PlaceholderText="Default" />
                         </StackPanel>
                         <StackPanel Width="170" Spacing="6">
                             <TextBlock Text="B parameter" Classes="label" Margin="0" />
-                            <TextBox Text="{Binding UnicamBParameter}" />
+                            <TextBox Text="{Binding UnicamBParameter}" PlaceholderText="Default" />
                         </StackPanel>
                         <StackPanel Width="170" Spacing="6">
                             <TextBlock Text="C parameter" Classes="label" Margin="0" />
-                            <TextBox Text="{Binding UnicamCParameter}" />
+                            <TextBox Text="{Binding UnicamCParameter}" PlaceholderText="Default" />
                         </StackPanel>
                         <StackPanel Width="170" Spacing="6">
                             <TextBlock Text="Scan lines (interlaced)" Classes="label" Margin="0" />
-                            <TextBox Text="{Binding UnicamScanLinesLaced}" />
+                            <TextBox Text="{Binding UnicamScanLinesLaced}" PlaceholderText="Default" />
                         </StackPanel>
                         <StackPanel Width="170" Spacing="6">
                             <TextBlock Text="Scan lines (non-interlaced)" Classes="label" Margin="0" />
-                            <TextBox Text="{Binding UnicamScanLinesNonLaced}" />
+                            <TextBox Text="{Binding UnicamScanLinesNonLaced}" PlaceholderText="Default" />
                         </StackPanel>
                     </WrapPanel>
                 </StackPanel>

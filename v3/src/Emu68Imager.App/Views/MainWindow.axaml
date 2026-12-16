@@ -32,8 +32,8 @@
                 <StackPanel DockPanel.Dock="Bottom" Margin="8,0,0,0" Spacing="2">
                     <TextBlock Text="{Binding InputDataText}" Foreground="{StaticResource SidebarTextBrush}"
                                FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" />
-                    <Button Classes="link" Content="Load settings..." />
-                    <Button Classes="link" Content="Save settings..." />
+                    <Button Classes="link" Content="Load settings..." Click="OnLoadSettings" />
+                    <Button Classes="link" Content="Save settings..." Click="OnSaveSettings" />
                     <Button Classes="link" Content="Tool settings" />
                     <Button Classes="link" Content="Documentation" />
                     <Button Classes="link" Content="Report an issue" />
@@ -73,6 +73,17 @@
                             <Button DockPanel.Dock="Right" Classes="link" Content="Download update"
                                     Foreground="{StaticResource PrimaryBrush}" FontWeight="SemiBold" />
                             <TextBlock Text="{Binding UpdateText}" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Notice: the result of loading or saving settings -->
+                    <Border IsVisible="{Binding HasNotice}" Classes="notice" Classes.error="{Binding NoticeIsError}"
+                            BorderThickness="1" CornerRadius="10" Padding="20,10" Margin="0,0,0,24">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="✕" Background="Transparent"
+                                    Padding="8,2" Margin="12,0,0,0" ToolTip.Tip="Dismiss"
+                                    Command="{Binding DismissNoticeCommand}" />
+                            <TextBlock Text="{Binding Notice}" TextWrapping="Wrap" VerticalAlignment="Center" />
                         </DockPanel>
                     </Border>
 

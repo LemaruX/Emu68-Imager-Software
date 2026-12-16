@@ -49,12 +49,14 @@ public class LayoutTests
     // Turns on every option that reveals more controls, so they all get checked.
     private static void ShowEverything(MainViewModel vm)
     {
+        vm.Notice = "Loaded the settings from a file with a rather long name.e68. The settings file writes to " +
+                    @"\\.\PhysicalDrive9, which isn't connected. Choose the disk again in step 4.";
         foreach (var s in vm.Steps)
         {
             switch (s)
             {
                 case DisplayViewModel d:
-                    d.SelectedPiScreenMode = "Custom resolution...";
+                    d.SelectedPiScreenMode = d.PiScreenModes.Single(m => m.Value == "Custom");
                     d.UnicamEnabled = true;
                     d.SdOverclock = true;
                     break;

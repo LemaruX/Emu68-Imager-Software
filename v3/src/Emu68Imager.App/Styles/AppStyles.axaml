@@ -16,6 +16,8 @@
         <SolidColorBrush x:Key="BadBrush">#C5221F</SolidColorBrush>
         <SolidColorBrush x:Key="BannerBrush">#FFF6E5</SolidColorBrush>
         <SolidColorBrush x:Key="BannerBorderBrush">#F2D49B</SolidColorBrush>
+        <SolidColorBrush x:Key="ErrorBannerBrush">#FDECEA</SolidColorBrush>
+        <SolidColorBrush x:Key="ErrorBannerBorderBrush">#F1B5B0</SolidColorBrush>
     </Styles.Resources>
 
     <!-- Hide the theme's small selection mark at the left of selected list items. The theme
@@ -48,6 +50,16 @@
     </Style>
 
     <!-- Cards: the white boxes that group settings -->
+    <!-- Notice banner after loading or saving settings: blue, or red for a problem. -->
+    <Style Selector="Border.notice">
+        <Setter Property="Background" Value="{StaticResource PrimaryLightBrush}" />
+        <Setter Property="BorderBrush" Value="#C9D8FA" />
+    </Style>
+    <Style Selector="Border.notice.error">
+        <Setter Property="Background" Value="{StaticResource ErrorBannerBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource ErrorBannerBorderBrush}" />
+    </Style>
+
     <Style Selector="Border.card">
         <Setter Property="Background" Value="{StaticResource CardBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />

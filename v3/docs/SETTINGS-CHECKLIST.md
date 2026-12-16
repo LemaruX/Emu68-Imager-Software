@@ -45,8 +45,8 @@ ScreenModeWBColourDepth 1 to 24 (bits), DiskType `MBR`/`GPT`, OutputType `Disk`/
 | SDOverClock, SDOverClockSpeed | 3 Display & Pi | SD Speed |
 | DiskType | 4 Disk layout | Disk Type |
 | InstallType | (none) | Always `PiStorm`; kept as it is |
-| GPTMBR header and partition details | 4 Disk layout | MBR/GPT disk bar and partition fields |
-| RDB header and partition details | 4 Disk layout | Amiga disk bar and partition fields (DosType, Mask, Buffers, MaxTransfer, Priority, Bootable, Mountable, names) |
+| GPTMBR header and partition details | 4 Disk layout | MBR/GPT disk bar and partition fields. Not shown yet: kept from the loaded file and saved back unchanged |
+| RDB header and partition details (not shown yet, kept as loaded) | 4 Disk layout | Amiga disk bar and partition fields (DosType, Mask, Buffers, MaxTransfer, Priority, Bootable, Mountable, names) |
 | OutputType, OutputPath | 4 Disk layout (shown again in 5) | Select Physical vs Image for Output, Select Media to Use, image location and size |
-| DeleteAllDownloadedFiles | Tool settings | Delete Existing Downloaded Files |
-| RunParallel | Tool settings | Download Files in Parallel |
+| DeleteAllDownloadedFiles | Tool settings (not built yet, kept as loaded) | Delete Existing Downloaded Files |
+| RunParallel | Tool settings (not built yet, kept as loaded) | Download Files in Parallel |

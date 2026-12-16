@@ -1,15 +1,19 @@
 // Step 4: the disk or image to write to, the disk type, and the partitions.
 // The partition rules are in Emu68Imager.Core.Disk; this only connects them to the page.
 // The disks and sizes are dummy data for now; later the disk list comes from Hst.Imager.Core.
+using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Emu68Imager.Core.Disk;
+using Emu68Imager.Core.Settings;
 
 namespace Emu68Imager.App.ViewModels;
 
-public record DiskChoice(string Name, long SizeBytes)
+/// <param name="Path">The disk's name for writing, saved as OutputPath, e.g. \\.\PhysicalDrive2.</param>
+public record DiskChoice(string Name, long SizeBytes, string Path)
 {
     public override string ToString() => $"{Name} · {ByteSize.Format(SizeBytes)}";
 }
@@ -85,8 +89,8 @@ public partial class DiskLayoutViewModel : StepViewModel
 
     public IReadOnlyList<DiskChoice> Disks { get; } =
     [
-        new("Disk 2 · SD Card (removable)", 16 * ByteSize.GiB - 300 * ByteSize.MiB),
-        new("Disk 3 · USB Drive (removable)", 64 * ByteSize.GiB - 1 * ByteSize.GiB),
+        new("Disk 2 · SD Card (removable)", 16 * ByteSize.GiB - 300 * ByteSize.MiB, @"\\.\PhysicalDrive2"),
+        new("Disk 3 · USB Drive (removable)", 64 * ByteSize.GiB - 1 * ByteSize.GiB, @"\\.\PhysicalDrive3"),
     ];
 
     [ObservableProperty]
@@ -118,7 +122,7 @@ public partial class DiskLayoutViewModel : StepViewModel
 
     public string TargetText => $"Total size: {ByteSize.Format(TargetSizeBytes)}";
 
-    // ---- Disk type and mode. Settings: DiskType, InstallType (?) ----
+    // ---- Disk type and mode. Setting: DiskType ----
 
     public IReadOnlyList<string> DiskTypes { get; } = ["MBR", "GPT"];
 
@@ -243,5 +247,41 @@ public partial class DiskLayoutViewModel : StepViewModel
             area.NotifyChanged();
             return;
         }
+    }
+
+    // The partitions in a settings file are kept as they are for now: the page shows the
+    // default layout for the disk, and saving writes the file's partitions back unchanged.
+    public override void LoadSettings(SettingsFile file, ICollection<string> warnings)
+    {
+        var diskType = file.Get("DiskType");
+        if (string.Equals(diskType, "GPT", StringComparison.OrdinalIgnoreCase)) DiskTypeIndex = 1;
+        else if (string.Equals(diskType, "MBR", StringComparison.OrdinalIgnoreCase)) DiskTypeIndex = 0;
+
+        var outputType = file.Get("OutputType");
+        var path = file.Get("OutputPath") ?? "";
+        if (string.Equals(outputType, "Image", StringComparison.OrdinalIgnoreCase))
+        {
+            if (long.TryParse(file.GptMbrDisk.Rows.FirstOrDefault()?["DiskSizeBytes"], NumberStyles.Integer,
+                    CultureInfo.InvariantCulture, out var size) && size > 0)
+                ImageSizeText = ByteSize.Format(size);
+            if (path.Length > 0) ImagePath = path;
+            WriteToDisk = false;
+        }
+        else if (string.Equals(outputType, "Disk", StringComparison.OrdinalIgnoreCase))
+        {
+            WriteToDisk = true;
+            var disk = Disks.FirstOrDefault(d => string.Equals(d.Path, path, StringComparison.OrdinalIgnoreCase));
+            if (disk is not null)
+                SelectedDisk = disk;
+            else if (path.Length > 0)
+                warnings.Add($"The settings file writes to {path}, which isn't connected. Choose the disk again in step 4.");
+        }
+    }
+
+    public override void SaveSettings(SettingsFile file)
+    {
+        file.Set("DiskType", DiskType == DiskType.Gpt ? "GPT" : "MBR");
+        file.Set("OutputType", WriteToDisk ? "Disk" : "Image");
+        file.Set("OutputPath", WriteToDisk ? SelectedDisk.Path : ImagePath);
     }
 }

@@ -1,6 +1,8 @@
 using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Interactivity;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Emu68Imager.App.ViewModels;
 
@@ -8,15 +10,22 @@ namespace Emu68Imager.App.Views;
 
 public partial class MainWindow : Window
 {
+    private static readonly FilePickerFileType SettingsFileType = new("Emu68 Imager settings files")
+    {
+        Patterns = ["*.e68"],
+    };
+
     public MainWindow()
     {
         InitializeComponent();
     }
 
+    private MainViewModel? ViewModel => DataContext as MainViewModel;
+
     protected override void OnDataContextChanged(System.EventArgs e)
     {
         base.OnDataContextChanged(e);
-        if (DataContext is MainViewModel vm) vm.PropertyChanged += OnViewModelChanged;
+        if (ViewModel is { } vm) vm.PropertyChanged += OnViewModelChanged;
     }
 
     // Each step opens at the top. Posted so it runs after the new page is laid out, as a
@@ -24,6 +33,40 @@ public partial class MainWindow : Window
     private void OnViewModelChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(MainViewModel.CurrentStep))
-            Dispatcher.UIThread.Post(() => PageScroller.Offset = default, DispatcherPriority.Background);
+            Dispatcher.UIThread.Post(ScrollToTop, DispatcherPriority.Background);
+    }
+
+    private void ScrollToTop() => PageScroller.Offset = default;
+
+    private async void OnLoadSettings(object? sender, RoutedEventArgs e)
+    {
+        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
+        {
+            Title = "Load settings",
+            FileTypeFilter = [SettingsFileType, FilePickerFileTypes.All],
+            AllowMultiple = false,
+        });
+        if (files.Count == 1 && files[0].TryGetLocalPath() is { } path)
+        {
+            ViewModel?.LoadSettings(path);
+            ScrollToTop(); // the notice is at the top
+        }
+    }
+
+    private async void OnSaveSettings(object? sender, RoutedEventArgs e)
+    {
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = "Save settings",
+            FileTypeChoices = [SettingsFileType],
+            DefaultExtension = "e68",
+            SuggestedFileName = "Emu68 settings.e68",
+            ShowOverwritePrompt = true,
+        });
+        if (file?.TryGetLocalPath() is { } path)
+        {
+            ViewModel?.SaveSettings(path);
+            ScrollToTop();
+        }
     }
 }
