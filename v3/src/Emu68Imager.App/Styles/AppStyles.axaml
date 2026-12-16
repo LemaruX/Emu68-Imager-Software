@@ -149,7 +149,7 @@
         <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="ListBox.choices ListBoxItem">
-        <Setter Property="Margin" Value="0,0,12,0" />
+        <Setter Property="Margin" Value="0,0,12,12" />
         <Setter Property="Padding" Value="18,16" />
         <Setter Property="CornerRadius" Value="10" />
         <Setter Property="BorderThickness" Value="1" />

@@ -70,6 +70,40 @@ public class LayoutTests
         Assert.True(problems.Count == 0, $"P96 window at width {width}:\n" + string.Join("\n", problems));
     }
 
+    [AvaloniaTheory]
+    [InlineData(900)]
+    [InlineData(1200)]
+    [InlineData(1900)]
+    public void Workbench_version_cards_keep_their_size_and_show_their_names(int width)
+    {
+        var vm = new MainViewModel { CurrentStepIndex = 0 };
+        var window = new MainWindow { DataContext = vm, Width = width, Height = 820 };
+        window.Show();
+        for (int i = 0; i < 3; i++)
+        {
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+        }
+
+        var cards = window.GetVisualDescendants().OfType<ListBoxItem>()
+            .Where(c => c.DataContext is OsChoice).ToList();
+        var problems = new List<string>();
+        Assert.True(cards.Count >= 5, "expected a card for each Workbench version");
+        foreach (var card in cards)
+        {
+            var name = card.GetVisualDescendants().OfType<TextBlock>().First();
+            if (card.Bounds.Width < 190)
+                problems.Add($"{name.Text}: card is only {card.Bounds.Width:0} wide");
+            if (name.Bounds.Width + 0.5 < name.DesiredSize.Width || name.Bounds.Right > card.Bounds.Width)
+                problems.Add($"{name.Text}: name is cut off");
+            if (card.Bounds.Height > 150)
+                problems.Add($"{name.Text}: card is {card.Bounds.Height:0} tall, its text is squeezed into a narrow column");
+        }
+        window.Close();
+
+        Assert.True(problems.Count == 0, $"At width {width}:\n" + string.Join("\n", problems));
+    }
+
     // Turns on every option that reveals more controls, so they all get checked.
     private static void ShowEverything(MainViewModel vm)
     {

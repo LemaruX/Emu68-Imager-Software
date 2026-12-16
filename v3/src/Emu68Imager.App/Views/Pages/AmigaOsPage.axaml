@@ -11,15 +11,16 @@
             <StackPanel>
                 <TextBlock Text="Workbench version" Classes="h2" Margin="0,0,0,16" />
                 <ListBox Classes="choices" ItemsSource="{Binding OsChoices}" SelectedItem="{Binding SelectedOs}"
-                         Margin="0,0,-12,20">
+                         Margin="0,0,0,8">
+                    <!-- Cards keep a fixed width and wrap onto more rows when the window is narrow. -->
                     <ListBox.ItemsPanel>
                         <ItemsPanelTemplate>
-                            <UniformGrid Rows="1" />
+                            <WrapPanel />
                         </ItemsPanelTemplate>
                     </ListBox.ItemsPanel>
                     <ListBox.ItemTemplate>
                         <DataTemplate x:DataType="vm:OsChoice">
-                            <Grid ColumnDefinitions="Auto,*">
+                            <Grid ColumnDefinitions="Auto,*" Width="190">
                                 <RadioButton Grid.Column="0" IsChecked="{Binding $parent[ListBoxItem].IsSelected}"
                                              IsHitTestVisible="False" VerticalAlignment="Center" />
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="6,0,0,0">
