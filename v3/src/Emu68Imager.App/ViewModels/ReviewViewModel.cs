@@ -16,11 +16,14 @@ public record Problem(string Message, int StepIndex, string StepName);
 public partial class ReviewViewModel : StepViewModel
 {
     private readonly Action<int> _goToStep;
+    private readonly DiskLayoutViewModel _disk;
 
-    public ReviewViewModel(Action<int> goToStep) : base(5, "Review & write", "Review and write",
-        "Check everything, choose a disk or an image file, and write it.")
+    // The disk or image is chosen on the Disk layout step, as the partition sizes depend on it.
+    public ReviewViewModel(Action<int> goToStep, DiskLayoutViewModel disk) : base(5, "Review & write", "Review and write",
+        "Check everything, then write the disk or image file.")
     {
         _goToStep = goToStep;
+        _disk = disk;
     }
 
     public IReadOnlyList<SummaryItem> Summary { get; } =
@@ -41,21 +44,12 @@ public partial class ReviewViewModel : StepViewModel
     [RelayCommand]
     private void FixProblem(Problem problem) => _goToStep(problem.StepIndex);
 
-    // Settings: OutputType, OutputPath
-    [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(WriteToImage))]
-    private bool _writeToDisk = true;
+    public string TargetText => _disk.WriteToDisk
+        ? $"{_disk.SelectedDisk} — everything on it will be erased."
+        : $"Image file {_disk.ImagePath} ({_disk.ImageSizeText})";
 
-    public bool WriteToImage => !WriteToDisk;
-
-    public IReadOnlyList<string> Disks { get; } =
-        ["Disk 2 · SD Card · 16 GB (removable)", "Disk 3 · USB Drive · 64 GB (removable)"];
-
-    [ObservableProperty]
-    private string _selectedDisk = "Disk 2 · SD Card · 16 GB (removable)";
-
-    [ObservableProperty]
-    private string _imagePath = "~/Emu68/Emu68Imager.img";
+    [RelayCommand]
+    private void ChangeTarget() => _goToStep(_disk.Number - 1);
 
     [ObservableProperty]
     private string _writeStatus = "";

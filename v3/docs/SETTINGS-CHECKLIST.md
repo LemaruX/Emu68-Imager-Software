@@ -40,6 +40,6 @@ in v3 and the other way round.
 | InstallType | 4 Disk layout | Simple / Advanced mode ? |
 | GPTMBR header and partition details | 4 Disk layout | MBR/GPT disk bar and partition fields |
 | RDB header and partition details | 4 Disk layout | Amiga disk bar and partition fields (DosType, Mask, Buffers, MaxTransfer, Priority, Bootable, Mountable, names) |
-| OutputType, OutputPath | 5 Review & write | Run options: write to disk or image file |
+| OutputType, OutputPath | 4 Disk layout (shown again in 5) | Select Physical vs Image for Output, Select Media to Use, image location and size |
 | DeleteAllDownloadedFiles | Tool settings | Delete Existing Downloaded Files |
 | RunParallel | Tool settings | Download Files in Parallel |

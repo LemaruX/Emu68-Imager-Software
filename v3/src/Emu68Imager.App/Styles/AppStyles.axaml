@@ -16,9 +16,19 @@
         <SolidColorBrush x:Key="BadBrush">#C5221F</SolidColorBrush>
         <SolidColorBrush x:Key="BannerBrush">#FFF6E5</SolidColorBrush>
         <SolidColorBrush x:Key="BannerBorderBrush">#F2D49B</SolidColorBrush>
-        <!-- Hide the theme's small selection mark at the left of selected list items. -->
-        <x:Double x:Key="ListBoxItemSelectionIndicatorWidth">0</x:Double>
     </Styles.Resources>
+
+    <!-- Hide the theme's small selection mark at the left of selected list items. The theme
+         turns it on for selected items in a way styles can't undo, but it leaves Opacity alone. -->
+    <Style Selector="ListBoxItem /template/ Rectangle#SelectionIndicator">
+        <Setter Property="Opacity" Value="0" />
+    </Style>
+
+    <!-- The Inter font turns the x in "0x7FFFFFFC" into a times sign. Switch that off
+         everywhere, as people type hex values here. -->
+    <Style Selector="Window">
+        <Setter Property="FontFeatures" Value="-calt" />
+    </Style>
 
     <!-- Text -->
     <Style Selector="TextBlock.h1">
@@ -97,6 +107,29 @@
     </Style>
     <Style Selector="ListBox.steps ListBoxItem:selected">
         <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <!-- Tables: a header row of TextBlock.th, then a ListBox.table of rows -->
+    <Style Selector="TextBlock.th">
+        <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="8,10" />
+    </Style>
+    <Style Selector="ListBox.table">
+        <Setter Property="Background" Value="Transparent" />
+        <!-- Selecting in a bar must not make the page jump to the row. -->
+        <Setter Property="AutoScrollToSelectedItem" Value="False" />
+    </Style>
+    <Style Selector="ListBox.table ListBoxItem">
+        <Setter Property="Padding" Value="0,6" />
+        <Setter Property="Margin" Value="0" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+    </Style>
+    <Style Selector="ListBox.table ListBoxItem:selected /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource PrimaryLightBrush}" />
     </Style>
 
     <!-- Choice cards, e.g. the Workbench versions -->

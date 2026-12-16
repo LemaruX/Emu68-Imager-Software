@@ -24,11 +24,11 @@
         <DataTemplate DataType="vm:DisplayViewModel">
             <pages:DisplayPage />
         </DataTemplate>
+        <DataTemplate DataType="vm:DiskLayoutViewModel">
+            <pages:DiskLayoutPage />
+        </DataTemplate>
         <DataTemplate DataType="vm:ReviewViewModel">
             <pages:ReviewPage />
-        </DataTemplate>
-        <DataTemplate DataType="vm:PlaceholderViewModel">
-            <pages:PlaceholderPage />
         </DataTemplate>
     </Application.DataTemplates>
 

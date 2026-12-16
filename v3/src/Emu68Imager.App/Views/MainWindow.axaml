@@ -59,7 +59,7 @@
 
         <!-- Current step -->
         <Grid Grid.Column="1" RowDefinitions="*,Auto">
-            <ScrollViewer Grid.Row="0" HorizontalScrollBarVisibility="Disabled">
+            <ScrollViewer x:Name="PageScroller" Grid.Row="0" HorizontalScrollBarVisibility="Disabled">
                 <StackPanel Margin="48,32,48,16" MaxWidth="1100">
 
                     <!-- Update banner -->
@@ -95,7 +95,7 @@
                             IsVisible="{Binding CanGoBack}" Command="{Binding BackCommand}" />
                     <Button DockPanel.Dock="Right" Classes="primary" Content="{Binding NextText}"
                             HorizontalAlignment="Right" Command="{Binding NextCommand}"
-                            IsEnabled="{Binding CanGoNext}" />
+                            IsVisible="{Binding CanGoNext}" />
                     <Panel />
                 </DockPanel>
             </Border>

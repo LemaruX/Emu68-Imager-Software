@@ -1,0 +1,218 @@
+<!-- Step 4: Disk layout -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Emu68Imager.App.ViewModels"
+             xmlns:controls="using:Emu68Imager.App.Controls"
+             xmlns:disk="using:Emu68Imager.Core.Disk"
+             x:Class="Emu68Imager.App.Views.Pages.DiskLayoutPage"
+             x:DataType="vm:DiskLayoutViewModel">
+    <StackPanel>
+
+        <!-- Where to write, disk type and mode -->
+        <Border Classes="card">
+            <StackPanel Spacing="12">
+                <TextBlock Text="Write to" Classes="h2" />
+                <StackPanel Orientation="Horizontal" Spacing="24">
+                    <RadioButton GroupName="output" Content="SD card / disk" IsChecked="{Binding WriteToDisk}" />
+                    <RadioButton GroupName="output" Content="Image file" IsChecked="{Binding WriteToImage, Mode=OneWay}" />
+                </StackPanel>
+                <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding WriteToDisk}">
+                    <ComboBox Grid.Column="0" ItemsSource="{Binding Disks}" SelectedItem="{Binding SelectedDisk}"
+                              HorizontalAlignment="Stretch" />
+                    <Button Grid.Column="1" Classes="secondary" Content="Refresh" Margin="12,0,0,0"
+                            Command="{Binding RefreshDisksCommand}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto,160" IsVisible="{Binding WriteToImage}" ColumnSpacing="12">
+                    <TextBox Grid.Column="0" Text="{Binding ImagePath}" />
+                    <Button Grid.Column="1" Classes="secondary" Content="Browse..." />
+                    <TextBox Grid.Column="2" Text="{Binding ImageSizeText}" PlaceholderText="Size, e.g. 8 GiB" />
+                </Grid>
+                <TextBlock Text="{Binding TargetText}" Classes="muted" />
+
+                <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,12,0,0">
+                    <StackPanel Grid.Column="0" Spacing="6">
+                        <TextBlock Text="Disk type" Classes="label" />
+                        <ComboBox ItemsSource="{Binding DiskTypes}" SelectedIndex="{Binding DiskTypeIndex}" MinWidth="140" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding DiskTypeHelp}" Classes="muted" TextWrapping="Wrap"
+                               VerticalAlignment="Bottom" Margin="16,0,16,8" />
+                    <StackPanel Grid.Column="2" Spacing="6">
+                        <TextBlock Text="Mode" Classes="label" />
+                        <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,6,0,0">
+                            <RadioButton GroupName="mode" Content="Simple" IsChecked="{Binding IsSimple}" />
+                            <RadioButton GroupName="mode" Content="Advanced" IsChecked="{Binding IsAdvanced}" />
+                        </StackPanel>
+                    </StackPanel>
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Partitions on the disk -->
+        <Border Classes="card" DataContext="{Binding Disk}" x:DataType="vm:PartitionListViewModel">
+            <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="Partitions on the disk" Classes="h2" />
+                    <TextBlock Grid.Column="1" Text="{Binding FreeText}" Classes="muted" />
+                </Grid>
+
+                <controls:PartitionBar Area="{Binding Area}" Selection="{Binding Selection}">
+                    <controls:PartitionBar.ContextMenu>
+                        <ContextMenu>
+                            <MenuItem Header="Add FAT32 partition here" Command="{Binding AddCommand}"
+                                      CommandParameter="{x:Static disk:PartitionKind.Fat32}" />
+                            <MenuItem Header="Add Amiga host partition here" Command="{Binding AddCommand}"
+                                      CommandParameter="{x:Static disk:PartitionKind.AmigaHost}" />
+                            <MenuItem Header="Delete" Command="{Binding DeleteCommand}" IsEnabled="{Binding CanDelete}" />
+                            <Separator />
+                            <MenuItem Header="Remove free space between partitions" Command="{Binding RemoveFreeSpaceCommand}" />
+                        </ContextMenu>
+                    </controls:PartitionBar.ContextMenu>
+                </controls:PartitionBar>
+
+                <WrapPanel IsVisible="{Binding $parent[UserControl].((vm:DiskLayoutViewModel)DataContext).IsAdvanced}">
+                    <Button Classes="secondary" Content="+ FAT32" Margin="0,0,8,8" Command="{Binding AddCommand}"
+                            CommandParameter="{x:Static disk:PartitionKind.Fat32}" />
+                    <Button Classes="secondary" Margin="0,0,8,8" Command="{Binding AddCommand}"
+                            CommandParameter="{x:Static disk:PartitionKind.AmigaHost}"
+                            Content="{Binding $parent[UserControl].((vm:DiskLayoutViewModel)DataContext).HostTypeText, StringFormat='+ {0}'}" />
+                    <Button Classes="secondary" Content="Delete" Margin="0,0,8,8" Command="{Binding DeleteCommand}"
+                            IsEnabled="{Binding CanDelete}" />
+                    <Button Classes="secondary" Content="Remove free space" Margin="0,0,8,8"
+                            Command="{Binding RemoveFreeSpaceCommand}" />
+                </WrapPanel>
+                <TextBlock Text="{Binding Message}" Foreground="{StaticResource BadBrush}"
+                           IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                <!-- Table -->
+                <Border BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+                    <StackPanel>
+                        <Grid ColumnDefinitions="36,2*,*,*,*" Background="#F7F8FA">
+                            <TextBlock Grid.Column="1" Text="Name" Classes="th" />
+                            <TextBlock Grid.Column="2" Text="Type" Classes="th" />
+                            <TextBlock Grid.Column="3" Text="Size" Classes="th" />
+                            <TextBlock Grid.Column="4" Text="Starts at" Classes="th" />
+                        </Grid>
+                        <ListBox Classes="table" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:PartitionRowViewModel">
+                                    <Grid ColumnDefinitions="36,2*,*,*,*">
+                                        <Border Grid.Column="0" Width="14" Height="14" CornerRadius="3"
+                                                Background="{Binding Swatch}" HorizontalAlignment="Center" />
+                                        <TextBox Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" Margin="8,0" />
+                                        <TextBlock Grid.Column="2" Text="{Binding TypeText}" VerticalAlignment="Center" Margin="8,0" />
+                                        <TextBox Grid.Column="3" Text="{Binding SizeText, UpdateSourceTrigger=LostFocus}" Margin="8,0" />
+                                        <TextBlock Grid.Column="4" Text="{Binding StartText}" Classes="muted"
+                                                   VerticalAlignment="Center" Margin="8,0" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- Amiga partitions inside the chosen Amiga host -->
+        <Border Classes="card" IsVisible="{Binding HasAmiga}">
+            <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding AmigaTitle}" Classes="h2" />
+                    <TextBlock Grid.Column="1" Text="{Binding Amiga.FreeText, FallbackValue=''}" Classes="muted" />
+                </Grid>
+                <TextBlock Classes="muted" TextWrapping="Wrap"
+                           Text="Select a different Amiga host in the disk bar to see its partitions here." />
+
+                <StackPanel Spacing="12" DataContext="{Binding Amiga}" x:DataType="vm:PartitionListViewModel">
+                    <controls:PartitionBar Area="{Binding Area}" Selection="{Binding Selection}">
+                        <controls:PartitionBar.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Add Amiga partition here" Command="{Binding AddCommand}"
+                                          CommandParameter="{x:Static disk:PartitionKind.Amiga}" />
+                                <MenuItem Header="Delete" Command="{Binding DeleteCommand}" IsEnabled="{Binding CanDelete}" />
+                                <Separator />
+                                <MenuItem Header="Remove free space between partitions" Command="{Binding RemoveFreeSpaceCommand}" />
+                            </ContextMenu>
+                        </controls:PartitionBar.ContextMenu>
+                    </controls:PartitionBar>
+
+                    <WrapPanel IsVisible="{Binding $parent[UserControl].((vm:DiskLayoutViewModel)DataContext).IsAdvanced}">
+                        <Button Classes="secondary" Content="+ Amiga partition" Margin="0,0,8,8" Command="{Binding AddCommand}"
+                                CommandParameter="{x:Static disk:PartitionKind.Amiga}" />
+                        <Button Classes="secondary" Content="Delete" Margin="0,0,8,8" Command="{Binding DeleteCommand}"
+                                IsEnabled="{Binding CanDelete}" />
+                        <Button Classes="secondary" Content="Remove free space" Margin="0,0,8,8"
+                                Command="{Binding RemoveFreeSpaceCommand}" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding Message}" Foreground="{StaticResource BadBrush}"
+                               IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                    <Border BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
+                        <StackPanel>
+                            <Grid ColumnDefinitions="36,2*,*,*,*" Background="#F7F8FA">
+                                <TextBlock Grid.Column="1" Text="Volume name" Classes="th" />
+                                <TextBlock Grid.Column="2" Text="Device" Classes="th" />
+                                <TextBlock Grid.Column="3" Text="Size" Classes="th" />
+                                <TextBlock Grid.Column="4" Text="Starts at" Classes="th" />
+                            </Grid>
+                            <ListBox Classes="table" ItemsSource="{Binding Rows}" SelectedItem="{Binding SelectedRow}">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:PartitionRowViewModel">
+                                        <Grid ColumnDefinitions="36,2*,*,*,*">
+                                            <Border Grid.Column="0" Width="14" Height="14" CornerRadius="3"
+                                                    Background="{Binding Swatch}" HorizontalAlignment="Center" />
+                                            <TextBox Grid.Column="1" Text="{Binding Name, UpdateSourceTrigger=LostFocus}" Margin="8,0" />
+                                            <TextBlock Grid.Column="2" Text="{Binding DeviceName}" VerticalAlignment="Center" Margin="8,0" />
+                                            <TextBox Grid.Column="3" Text="{Binding SizeText, UpdateSourceTrigger=LostFocus}" Margin="8,0" />
+                                            <TextBlock Grid.Column="4" Text="{Binding StartText}" Classes="muted"
+                                                       VerticalAlignment="Center" Margin="8,0" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <!-- Settings of the selected Amiga partition (Advanced) -->
+                <Border BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="20"
+                        Margin="0,8,0,0" DataContext="{Binding AmigaDetails}" x:DataType="vm:AmigaDetailsViewModel"
+                        IsVisible="{Binding $parent[UserControl].((vm:DiskLayoutViewModel)DataContext).IsAdvanced}">
+                    <StackPanel Spacing="12">
+                        <TextBlock Text="{Binding Title, FallbackValue='Select an Amiga partition'}" Classes="h2" />
+                        <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16">
+                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Device name" Classes="label" />
+                            <TextBlock Grid.Row="0" Grid.Column="1" Text="Volume name" Classes="label" />
+                            <TextBlock Grid.Row="0" Grid.Column="2" Text="DosType" Classes="label" />
+                            <TextBlock Grid.Row="0" Grid.Column="3" Text="Buffers" Classes="label" />
+                            <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding DeviceName, UpdateSourceTrigger=LostFocus}" />
+                            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding VolumeName, UpdateSourceTrigger=LostFocus}" />
+                            <TextBox Grid.Row="1" Grid.Column="2" Text="{Binding DosType, UpdateSourceTrigger=LostFocus}" />
+                            <NumericUpDown Grid.Row="1" Grid.Column="3" Value="{Binding Buffers}" Minimum="1" Maximum="10000"
+                                           FormatString="0" />
+                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Mask" Classes="label" Margin="0,12,0,6" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Text="MaxTransfer" Classes="label" Margin="0,12,0,6" />
+                            <TextBlock Grid.Row="2" Grid.Column="2" Text="Boot priority" Classes="label" Margin="0,12,0,6" />
+                            <TextBox Grid.Row="3" Grid.Column="0" Text="{Binding Mask, UpdateSourceTrigger=LostFocus}" />
+                            <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding MaxTransfer, UpdateSourceTrigger=LostFocus}" />
+                            <NumericUpDown Grid.Row="3" Grid.Column="2" Value="{Binding Priority}" Minimum="-128" Maximum="127"
+                                           FormatString="0" />
+                            <StackPanel Grid.Row="3" Grid.Column="3" Orientation="Horizontal" Spacing="16">
+                                <CheckBox Content="Bootable" IsChecked="{Binding Bootable}" />
+                                <CheckBox Content="Mountable" IsChecked="{Binding Mountable}" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="Import files" Classes="label" Margin="0,8,0,0" />
+                        <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
+                            <TextBlock Grid.Column="0" Text="{Binding ImportFolderText}" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" />
+                            <Button Grid.Column="1" Classes="secondary" Content="Choose folder..."
+                                    Command="{Binding ChooseImportFolderCommand}" />
+                            <Button Grid.Column="2" Classes="secondary" Content="Clear" IsEnabled="{Binding HasImportFolder}"
+                                    Command="{Binding ClearImportFolderCommand}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

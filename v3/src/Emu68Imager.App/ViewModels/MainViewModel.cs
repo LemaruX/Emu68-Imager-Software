@@ -13,18 +13,14 @@ public partial class MainViewModel : ObservableObject
 
     public MainViewModel()
     {
+        var disk = new DiskLayoutViewModel();
         Steps =
         [
             new AmigaOsViewModel(),
             new SoftwareViewModel(),
             new DisplayViewModel(),
-            new PlaceholderViewModel(4, "Disk layout", "Set up the disk",
-                "Choose MBR or GPT and size the partitions. Drag the edges in the bar or type exact sizes in the table.",
-                ["Disk type: MBR / GPT, Simple / Advanced", "Disk bar plus partition table, in sync",
-                 "FAT32 and Amiga (ID 76) partitions", "Amiga partitions inside each ID 76 partition",
-                 "Per partition: names, DosType, Mask, Buffers, MaxTransfer, Priority, Bootable, Mountable",
-                 "Import files into an Amiga partition"]),
-            new ReviewViewModel(index => CurrentStepIndex = index),
+            disk,
+            new ReviewViewModel(index => CurrentStepIndex = index, disk),
         ];
     }
 
@@ -36,7 +32,8 @@ public partial class MainViewModel : ObservableObject
     public string StepText => $"Step {CurrentStepIndex + 1} of {Steps.Count}";
     public bool CanGoBack => CurrentStepIndex > 0;
     public bool CanGoNext => CurrentStepIndex < Steps.Count - 1;
-    public string NextText => CanGoNext ? $"Next: {Steps[CurrentStepIndex + 1].NavTitle}" : "Write";
+    // The last step has its own Write button, so Next is hidden there.
+    public string NextText => CanGoNext ? $"Next: {Steps[CurrentStepIndex + 1].NavTitle}" : "";
 
     [RelayCommand]
     private void Next()

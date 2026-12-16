@@ -46,19 +46,14 @@
             </StackPanel>
         </Border>
 
-        <!-- Where to write -->
+        <!-- Where to write: chosen on the Disk layout step -->
         <Border Classes="card">
             <StackPanel Spacing="12">
                 <TextBlock Text="Write to" Classes="h2" />
-                <StackPanel Orientation="Horizontal" Spacing="24">
-                    <RadioButton GroupName="target" Content="SD card / disk" IsChecked="{Binding WriteToDisk}" />
-                    <RadioButton GroupName="target" Content="Image file" IsChecked="{Binding WriteToImage, Mode=OneWay}" />
-                </StackPanel>
-                <ComboBox IsVisible="{Binding WriteToDisk}" ItemsSource="{Binding Disks}"
-                          SelectedItem="{Binding SelectedDisk}" HorizontalAlignment="Stretch" />
-                <Grid IsVisible="{Binding WriteToImage}" ColumnDefinitions="*,Auto">
-                    <TextBox Grid.Column="0" Text="{Binding ImagePath}" />
-                    <Button Grid.Column="1" Classes="secondary" Content="Browse..." Margin="12,0,0,0" />
+                <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Grid.Column="0" Text="{Binding TargetText}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                    <Button Grid.Column="1" Classes="link" Foreground="{StaticResource PrimaryBrush}" Content="Change"
+                            Margin="16,0,0,0" Command="{Binding ChangeTargetCommand}" />
                 </Grid>
                 <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,8,0,0">
                     <Button Classes="primary" Content="Write" Command="{Binding WriteCommand}" />
