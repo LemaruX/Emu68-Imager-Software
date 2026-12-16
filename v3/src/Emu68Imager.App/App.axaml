@@ -1,0 +1,30 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Emu68Imager.App.ViewModels"
+             xmlns:pages="using:Emu68Imager.App.Views.Pages"
+             x:Class="Emu68Imager.App.App"
+             RequestedThemeVariant="Light">
+
+    <!-- Which page to show for each step: the window shows the current step's view model,
+         and these templates turn it into the matching page. -->
+    <Application.Resources>
+        <!-- Accent: the blue used for ticked boxes, selected radio buttons and so on. -->
+        <Color x:Key="SystemAccentColor">#2F63DB</Color>
+        <Color x:Key="SystemAccentColorDark1">#2552B8</Color>
+        <Color x:Key="SystemAccentColorLight1">#5A85E6</Color>
+    </Application.Resources>
+
+    <Application.DataTemplates>
+        <DataTemplate DataType="vm:AmigaOsViewModel">
+            <pages:AmigaOsPage />
+        </DataTemplate>
+        <DataTemplate DataType="vm:PlaceholderViewModel">
+            <pages:PlaceholderPage />
+        </DataTemplate>
+    </Application.DataTemplates>
+
+    <Application.Styles>
+        <Fluent2Theme />
+        <StyleInclude Source="avares://Emu68Imager/Styles/AppStyles.axaml" />
+    </Application.Styles>
+</Application>

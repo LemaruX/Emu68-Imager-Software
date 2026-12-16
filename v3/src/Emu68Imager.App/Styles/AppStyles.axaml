@@ -1,0 +1,122 @@
+<!-- Shared look for the whole app: colours, cards, headings, buttons and the step list.
+     Change a colour here and it changes everywhere. -->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <Styles.Resources>
+        <SolidColorBrush x:Key="SidebarBrush">#1E2430</SolidColorBrush>
+        <SolidColorBrush x:Key="SidebarTextBrush">#C9CED8</SolidColorBrush>
+        <SolidColorBrush x:Key="PageBrush">#F3F4F6</SolidColorBrush>
+        <SolidColorBrush x:Key="CardBrush">White</SolidColorBrush>
+        <SolidColorBrush x:Key="CardBorderBrush">#E3E6EB</SolidColorBrush>
+        <SolidColorBrush x:Key="PrimaryBrush">#2F63DB</SolidColorBrush>
+        <SolidColorBrush x:Key="PrimaryLightBrush">#EEF3FE</SolidColorBrush>
+        <SolidColorBrush x:Key="MutedTextBrush">#5F6673</SolidColorBrush>
+        <SolidColorBrush x:Key="GoodBrush">#1E8E3E</SolidColorBrush>
+        <SolidColorBrush x:Key="BadBrush">#C5221F</SolidColorBrush>
+        <SolidColorBrush x:Key="BannerBrush">#FFF6E5</SolidColorBrush>
+        <SolidColorBrush x:Key="BannerBorderBrush">#F2D49B</SolidColorBrush>
+        <!-- Hide the theme's small selection mark at the left of selected list items. -->
+        <x:Double x:Key="ListBoxItemSelectionIndicatorWidth">0</x:Double>
+    </Styles.Resources>
+
+    <!-- Text -->
+    <Style Selector="TextBlock.h1">
+        <Setter Property="FontSize" Value="30" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="TextBlock.h2">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.label">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,0,0,6" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+        <Setter Property="Foreground" Value="{StaticResource MutedTextBrush}" />
+    </Style>
+
+    <!-- Cards: the white boxes that group settings -->
+    <Style Selector="Border.card">
+        <Setter Property="Background" Value="{StaticResource CardBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="24" />
+        <Setter Property="Margin" Value="0,0,0,20" />
+    </Style>
+
+    <!-- Buttons -->
+    <Style Selector="Button.primary">
+        <Setter Property="Background" Value="{StaticResource PrimaryBrush}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Padding" Value="20,10" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#2552B8" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+    <Style Selector="Button.secondary">
+        <Setter Property="Background" Value="White" />
+        <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Padding" Value="20,10" />
+        <Setter Property="CornerRadius" Value="8" />
+    </Style>
+    <Style Selector="Button.link">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0,3" />
+        <Setter Property="Foreground" Value="{StaticResource SidebarTextBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.link:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <!-- The step list in the sidebar -->
+    <Style Selector="ListBox.steps">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.steps ListBoxItem">
+        <Setter Property="Padding" Value="16,12" />
+        <Setter Property="Margin" Value="0,0,0,6" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Foreground" Value="{StaticResource SidebarTextBrush}" />
+    </Style>
+    <Style Selector="ListBox.steps ListBoxItem:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#2B3343" />
+    </Style>
+    <Style Selector="ListBox.steps ListBoxItem:selected /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource PrimaryBrush}" />
+    </Style>
+    <Style Selector="ListBox.steps ListBoxItem:selected">
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <!-- Choice cards, e.g. the Workbench versions -->
+    <Style Selector="ListBox.choices">
+        <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox.choices ListBoxItem">
+        <Setter Property="Margin" Value="0,0,12,0" />
+        <Setter Property="Padding" Value="18,16" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="{StaticResource CardBorderBrush}" />
+        <Setter Property="Background" Value="White" />
+    </Style>
+    <Style Selector="ListBox.choices ListBoxItem:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="#F7F9FD" />
+    </Style>
+    <Style Selector="ListBox.choices ListBoxItem:selected /template/ ContentPresenter">
+        <Setter Property="Background" Value="{StaticResource PrimaryLightBrush}" />
+        <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
+</Styles>

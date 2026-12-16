@@ -1,0 +1,104 @@
+<!-- The main window: sidebar with the steps on the left, the current step on the right. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Emu68Imager.App.ViewModels"
+        x:Class="Emu68Imager.App.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Title="Emu68 Imager"
+        Width="1200" Height="820" MinWidth="900" MinHeight="600"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource PageBrush}">
+
+    <Grid ColumnDefinitions="260,*">
+
+        <!-- Sidebar -->
+        <Border Grid.Column="0" Background="{StaticResource SidebarBrush}" Padding="16,24">
+            <DockPanel>
+                <!-- Logo and version -->
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="12" Margin="8,0,0,28">
+                    <Grid Width="34" Height="34" ColumnDefinitions="*,*" RowDefinitions="*,*" ClipToBounds="True">
+                        <Border Grid.Row="0" Grid.Column="0" Background="#E5443A" CornerRadius="6,0,0,0" />
+                        <Border Grid.Row="0" Grid.Column="1" Background="White" CornerRadius="0,6,0,0" />
+                        <Border Grid.Row="1" Grid.Column="0" Background="White" CornerRadius="0,0,0,6" />
+                        <Border Grid.Row="1" Grid.Column="1" Background="#E5443A" CornerRadius="0,0,6,0" />
+                    </Grid>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="Emu68 Imager" Foreground="White" FontWeight="Bold" FontSize="16" />
+                        <TextBlock Text="{Binding VersionText}" Foreground="{StaticResource SidebarTextBrush}" FontSize="12" />
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Links at the bottom -->
+                <StackPanel DockPanel.Dock="Bottom" Margin="8,0,0,0" Spacing="2">
+                    <TextBlock Text="{Binding InputDataText}" Foreground="{StaticResource SidebarTextBrush}"
+                               FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" />
+                    <Button Classes="link" Content="Load settings..." />
+                    <Button Classes="link" Content="Save settings..." />
+                    <Button Classes="link" Content="Tool settings" />
+                    <Button Classes="link" Content="Documentation" />
+                    <Button Classes="link" Content="Report an issue" />
+                </StackPanel>
+
+                <!-- The steps -->
+                <ListBox Classes="steps" ItemsSource="{Binding Steps}" SelectedIndex="{Binding CurrentStepIndex}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:StepViewModel">
+                            <StackPanel Orientation="Horizontal" Spacing="12">
+                                <Border Width="26" Height="26" CornerRadius="13" BorderThickness="1"
+                                        BorderBrush="{Binding $parent[ListBoxItem].Foreground}">
+                                    <TextBlock Text="{Binding Number}" FontSize="12"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <TextBlock Text="{Binding NavTitle}" FontSize="15" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <!-- Current step -->
+        <Grid Grid.Column="1" RowDefinitions="*,Auto">
+            <ScrollViewer Grid.Row="0" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Margin="48,32,48,16" MaxWidth="1100">
+
+                    <!-- Update banner -->
+                    <Border IsVisible="{Binding UpdateAvailable}" Background="{StaticResource BannerBrush}"
+                            BorderBrush="{StaticResource BannerBorderBrush}" BorderThickness="1"
+                            CornerRadius="10" Padding="20,10" Margin="0,0,0,24">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="✕" Background="Transparent"
+                                    Padding="8,2" Margin="12,0,0,0" ToolTip.Tip="Dismiss"
+                                    Command="{Binding DismissUpdateCommand}" />
+                            <Button DockPanel.Dock="Right" Classes="link" Content="Download update"
+                                    Foreground="{StaticResource PrimaryBrush}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding UpdateText}" VerticalAlignment="Center" />
+                        </DockPanel>
+                    </Border>
+
+                    <!-- Step heading -->
+                    <TextBlock Text="{Binding StepText}" Classes="muted" FontWeight="SemiBold" />
+                    <TextBlock Text="{Binding CurrentStep.Title}" Classes="h1" Margin="0,6,0,8" />
+                    <TextBlock Text="{Binding CurrentStep.Description}" Classes="muted" FontSize="15"
+                               TextWrapping="Wrap" Margin="0,0,0,24" />
+
+                    <!-- The step's own page (chosen by the DataTemplates in App.axaml) -->
+                    <ContentControl Content="{Binding CurrentStep}" />
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Back / Next, always visible -->
+            <Border Grid.Row="1" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,1,0,0"
+                    Background="{StaticResource PageBrush}" Padding="48,14">
+                <DockPanel MaxWidth="1100">
+                    <Button DockPanel.Dock="Left" Classes="secondary" Content="Back"
+                            IsVisible="{Binding CanGoBack}" Command="{Binding BackCommand}" />
+                    <Button DockPanel.Dock="Right" Classes="primary" Content="{Binding NextText}"
+                            HorizontalAlignment="Right" Command="{Binding NextCommand}"
+                            IsEnabled="{Binding CanGoNext}" />
+                    <Panel />
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

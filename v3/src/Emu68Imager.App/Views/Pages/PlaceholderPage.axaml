@@ -1,0 +1,19 @@
+<!-- Steps not built yet: lists what will go on them. -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Emu68Imager.App.ViewModels"
+             x:Class="Emu68Imager.App.Views.Pages.PlaceholderPage"
+             x:DataType="vm:PlaceholderViewModel">
+    <Border Classes="card">
+        <StackPanel>
+            <TextBlock Text="Coming next. This step will have:" Classes="h2" Margin="0,0,0,12" />
+            <ItemsControl ItemsSource="{Binding PlannedSettings}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="x:String">
+                        <TextBlock Text="{Binding StringFormat='•  {0}'}" Margin="0,4" TextWrapping="Wrap" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </Border>
+</UserControl>
