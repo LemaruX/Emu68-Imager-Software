@@ -96,3 +96,42 @@ jobs:
         with:
           name: trial-python-pyside6-${{ matrix.name }}
           path: packages/trial-python-pyside6-*
+
+      # C: PowerShell 7 + GliderUI (scripts, with GliderUI and its server for this OS included)
+      - name: Package PowerShell 7 + GliderUI
+        shell: pwsh
+        run: |
+          $out = 'out/gliderui'
+          Copy-Item trials/gliderui $out -Recurse
+          Copy-Item trials/tools $out/tools -Recurse
+          $rid = '${{ matrix.rid }}'
+          New-Item -ItemType Directory "$out/Modules" -Force | Out-Null
+          foreach ($name in 'GliderUI', "GliderUI.Server.$rid") {
+            Save-PSResource -Name $name -Version 0.7.2 -Repository PSGallery -TrustRepository -Path "$out/Modules"
+          }
+          # Debug files, not needed to run it (about 100 MB).
+          Get-ChildItem "$out/Modules" -Recurse -Filter '*.pdb' | Remove-Item
+          if (-not $IsWindows) {
+            Get-ChildItem "$out/Modules/GliderUI.Server.$rid" -Recurse -File -Filter 'GliderUI.Server*' |
+              Where-Object Extension -eq '' | ForEach-Object { chmod +x $_.FullName }
+          }
+          bash ./trials/package.sh $out trial-powershell-gliderui-${{ matrix.name }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trial-powershell-gliderui-${{ matrix.name }}
+          path: packages/trial-powershell-gliderui-*
+
+      # D: PowerShell + Pode.Web (scripts, with Pode and Pode.Web included)
+      - name: Package PowerShell + Pode.Web
+        shell: pwsh
+        run: |
+          $out = 'out/podeweb'
+          Copy-Item trials/podeweb $out -Recurse
+          Copy-Item trials/tools $out/tools -Recurse
+          . "$out/Functions/Modules.ps1"
+          Install-TrialModules -Folder "$((Resolve-Path $out).Path)/Modules"
+          bash ./trials/package.sh $out trial-powershell-podeweb-${{ matrix.name }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: trial-powershell-podeweb-${{ matrix.name }}
+          path: packages/trial-powershell-podeweb-*

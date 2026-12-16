@@ -19,6 +19,12 @@ function Install-TrialModules ($Folder) {
         Add-Type -AssemblyName System.IO.Compression.FileSystem
         [IO.Compression.ZipFile]::ExtractToDirectory($zip, $target)
         Remove-Item $zip
+
+        # Remove package files that aren't needed, including a second copy of the module in 'src'.
+        foreach ($extra in 'src', 'package', '_rels', '[Content_Types].xml', "$($module.Name).nuspec") {
+            $path = Join-Path $target $extra
+            if (Test-Path -LiteralPath $path) { Remove-Item -LiteralPath $path -Recurse -Force }
+        }
     }
 
     # Let Import-Module find them.

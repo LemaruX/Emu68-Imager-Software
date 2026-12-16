@@ -46,15 +46,24 @@ For the two PowerShell versions:
 
 ## Trying the builds
 
-The C# and Python versions are built automatically.
-
 Open the latest **UI trials** run under the Actions tab on GitHub and download the build for
 your system from *Artifacts*. Unzip the download; inside is a `.zip` (Windows) or `.tar.gz`
-(macOS/Linux). Extract that and run `Emu68Trial` (on macOS, `Emu68Trial.app` for the Python
-version).
+(macOS/Linux). Extract that, then:
+
+- **C# + Avalonia:** run `Emu68Trial`.
+- **Python + PySide6:** run `Emu68Trial` (on macOS, `Emu68Trial.app`).
+- **PowerShell 7 + GliderUI:** needs PowerShell 7.4 or later. Run `pwsh ./Start.ps1`.
+  GliderUI is included, so nothing else to install.
+- **PowerShell + Pode.Web:** run `pwsh ./Start.ps1`, or on Windows also
+  `powershell -ExecutionPolicy Bypass -File .\Start.ps1` (Windows PowerShell 5.1).
+  Pode and Pode.Web are included.
+
+HST Imager is included in every build.
 
 The builds aren't signed, so:
-- **Windows** may show a SmartScreen warning: *More info* > *Run anyway*.
+- **Windows** may show a SmartScreen warning: *More info* > *Run anyway*. For the PowerShell
+  versions you may need to unblock the downloaded zip first (right-click > Properties >
+  *Unblock*), or run with `-ExecutionPolicy Bypass`.
 - **macOS** will block it the first time: right-click > *Open*, or run
   `xattr -dr com.apple.quarantine <folder>` in Terminal.
 

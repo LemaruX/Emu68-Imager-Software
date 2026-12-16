@@ -7,6 +7,13 @@
 using namespace GliderUI.Avalonia.Markup.Xaml
 
 #Requires -Version 7.4
+
+# The downloadable build includes GliderUI in a Modules folder next to this script.
+# Running from source, GliderUI is installed with Install-Module instead (see README.md).
+# Use only that copy: GliderUI fails if it finds its server installed in two places.
+if (Test-Path "$PSScriptRoot/Modules") {
+    $env:PSModulePath = "$PSScriptRoot/Modules" + [IO.Path]::PathSeparator + "$PSHOME/Modules"
+}
 Import-Module GliderUI
 
 $Script:AppFolder = $PSScriptRoot
