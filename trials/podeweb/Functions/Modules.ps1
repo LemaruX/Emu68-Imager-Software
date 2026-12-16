@@ -15,7 +15,11 @@ function Install-TrialModules ($Folder) {
         New-Item -ItemType Directory -Path $target -Force | Out-Null
         $zip = Join-Path ([IO.Path]::GetTempPath()) "$($module.Name).zip"
         [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-        Invoke-WebRequest -UseBasicParsing -Uri "https://www.powershellgallery.com/api/v2/package/$($module.Name)/$($module.Version)" -OutFile $zip
+        $url = "https://www.powershellgallery.com/api/v2/package/$($module.Name)/$($module.Version)"
+        foreach ($try in 1..5) {
+            try { Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $zip; break }
+            catch { if ($try -eq 5) { throw }; Start-Sleep -Seconds (5 * $try) }
+        }
         Add-Type -AssemblyName System.IO.Compression.FileSystem
         [IO.Compression.ZipFile]::ExtractToDirectory($zip, $target)
         Remove-Item $zip

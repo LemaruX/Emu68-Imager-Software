@@ -107,7 +107,17 @@ jobs:
           $rid = '${{ matrix.rid }}'
           New-Item -ItemType Directory "$out/Modules" -Force | Out-Null
           foreach ($name in 'GliderUI', "GliderUI.Server.$rid") {
-            Save-PSResource -Name $name -Version 0.7.2 -Repository PSGallery -TrustRepository -Path "$out/Modules"
+            # The PowerShell Gallery sometimes refuses requests from GitHub's machines: retry.
+            foreach ($try in 1..5) {
+              try {
+                Save-PSResource -Name $name -Version 0.7.2 -Repository PSGallery -TrustRepository -Path "$out/Modules" -ErrorAction Stop
+                break
+              } catch {
+                if ($try -eq 5) { throw }
+                Write-Host "Download of $name failed ($($_.Exception.Message)), retrying..."
+                Start-Sleep -Seconds (15 * $try)
+              }
+            }
           }
           # Debug files, not needed to run it (about 100 MB).
           Get-ChildItem "$out/Modules" -Recurse -Filter '*.pdb' | Remove-Item
