@@ -318,7 +318,7 @@ public partial class DisplayViewModel : StepViewModel
             if (!UnicamSmooth)
                 return "";
             foreach (var (name, text) in new[] { ("B parameter", UnicamBParameter), ("C parameter", UnicamCParameter) })
-                if (text.Length > 0 && !(int.TryParse(text, out var n) && n is >= 0 and <= 1000))
+                if (!string.IsNullOrEmpty(text) && !(int.TryParse(text, out var n) && n is >= 0 and <= 1000))
                     return $"{name} must be a whole number from 0 to 1000.";
             return "";
         }
@@ -347,8 +347,9 @@ public partial class DisplayViewModel : StepViewModel
     {
         if (value)
         {
-            if (UnicamScanLinesNonLaced.Length == 0) UnicamScanLinesNonLaced = "0";
-            if (UnicamScanLinesLaced.Length == 0) UnicamScanLinesLaced = "0";
+            // A drop-down with nothing chosen hands back null, so null counts as empty.
+            if (string.IsNullOrEmpty(UnicamScanLinesNonLaced)) UnicamScanLinesNonLaced = "0";
+            if (string.IsNullOrEmpty(UnicamScanLinesLaced)) UnicamScanLinesLaced = "0";
         }
         else
             UnicamScanLinesLaced = UnicamScanLinesNonLaced = "";
@@ -550,7 +551,7 @@ public partial class DisplayViewModel : StepViewModel
         UnicamCParameter = file.Get("UnicamCParameter") ?? UnicamCParameter;
         var laced = file.Get("UnicamScanLinesLaced") ?? UnicamScanLinesLaced;
         var nonLaced = file.Get("UnicamScanLinesNonLaced") ?? UnicamScanLinesNonLaced;
-        UnicamScanLinesEnabled = laced.Length > 0 || nonLaced.Length > 0;
+        UnicamScanLinesEnabled = !string.IsNullOrEmpty(laced) || !string.IsNullOrEmpty(nonLaced);
         UnicamScanLinesLaced = laced;
         UnicamScanLinesNonLaced = nonLaced;
 
@@ -602,8 +603,8 @@ public partial class DisplayViewModel : StepViewModel
             file.Set("UnicamPhase", UnicamPhase);
             file.Set("UnicamBParameter", UnicamBParameter);
             file.Set("UnicamCParameter", UnicamCParameter);
-            file.Set("UnicamScanLinesLaced", UnicamScanLinesLaced);
-            file.Set("UnicamScanLinesNonLaced", UnicamScanLinesNonLaced);
+            file.Set("UnicamScanLinesLaced", UnicamScanLinesLaced ?? "");
+            file.Set("UnicamScanLinesNonLaced", UnicamScanLinesNonLaced ?? "");
         }
 
         file.SetBool("SDLowSpeed", SdLowSpeed);
