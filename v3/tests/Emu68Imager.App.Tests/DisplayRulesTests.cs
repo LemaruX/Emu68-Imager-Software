@@ -56,7 +56,7 @@ public sealed class DisplayRulesTests
     }
 
     [Fact]
-    public void Rtg_offers_only_rtg_modes_that_fit_the_pi_screen_with_a_fixed_depth()
+    public void Rtg_offers_only_rtg_modes_that_fit_the_pi_screen_and_the_picasso96_depths()
     {
         var d = new DisplayViewModel();
         d.SelectedPiScreenMode = Pi(d, "1280*720-60");
@@ -65,8 +65,15 @@ public sealed class DisplayRulesTests
         Assert.Equal(["VideoCore:800x600 32bit BGRA (800*600)", "VideoCore:1280x720 32bit BGRA (1280*720)"],
             d.WorkbenchScreenModes.Select(m => m.Mode.FriendlyName));
         Assert.Equal("VideoCore:1280x720 32bit BGRA (1280*720)", d.SelectedWorkbenchScreenMode?.Mode.FriendlyName);
-        Assert.False(d.CanChooseDepth);
-        Assert.Equal(["16.7 million colours (24-bit)"], d.DepthOptions.Select(o => o.Label));
+        Assert.True(d.CanChooseDepth);
+        Assert.Equal(
+        [
+            "256 colours (8-bit)",
+            "65,536 colours (16-bit)",
+            "16.7 million colours (24-bit)",
+            "16.7 million colours (32-bit)",
+        ], d.DepthOptions.Select(o => o.Label));
+        Assert.Equal(24, d.SelectedDepth?.Bits);
     }
 
     [Fact]

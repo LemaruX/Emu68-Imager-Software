@@ -66,12 +66,12 @@ public class ScreenModesTests
     }
 
     [Fact]
-    public void Rtg_modes_have_a_fixed_24_bit_depth()
+    public void Rtg_modes_offer_the_picasso96_depths_starting_at_24_bit()
     {
         var mode = Wb("VideoCore:1920x1080 32bit BGRA (1920*1080)");
 
-        Assert.False(mode.CanChangeDepth);
-        Assert.Equal([24], mode.Depths);
+        Assert.Equal([8, 16, 24, 32], mode.Depths);
+        Assert.Equal(24, mode.DefaultDepth);
         Assert.Empty(mode.ChipsetsFor(24));
     }
 
@@ -91,6 +91,7 @@ public class ScreenModesTests
     [InlineData(8, "256")]
     [InlineData(16, "65,536")]
     [InlineData(24, "16.7 million")]
+    [InlineData(32, "16.7 million")]
     public void Colour_counts_read_naturally(int bits, string expected) =>
         Assert.Equal(expected, ScreenModes.ColourCount(bits));
 

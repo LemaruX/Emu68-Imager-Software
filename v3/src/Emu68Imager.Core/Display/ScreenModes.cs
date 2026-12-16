@@ -5,7 +5,9 @@
 //   (colour depth in bits) it can show on OCS, ECS and AGA; a blank means the mode doesn't
 //   exist on that chipset.
 // - RTG output offers the RTG modes that fit inside the Pi's screen mode (all of them when the
-//   Pi mode is Automatic). Their colour depth is fixed.
+//   Pi mode is Automatic). Their colour depths are the ones the imager gives every resolution
+//   in Devs:Picasso96Settings (Get-P96Settings.ps1): 8, 16, 24 and 32-bit. The input data's
+//   DefaultDepth is the starting choice.
 // - Choosing a Workbench mode sets the colour depth to that mode's default.
 using System.Globalization;
 using Emu68Imager.Core.InputData;
@@ -33,6 +35,8 @@ public sealed record WorkbenchScreenMode(
     {
         get
         {
+            if (IsRtg)
+                return ScreenModes.P96Depths;
             if (!CanChangeDepth)
                 return [DefaultDepth];
             var max = new[] { MaxDepthOcs, MaxDepthEcs, MaxDepthAga }.Max() ?? DefaultDepth;
@@ -58,6 +62,9 @@ public sealed record WorkbenchScreenMode(
 
 public sealed class ScreenModes
 {
+    /// <summary>The depths every RTG resolution has in the Picasso96Settings file the imager writes.</summary>
+    public static readonly IReadOnlyList<int> P96Depths = [8, 16, 24, 32];
+
     public const string CustomName = "Custom";
     public const string CustomFriendlyName = "Custom ScreenMode";
 
@@ -111,10 +118,13 @@ public sealed class ScreenModes
         return modes.FirstOrDefault(m => m.IsDefault) ?? modes.FirstOrDefault();
     }
 
-    /// <summary>The number of colours at a depth: "256", "65,536", "16.7 million".</summary>
+    /// <summary>
+    /// The number of colours at a depth: "256", "65,536", "16.7 million". 32-bit modes have the
+    /// same colours as 24-bit; the other 8 bits aren't colour.
+    /// </summary>
     public static string ColourCount(int bits)
     {
-        var colours = 1L << bits;
+        var colours = 1L << Math.Min(bits, 24);
         return colours >= 1_000_000
             ? (Math.Truncate(colours / 100_000.0) / 10).ToString("0.#", CultureInfo.InvariantCulture) + " million"
             : colours.ToString("N0", CultureInfo.InvariantCulture);

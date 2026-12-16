@@ -174,6 +174,7 @@ public partial class DisplayViewModel : StepViewModel
         }
         foreach (var bits in newValue.Mode.Depths)
             DepthOptions.Add(new DepthChoice(bits, DepthLabel(newValue.Mode, bits)));
+        OnPropertyChanged(nameof(CanChooseDepth));
         // A new mode starts at its default depth, as in the current imager.
         SelectedDepth = DepthOptions.FirstOrDefault(d => d.Bits == newValue.Mode.DefaultDepth) ?? DepthOptions.LastOrDefault();
     }
@@ -225,12 +226,12 @@ public partial class DisplayViewModel : StepViewModel
     [ObservableProperty]
     private DepthChoice? _selectedDepth;
 
-    public bool CanChooseDepth => SelectedWorkbenchScreenMode?.Mode.CanChangeDepth == true;
+    public bool CanChooseDepth => DepthOptions.Count > 1;
 
     public string DepthNote => SelectedWorkbenchScreenMode?.Mode switch
     {
         null => "",
-        { IsRtg: true } => "RTG screen modes always use this colour depth.",
+        { IsRtg: true } => "The colour depths the Picasso96 settings give every RTG screen mode.",
         _ => "Each depth says which Amigas can show it in this screen mode.",
     };
 
