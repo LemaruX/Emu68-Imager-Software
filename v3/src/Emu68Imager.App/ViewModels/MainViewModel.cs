@@ -9,22 +9,24 @@ namespace Emu68Imager.App.ViewModels;
 
 public partial class MainViewModel : ObservableObject
 {
-    public IReadOnlyList<StepViewModel> Steps { get; } =
-    [
-        new AmigaOsViewModel(),
-        new SoftwareViewModel(),
-        new DisplayViewModel(),
-        new PlaceholderViewModel(4, "Disk layout", "Set up the disk",
-            "Choose MBR or GPT and size the partitions. Drag the edges in the bar or type exact sizes in the table.",
-            ["Disk type: MBR / GPT, Simple / Advanced", "Disk bar plus partition table, in sync",
-             "FAT32 and Amiga (ID 76) partitions", "Amiga partitions inside each ID 76 partition",
-             "Per partition: names, DosType, Mask, Buffers, MaxTransfer, Priority, Bootable, Mountable",
-             "Import files into an Amiga partition"]),
-        new PlaceholderViewModel(5, "Review & write", "Review and write",
-            "Check everything, choose a disk or an image file, and write it.",
-            ["Summary of every choice", "Problems found, with a link to the step to fix them",
-             "Write to: SD card / disk, or image file", "Progress while writing"]),
-    ];
+    public IReadOnlyList<StepViewModel> Steps { get; }
+
+    public MainViewModel()
+    {
+        Steps =
+        [
+            new AmigaOsViewModel(),
+            new SoftwareViewModel(),
+            new DisplayViewModel(),
+            new PlaceholderViewModel(4, "Disk layout", "Set up the disk",
+                "Choose MBR or GPT and size the partitions. Drag the edges in the bar or type exact sizes in the table.",
+                ["Disk type: MBR / GPT, Simple / Advanced", "Disk bar plus partition table, in sync",
+                 "FAT32 and Amiga (ID 76) partitions", "Amiga partitions inside each ID 76 partition",
+                 "Per partition: names, DosType, Mask, Buffers, MaxTransfer, Priority, Bootable, Mountable",
+                 "Import files into an Amiga partition"]),
+            new ReviewViewModel(index => CurrentStepIndex = index),
+        ];
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CurrentStep), nameof(StepText), nameof(CanGoBack), nameof(NextText), nameof(CanGoNext))]

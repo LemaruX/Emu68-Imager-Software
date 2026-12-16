@@ -1,0 +1,70 @@
+<!-- Step 5: Review & write -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Emu68Imager.App.ViewModels"
+             x:Class="Emu68Imager.App.Views.Pages.ReviewPage"
+             x:DataType="vm:ReviewViewModel">
+    <StackPanel>
+
+        <!-- Problems -->
+        <Border Classes="card" IsVisible="{Binding HasProblems}" BorderBrush="{StaticResource BannerBorderBrush}"
+                Background="{StaticResource BannerBrush}">
+            <StackPanel>
+                <TextBlock Text="Fix these before writing" Classes="h2" Margin="0,0,0,12" />
+                <ItemsControl ItemsSource="{Binding Problems}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:Problem">
+                            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,4">
+                                <TextBlock Grid.Column="0" Text="✖" Foreground="{StaticResource BadBrush}"
+                                           FontWeight="Bold" Margin="0,0,10,0" />
+                                <TextBlock Grid.Column="1" Text="{Binding Message}" TextWrapping="Wrap" />
+                                <Button Grid.Column="2" Classes="link" Foreground="{StaticResource PrimaryBrush}"
+                                        Content="{Binding StepName, StringFormat='Go to {0}'}"
+                                        Command="{Binding $parent[UserControl].((vm:ReviewViewModel)DataContext).FixProblemCommand}"
+                                        CommandParameter="{Binding}" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <!-- Summary -->
+        <Border Classes="card">
+            <StackPanel>
+                <TextBlock Text="Summary" Classes="h2" Margin="0,0,0,12" />
+                <ItemsControl ItemsSource="{Binding Summary}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:SummaryItem">
+                            <Grid ColumnDefinitions="140,*" Margin="0,6">
+                                <TextBlock Grid.Column="0" Text="{Binding Label}" Classes="muted" FontWeight="SemiBold" />
+                                <TextBlock Grid.Column="1" Text="{Binding Value}" TextWrapping="Wrap" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
+        <!-- Where to write -->
+        <Border Classes="card">
+            <StackPanel Spacing="12">
+                <TextBlock Text="Write to" Classes="h2" />
+                <StackPanel Orientation="Horizontal" Spacing="24">
+                    <RadioButton GroupName="target" Content="SD card / disk" IsChecked="{Binding WriteToDisk}" />
+                    <RadioButton GroupName="target" Content="Image file" IsChecked="{Binding WriteToImage, Mode=OneWay}" />
+                </StackPanel>
+                <ComboBox IsVisible="{Binding WriteToDisk}" ItemsSource="{Binding Disks}"
+                          SelectedItem="{Binding SelectedDisk}" HorizontalAlignment="Stretch" />
+                <Grid IsVisible="{Binding WriteToImage}" ColumnDefinitions="*,Auto">
+                    <TextBox Grid.Column="0" Text="{Binding ImagePath}" />
+                    <Button Grid.Column="1" Classes="secondary" Content="Browse..." Margin="12,0,0,0" />
+                </Grid>
+                <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,8,0,0">
+                    <Button Classes="primary" Content="Write" Command="{Binding WriteCommand}" />
+                    <TextBlock Text="{Binding WriteStatus}" Classes="muted" VerticalAlignment="Center" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>
