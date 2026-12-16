@@ -159,6 +159,7 @@ public partial class PartitionListViewModel : ObservableObject
             _ => null,
         };
         OnPropertyChanged(nameof(FreeText));
+        MoveSpaceToEndCommand.NotifyCanExecuteChanged();
         Changed?.Invoke();
     }
 
@@ -175,8 +176,11 @@ public partial class PartitionListViewModel : ObservableObject
         SelectedRow = Rows.FirstOrDefault(r => r.Partition == selected);
     }
 
-    [RelayCommand]
-    private void RemoveFreeSpace() => Area.RemoveFreeSpace();
+    // "Move space to end": greyed out when there is no gap to close.
+    [RelayCommand(CanExecute = nameof(CanMoveSpaceToEnd))]
+    private void MoveSpaceToEnd() => Area.RemoveFreeSpace();
+
+    private bool CanMoveSpaceToEnd() => Area.HasFreeSpaceToMove;
 }
 
 /// <summary>The current imager's checks on typed names and numbers (Update-UITextbox).</summary>

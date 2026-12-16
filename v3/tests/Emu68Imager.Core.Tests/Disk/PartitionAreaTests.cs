@@ -219,6 +219,24 @@ public class PartitionAreaTests
     }
 
     [Fact]
+    public void Moving_space_to_the_end_closes_the_gaps_without_resizing()
+    {
+        var disk = DiskLayout.CreateDefault(Mbr, 16 * GiB);
+        var host = disk.Area.Partitions[1];
+        Assert.False(disk.Area.HasFreeSpaceToMove);   // nothing to do: greyed out
+
+        disk.Area.ResizeFromStart(host, host.SizeBytes - 2 * GiB);   // leaves a gap after the boot partition
+        long size = host.SizeBytes;
+        Assert.True(disk.Area.HasFreeSpaceToMove);
+
+        disk.Area.RemoveFreeSpace();
+
+        Assert.Equal(disk.Area.Partitions[0].EndBytes, host.StartBytes);
+        Assert.Equal(size, host.SizeBytes);
+        Assert.False(disk.Area.HasFreeSpaceToMove);
+    }
+
+    [Fact]
     public void A_partition_that_may_not_move_is_never_pushed()
     {
         var disk = DiskLayout.CreateDefault(Gpt, 16 * GiB);

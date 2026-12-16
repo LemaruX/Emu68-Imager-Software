@@ -87,7 +87,8 @@
                     </StackPanel>
                     <Button Classes="secondary" Content="Add partition" Command="{Binding AddDiskPartitionCommand}" />
                     <Button Classes="secondary" Content="Delete" Command="{Binding DeleteDiskPartitionCommand}" />
-                    <Button Classes="secondary" Content="Remove free space" Command="{Binding Disk.RemoveFreeSpaceCommand, FallbackValue={x:Null}}" />
+                    <Button Classes="secondary" Content="Move space to end" Command="{Binding Disk.MoveSpaceToEndCommand, FallbackValue={x:Null}}"
+                            ToolTip.Tip="Slides the partitions together so all the free space is at the end. No partition changes size." ToolTip.ShowOnDisabled="True" />
                 </WrapPanel>
                 <TextBlock Text="{Binding AddHint}" Classes="muted" TextWrapping="Wrap" />
                 <TextBlock Text="{Binding Disk.Message, FallbackValue=''}" Foreground="{StaticResource BadBrush}" TextWrapping="Wrap"
@@ -152,7 +153,8 @@
                     </StackPanel>
                     <Button Classes="secondary" Content="Add Amiga partition" Command="{Binding AddAmigaPartitionCommand}" />
                     <Button Classes="secondary" Content="Delete" Command="{Binding DeleteAmigaPartitionCommand}" />
-                    <Button Classes="secondary" Content="Remove free space" Command="{Binding Amiga.RemoveFreeSpaceCommand, FallbackValue={x:Null}}" />
+                    <Button Classes="secondary" Content="Move space to end" Command="{Binding Amiga.MoveSpaceToEndCommand, FallbackValue={x:Null}}"
+                            ToolTip.Tip="Slides the partitions together so all the free space is at the end. No partition changes size." ToolTip.ShowOnDisabled="True" />
                 </WrapPanel>
                 <TextBlock Text="{Binding AmigaAddHint}" Classes="muted" TextWrapping="Wrap" />
                 <TextBlock Text="{Binding Amiga.Message, FallbackValue=''}" Foreground="{StaticResource BadBrush}" TextWrapping="Wrap"

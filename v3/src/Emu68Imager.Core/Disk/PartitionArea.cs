@@ -183,6 +183,21 @@ public sealed class PartitionArea
     }
 
     // Moves every partition that may move left, so no free space is left between them.
+    /// <summary>True when some partition that may move has free space before it, so <see cref="RemoveFreeSpace"/> would change something.</summary>
+    public bool HasFreeSpaceToMove
+    {
+        get
+        {
+            long at = 0;
+            foreach (var p in _partitions)
+            {
+                if (p.StartBytes > at && p.CanMove) return true;
+                at = p.EndBytes;
+            }
+            return false;
+        }
+    }
+
     public void RemoveFreeSpace()
     {
         long at = 0;
