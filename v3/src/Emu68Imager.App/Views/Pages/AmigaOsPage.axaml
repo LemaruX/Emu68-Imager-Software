@@ -9,9 +9,9 @@
         <!-- Workbench and Emu68 versions -->
         <Border Classes="card">
             <StackPanel>
-                <TextBlock Text="Workbench version" Classes="h2" Margin="0,0,0,16" />
+                <TextBlock Text="Workbench version" Classes="h2" Margin="0,0,0,16" IsVisible="{Binding InstallOsFiles}" />
                 <ListBox Classes="choices" ItemsSource="{Binding OsChoices}" SelectedItem="{Binding SelectedOs}"
-                         Margin="0,0,0,8">
+                         Margin="0,0,0,8" IsVisible="{Binding InstallOsFiles}">
                     <!-- Cards keep a fixed width and wrap onto more rows when the window is narrow. -->
                     <ListBox.ItemsPanel>
                         <ItemsPanelTemplate>
@@ -56,15 +56,15 @@
                     <Button Classes="link" Content="View ROM report" Foreground="{StaticResource PrimaryBrush}" Padding="0" />
                 </WrapPanel>
 
-                <TextBlock Text="Install media folder" Classes="label" />
-                <Grid ColumnDefinitions="*,Auto">
+                <TextBlock Text="Install media folder" Classes="label" IsVisible="{Binding InstallOsFiles}" />
+                <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding InstallOsFiles}">
                     <TextBox Grid.Column="0" Text="{Binding InstallMediaFolder}" />
                     <Button Grid.Column="1" Classes="secondary" Content="Browse..." Margin="12,0,0,0" />
                 </Grid>
 
                 <!-- Install disks found -->
                 <Border BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8"
-                        Margin="0,20,0,0" ClipToBounds="True">
+                        Margin="0,20,0,0" ClipToBounds="True" IsVisible="{Binding InstallOsFiles}">
                     <StackPanel>
                         <Grid ColumnDefinitions="2*,*,2*" Background="#F7F8FA">
                             <TextBlock Grid.Column="0" Text="Disk" Classes="muted" FontWeight="SemiBold" Margin="16,10" />

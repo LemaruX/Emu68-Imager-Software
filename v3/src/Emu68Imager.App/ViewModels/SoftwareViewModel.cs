@@ -176,14 +176,20 @@ public partial class SoftwareViewModel : StepViewModel
         ApplyOs(os);
         os.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName is not (nameof(AmigaOsViewModel.SelectedOs) or nameof(AmigaOsViewModel.SelectedEmu68Version)))
+            if (e.PropertyName is not (nameof(AmigaOsViewModel.SelectedOs) or nameof(AmigaOsViewModel.SelectedEmu68Version)
+                or nameof(AmigaOsViewModel.InstallOsFiles)))
                 return;
             ApplyOs(os);
         };
     }
 
+    /// <summary>False when only the Emu68 boot files are installed, so there is no Workbench to set up.</summary>
+    [ObservableProperty]
+    private bool _installOsFiles = true;
+
     private void ApplyOs(AmigaOsViewModel os)
     {
+        InstallOsFiles = os.InstallOsFiles;
         var versionChanged = _kickstartVersion != (os.SelectedOs?.Version ?? _kickstartVersion);
         _kickstartVersion = os.SelectedOs?.Version ?? _kickstartVersion;
         _emu68VersionType = os.SelectedEmu68Version.Value;

@@ -277,5 +277,20 @@ public sealed class DisplayRulesTests
         Assert.True(d.SdLowSpeed);
         Assert.Equal("", d.SelectedAgnus.Value);
     }
-}
 
+    [Fact]
+    public void Unicam_smooth_options_and_range_checks_follow_the_current_imager()
+    {
+        var d = new DisplayViewModel();
+
+        d.UnicamScaling = d.UnicamScalingTypes.Single(c => c.Value == "Integer");
+        Assert.False(d.UnicamSmooth);
+        d.UnicamScaling = d.UnicamScalingTypes.Single(c => c.Value == "Smooth");
+        Assert.True(d.UnicamSmooth);
+
+        d.UnicamBParameter = "1001";
+        Assert.True(d.HasUnicamProblem);
+        d.UnicamBParameter = "1000";
+        Assert.False(d.HasUnicamProblem);
+    }
+}

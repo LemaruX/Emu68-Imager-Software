@@ -7,7 +7,7 @@
     <StackPanel>
 
         <!-- Look and feel: icons, AHI, MUI, language -->
-        <Border Classes="card">
+        <Border Classes="card" IsVisible="{Binding InstallOsFiles}">
             <StackPanel>
                 <TextBlock Text="Look and sound" Classes="h2" Margin="0,0,0,16" />
                 <Grid ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="16">
@@ -41,7 +41,7 @@
         </Border>
 
         <!-- Network -->
-        <Border Classes="card">
+        <Border Classes="card" IsVisible="{Binding InstallOsFiles}">
             <StackPanel>
                 <TextBlock Text="Network" Classes="h2" Margin="0,0,0,16" />
                 <Grid ColumnDefinitions="1.6*,*,*" RowDefinitions="Auto,Auto" ColumnSpacing="16">

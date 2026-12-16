@@ -273,8 +273,52 @@ public partial class DisplayViewModel : StepViewModel
     public string UnicamNote => IsRtg ? "" : "Unicam needs RTG output. Choose RTG under Workbench output to use it.";
 
     [ObservableProperty] private bool _unicamStartOnBoot;
+
+    // The camera chip. "c790" only works with Emu68 versions that allow it (Emu68Versions.AllowC790).
+    // The current imager doesn't save the device type in settings files, so neither does v3.
+    public ObservableCollection<Choice> UnicamDevices { get; } = [new("ft", "FT"), new("c790", "C790")];
+
+    [ObservableProperty]
+    private Choice _selectedUnicamDevice = new("ft", "FT");
+
+    public bool CanUseC790 =>
+        InputDataStore.Current["Emu68Versions"].FirstOrDefault(r => r["Emu68VersionType"] == _emu68VersionType)?.GetBool("AllowC790") ?? false;
+
+    partial void OnSelectedUnicamDeviceChanged(Choice value)
+    {
+        if (value.Value == "c790" && !CanUseC790)
+            SelectedUnicamDevice = UnicamDevices[0];
+    }
+
     public ObservableCollection<Choice> UnicamScalingTypes { get; } = [new("Integer", "Integer"), new("Smooth", "Smooth")];
-    [ObservableProperty] private Choice _unicamScaling;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(UnicamSmooth), nameof(UnicamProblem), nameof(HasUnicamProblem))]
+    private Choice _unicamScaling;
+
+    /// <summary>The B and C parameters only apply to smooth scaling.</summary>
+    public bool UnicamSmooth => UnicamScaling.Value == "Smooth";
+
+    // Scan lines are 0 to 4, and B and C are 0 to 1000, as the current imager's sliders.
+    public IReadOnlyList<Choice> UnicamScanLineChoices { get; } =
+        [new("", "Default"), .. Enumerable.Range(0, 5).Select(i => new Choice(i.ToString(CultureInfo.InvariantCulture), i.ToString(CultureInfo.InvariantCulture)))];
+
+    public string UnicamProblem
+    {
+        get
+        {
+            if (!UnicamSmooth)
+                return "";
+            foreach (var (name, text) in new[] { ("B parameter", UnicamBParameter), ("C parameter", UnicamCParameter) })
+                if (text.Length > 0 && !(int.TryParse(text, out var n) && n is >= 0 and <= 1000))
+                    return $"{name} must be a whole number from 0 to 1000.";
+            return "";
+        }
+    }
+
+    public bool HasUnicamProblem => UnicamProblem.Length > 0;
+    partial void OnUnicamBParameterChanged(string value) { OnPropertyChanged(nameof(UnicamProblem)); OnPropertyChanged(nameof(HasUnicamProblem)); }
+    partial void OnUnicamCParameterChanged(string value) { OnPropertyChanged(nameof(UnicamProblem)); OnPropertyChanged(nameof(HasUnicamProblem)); }
     [ObservableProperty] private string _unicamAspectRatio = "";
     [ObservableProperty] private string _unicamSizeX = "";
     [ObservableProperty] private string _unicamSizeY = "";
@@ -297,7 +341,7 @@ public partial class DisplayViewModel : StepViewModel
         ApplyEmu68(os);
         os.PropertyChanged += (_, e) =>
         {
-            if (e.PropertyName == nameof(AmigaOsViewModel.SelectedEmu68Version))
+            if (e.PropertyName is nameof(AmigaOsViewModel.SelectedEmu68Version) or nameof(AmigaOsViewModel.InstallOsFiles))
                 ApplyEmu68(os);
         };
     }
@@ -306,8 +350,13 @@ public partial class DisplayViewModel : StepViewModel
         InputDataStore.Current["Emu68Versions"].FirstOrDefault(r => r["Emu68VersionType"] == "Release")
         ?? InputDataStore.Current["Emu68Versions"].FirstOrDefault(r => r.GetBool("Default"));
 
+    /// <summary>False when only the Emu68 boot files are installed, so there are no Workbench screen settings.</summary>
+    [ObservableProperty]
+    private bool _installOsFiles = true;
+
     private void ApplyEmu68(AmigaOsViewModel os)
     {
+        InstallOsFiles = os.InstallOsFiles;
         _emu68VersionType = os.SelectedEmu68Version.Value;
         OnPropertyChanged(nameof(ShowBetaOptions));
         OnPropertyChanged(nameof(CanEnableBupTest));
@@ -316,6 +365,19 @@ public partial class DisplayViewModel : StepViewModel
         _appliedEmu68Type = _emu68VersionType;
         if (first || !changed || _loading)
             return;
+
+        OnPropertyChanged(nameof(CanUseC790));
+        if (SelectedUnicamDevice.Value == "c790" && !CanUseC790)
+        {
+            // This version can't use the C790 camera, so Unicam goes back to off with its defaults.
+            SelectedUnicamDevice = UnicamDevices[0];
+            UnicamEnabled = false;
+            UnicamStartOnBoot = false;
+            UnicamScaling = UnicamScalingTypes[1];
+            UnicamBParameter = UnicamCParameter = UnicamPhase = UnicamAspectRatio = "";
+            UnicamScanLinesLaced = UnicamScanLinesNonLaced = "";
+            UnicamSizeX = UnicamSizeY = UnicamOffsetX = UnicamOffsetY = "";
+        }
 
         // Choosing another Emu68 version puts the options back to how that version starts.
         DisableScsiDevice = false;

@@ -334,5 +334,19 @@ public sealed class SettingsLoadSaveTests : IDisposable
         Assert.True(software.Languages.Single(l => l.Name == "English").IsSelected);
         Assert.False(software.Languages.Single(l => l.Name == "English").CanChange);
     }
+
+    [Fact]
+    public void Without_the_workbench_install_the_workbench_settings_are_hidden_on_every_page()
+    {
+        var vm = new MainViewModel();
+        var os = Step<AmigaOsViewModel>(vm);
+
+        os.InstallOsFiles = false;
+
+        Assert.False(Step<SoftwareViewModel>(vm).InstallOsFiles);
+        Assert.False(Step<DisplayViewModel>(vm).InstallOsFiles);
+        os.InstallOsFiles = true;
+        Assert.True(Step<SoftwareViewModel>(vm).InstallOsFiles);
+    }
 }
 
