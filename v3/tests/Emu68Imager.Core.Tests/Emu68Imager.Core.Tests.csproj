@@ -16,6 +16,7 @@
 
   <ItemGroup>
     <None Include="Settings\Fixtures\*.e68" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Boot\Fixtures\**\*.txt" CopyToOutputDirectory="PreserveNewest" />
     <None Include="..\..\src\Emu68Imager.Core\InputData\snapshot.txt" Link="InputData\snapshot.txt" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

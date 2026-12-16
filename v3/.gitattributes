@@ -1,2 +1,5 @@
 # Settings files are UTF-16 with Windows line endings; git must not change them.
 *.e68 binary
+
+# Boot file fixtures are compared byte for byte; git must not change them.
+tests/Emu68Imager.Core.Tests/Boot/Fixtures/** binary

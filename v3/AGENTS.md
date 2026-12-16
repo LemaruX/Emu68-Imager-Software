@@ -63,6 +63,11 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
   format type, and partitions are numbered by their place on the disk. Amiga file systems
   (pfs3aio) are downloaded, never committed; the tests fetch them from Aminet with the sheet's
   MD5s into a cache outside the repo.
+- **Boot files:** `Core/Boot/BootFiles` makes config.txt and cmdline.txt as Get-ConfigTXT and
+  Get-CmdlineTXT do. The tests compare them byte for byte with files the original's own functions
+  made (docs/original-imager-tests/New-BootFileFixtures.ps1); rerun that script if a template or
+  the sheet changes. When Enable Buptest is ticked, both config.txt and cmdline.txt get the bus
+  test and the .bak copies don't; the original gets cmdline.txt the wrong way round (issue 13).
 - **Layout test:** when you add controls to a page, show them in `LayoutTests.ShowEverything` so
   the overflow check covers them.
 - **Writing:** comments and UI text in plain English, in full sentences, with no jargon a user
