@@ -21,6 +21,9 @@
         <DataTemplate DataType="vm:SoftwareViewModel">
             <pages:SoftwarePage />
         </DataTemplate>
+        <DataTemplate DataType="vm:DisplayViewModel">
+            <pages:DisplayPage />
+        </DataTemplate>
         <DataTemplate DataType="vm:PlaceholderViewModel">
             <pages:PlaceholderPage />
         </DataTemplate>

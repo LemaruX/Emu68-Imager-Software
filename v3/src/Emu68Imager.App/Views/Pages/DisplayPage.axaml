@@ -1,0 +1,129 @@
+<!-- Step 3: Display & Pi -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Emu68Imager.App.ViewModels"
+             x:Class="Emu68Imager.App.Views.Pages.DisplayPage"
+             x:DataType="vm:DisplayViewModel">
+    <StackPanel>
+
+        <!-- Raspberry Pi screen mode -->
+        <Border Classes="card">
+            <StackPanel>
+                <TextBlock Text="Raspberry Pi screen mode" Classes="h2" Margin="0,0,0,16" />
+                <ComboBox ItemsSource="{Binding PiScreenModes}" SelectedItem="{Binding SelectedPiScreenMode}"
+                          HorizontalAlignment="Stretch" />
+                <Grid IsVisible="{Binding IsCustomMode}" Margin="0,20,0,0" ColumnDefinitions="*,*,*,*"
+                      RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16">
+                    <TextBlock Grid.Column="0" Text="Width" Classes="label" />
+                    <TextBlock Grid.Column="1" Text="Height" Classes="label" />
+                    <TextBlock Grid.Column="2" Text="Frame rate" Classes="label" />
+                    <TextBlock Grid.Column="3" Text="Aspect ratio" Classes="label" />
+                    <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding CustomWidth}" />
+                    <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding CustomHeight}" />
+                    <TextBox Grid.Row="1" Grid.Column="2" Text="{Binding CustomFramerate}" />
+                    <TextBox Grid.Row="1" Grid.Column="3" Text="{Binding CustomAspect}" />
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Margins" Classes="label" Margin="0,16,0,6" />
+                    <TextBox Grid.Row="3" Grid.Column="0" Text="{Binding CustomMargins}" />
+                    <CheckBox Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" Content="Interlace"
+                              IsChecked="{Binding CustomInterlace}" />
+                    <CheckBox Grid.Row="3" Grid.Column="2" Grid.ColumnSpan="2" Content="Reduced blanking"
+                              IsChecked="{Binding CustomReducedBlanking}" HorizontalAlignment="Right" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- Workbench output -->
+        <Border Classes="card">
+            <StackPanel>
+                <TextBlock Text="Workbench output" Classes="h2" Margin="0,0,0,16" />
+                <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Output" Classes="label" />
+                        <ComboBox ItemsSource="{Binding OutputTypes}" SelectedItem="{Binding SelectedOutputType}"
+                                  HorizontalAlignment="Stretch" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1">
+                        <TextBlock Text="Workbench screen mode" Classes="label" />
+                        <ComboBox ItemsSource="{Binding WorkbenchScreenModes}"
+                                  SelectedItem="{Binding SelectedWorkbenchScreenMode}" HorizontalAlignment="Stretch" />
+                    </StackPanel>
+                </Grid>
+                <TextBlock Text="Colours" Classes="label" Margin="0,20,0,0" />
+                <Grid ColumnDefinitions="*,140" ColumnSpacing="16">
+                    <Slider Grid.Column="0" Minimum="0" Maximum="3" TickFrequency="1" IsSnapToTickEnabled="True"
+                            TickPlacement="BottomRight" Value="{Binding ColourDepthIndex}" />
+                    <TextBlock Grid.Column="1" Text="{Binding ColourDepthText}" VerticalAlignment="Center" />
+                </Grid>
+                <StackPanel Orientation="Horizontal" Spacing="24" Margin="0,16,0,0">
+                    <CheckBox Content="Backdrop" IsChecked="{Binding Backdrop}" />
+                    <Button Classes="secondary" Content="Customise P96 resolutions..." />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Unicam -->
+        <Border Classes="card">
+            <StackPanel Spacing="12">
+                <TextBlock Text="Unicam (camera input)" Classes="h2" />
+                <CheckBox Content="Enable Unicam" IsChecked="{Binding UnicamEnabled}" />
+                <Grid IsVisible="{Binding UnicamOptionsVisible}" ColumnDefinitions="*,*,*,*" ColumnSpacing="16"
+                      RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                    <CheckBox Grid.ColumnSpan="4" Content="Start on boot" IsChecked="{Binding UnicamStartOnBoot}" />
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Scaling" Classes="label" Margin="0,12,0,6" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Text="Aspect ratio" Classes="label" Margin="0,12,0,6" />
+                    <ComboBox Grid.Row="2" Grid.Column="0" ItemsSource="{Binding UnicamScalingTypes}"
+                              SelectedItem="{Binding UnicamScaling}" HorizontalAlignment="Stretch" />
+                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding UnicamAspectRatio}" />
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Size X" Classes="label" Margin="0,12,0,6" />
+                    <TextBlock Grid.Row="3" Grid.Column="1" Text="Size Y" Classes="label" Margin="0,12,0,6" />
+                    <TextBlock Grid.Row="3" Grid.Column="2" Text="Offset X" Classes="label" Margin="0,12,0,6" />
+                    <TextBlock Grid.Row="3" Grid.Column="3" Text="Offset Y" Classes="label" Margin="0,12,0,6" />
+                    <TextBox Grid.Row="4" Grid.Column="0" Text="{Binding UnicamSizeX}" />
+                    <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding UnicamSizeY}" />
+                    <TextBox Grid.Row="4" Grid.Column="2" Text="{Binding UnicamOffsetX}" />
+                    <TextBox Grid.Row="4" Grid.Column="3" Text="{Binding UnicamOffsetY}" />
+                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Phase" Classes="label" Margin="0,12,0,6" />
+                    <TextBlock Grid.Row="5" Grid.Column="1" Text="B parameter" Classes="label" Margin="0,12,0,6" />
+                    <TextBlock Grid.Row="5" Grid.Column="2" Text="C parameter" Classes="label" Margin="0,12,0,6" />
+                    <TextBox Grid.Row="6" Grid.Column="0" Text="{Binding UnicamPhase}" />
+                    <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding UnicamBParameter}" />
+                    <TextBox Grid.Row="6" Grid.Column="2" Text="{Binding UnicamCParameter}" />
+                    <TextBlock Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="2" Text="Scan lines (interlaced)"
+                               Classes="label" Margin="0,12,0,6" />
+                    <TextBlock Grid.Row="7" Grid.Column="2" Grid.ColumnSpan="2" Text="Scan lines (non-interlaced)"
+                               Classes="label" Margin="0,12,0,6" />
+                    <TextBox Grid.Row="8" Grid.Column="0" Text="{Binding UnicamScanLinesLaced}" />
+                    <TextBox Grid.Row="8" Grid.Column="2" Text="{Binding UnicamScanLinesNonLaced}" />
+                </Grid>
+            </StackPanel>
+        </Border>
+
+        <!-- SD card -->
+        <Border Classes="card">
+            <StackPanel Spacing="12">
+                <TextBlock Text="SD card" Classes="h2" />
+                <CheckBox Content="Enable low speed option (for SD extenders)" IsChecked="{Binding SdLowSpeed}" />
+                <CheckBox Content="Overclock the SD card" IsChecked="{Binding SdOverclock}" />
+                <StackPanel IsVisible="{Binding SdSpeedVisible}" Margin="28,0,0,0">
+                    <TextBlock Text="SD speed" Classes="label" />
+                    <ComboBox ItemsSource="{Binding SdSpeeds}" SelectedItem="{Binding SelectedSdSpeed}" MinWidth="200" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <!-- Chipset and boot -->
+        <Border Classes="card">
+            <StackPanel Spacing="12">
+                <TextBlock Text="Chipset and boot" Classes="h2" />
+                <CheckBox Content="Enable Buptest on first boot" IsChecked="{Binding EnableBupTest}" />
+                <CheckBox Content="Disable scsi.device" IsChecked="{Binding DisableScsiDevice}" />
+                <CheckBox Content="Enable DMA" IsChecked="{Binding EnableDma}" />
+                <CheckBox Content="Enable IRQ" IsChecked="{Binding EnableIrq}" />
+                <StackPanel>
+                    <TextBlock Text="Force Agnus type" Classes="label" />
+                    <ComboBox ItemsSource="{Binding AgnusTypes}" SelectedItem="{Binding SelectedAgnus}" MinWidth="200" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

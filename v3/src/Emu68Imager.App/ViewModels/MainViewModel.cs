@@ -13,11 +13,7 @@ public partial class MainViewModel : ObservableObject
     [
         new AmigaOsViewModel(),
         new SoftwareViewModel(),
-        new PlaceholderViewModel(3, "Display & Pi", "Display and Raspberry Pi settings",
-            "Screen modes for the Pi and Workbench, Unicam, and the SD card and chipset options.",
-            ["Raspberry Pi screen mode, or a custom resolution", "Workbench output: Native / RTG, screen mode, colours, backdrop",
-             "P96 resolutions", "Unicam, with its settings", "SD card: low speed, overclock and speed",
-             "Buptest on first boot, disable scsi.device", "Force Agnus type: NTSC / PAL", "Enable DMA, enable IRQ"]),
+        new DisplayViewModel(),
         new PlaceholderViewModel(4, "Disk layout", "Set up the disk",
             "Choose MBR or GPT and size the partitions. Drag the edges in the bar or type exact sizes in the table.",
             ["Disk type: MBR / GPT, Simple / Advanced", "Disk bar plus partition table, in sync",
