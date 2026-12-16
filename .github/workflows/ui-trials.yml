@@ -39,7 +39,11 @@ jobs:
         run: |
           gh release download --repo henrikstengaard/hst-imager --pattern "*_${{ matrix.hst }}" --output hst.zip
           mkdir -p trials/tools/hst-imager
-          unzip -q hst.zip -d trials/tools/hst-imager
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            7z x -y -otrials/tools/hst-imager hst.zip > /dev/null
+          else
+            unzip -q hst.zip -d trials/tools/hst-imager
+          fi
           chmod +x trials/tools/hst-imager/hst.imager* || true
 
       # A: C# + Avalonia
@@ -51,10 +55,12 @@ jobs:
         run: |
           dotnet publish -c Release -r ${{ matrix.rid }} --self-contained -p:PublishSingleFile=true -o ../../out/avalonia
           rm -f ../../out/avalonia/*.pdb   # debug files, not needed to run it
+      - name: Package C# + Avalonia
+        run: ./trials/package.sh out/avalonia trial-csharp-avalonia-${{ matrix.name }}
       - uses: actions/upload-artifact@v4
         with:
           name: trial-csharp-avalonia-${{ matrix.name }}
-          path: out/avalonia
+          path: packages/trial-csharp-avalonia-*
 
       # B: Python + PySide6
       - uses: actions/setup-python@v5
@@ -81,7 +87,12 @@ jobs:
             cd ../../out/python/Emu68Trial/_internal/PySide6
             rm -f opengl32sw.dll Qt6Pdf.dll Qt6VirtualKeyboard.dll Qt6Quick.dll Qt6Qml*.dll
           fi
+      - name: Package Python + PySide6
+        run: |
+          # On macOS PyInstaller makes both a plain folder and an .app bundle: keep the .app.
+          if [ "$RUNNER_OS" = "macOS" ]; then rm -rf out/python/Emu68Trial; fi
+          ./trials/package.sh out/python trial-python-pyside6-${{ matrix.name }}
       - uses: actions/upload-artifact@v4
         with:
           name: trial-python-pyside6-${{ matrix.name }}
-          path: out/python
+          path: packages/trial-python-pyside6-*

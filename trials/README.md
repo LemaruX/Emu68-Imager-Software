@@ -37,13 +37,14 @@ the tools and how easy the code is to work with:
 ## Trying the builds
 
 Open the latest **UI trials** run under the Actions tab on GitHub and download the build for
-your system from *Artifacts*. Unzip it and run `Emu68Trial`.
+your system from *Artifacts*. Unzip the download; inside is a `.zip` (Windows) or `.tar.gz`
+(macOS/Linux). Extract that and run `Emu68Trial` (on macOS, `Emu68Trial.app` for the Python
+version).
 
 The builds aren't signed, so:
 - **Windows** may show a SmartScreen warning: *More info* > *Run anyway*.
 - **macOS** will block it the first time: right-click > *Open*, or run
   `xattr -dr com.apple.quarantine <folder>` in Terminal.
-- **Linux**: `chmod +x Emu68Trial` first if needed.
 
 ## Running from source
 
