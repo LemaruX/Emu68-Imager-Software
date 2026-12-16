@@ -32,8 +32,8 @@ public class ScanLinesWindowTests
         Settle();
         Assert.True(d.UnicamScanLinesEnabled);
         Assert.True(DropDownsShown());
-        Assert.Equal("0", d.UnicamScanLinesNonLaced);
-        Assert.Equal("0", d.UnicamScanLinesLaced);
+        Assert.Equal("4", d.UnicamScanLinesNonLaced);
+        Assert.Equal("4", d.UnicamScanLinesLaced);
 
         box.IsChecked = false;
         Settle();

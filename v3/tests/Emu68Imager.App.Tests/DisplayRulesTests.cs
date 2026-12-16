@@ -300,11 +300,14 @@ public sealed class DisplayRulesTests
         var d = new DisplayViewModel();
         Assert.False(d.UnicamScanLinesEnabled);
         Assert.Equal(["0", "1", "2", "3", "4"], d.UnicamScanLineChoices.Select(c => c.Value));
+        // Emu68's scale: 0 is the strongest, 4 is none.
+        Assert.Equal("0 (strongest)", d.UnicamScanLineChoices[0].Label);
+        Assert.Equal("4 (none)", d.UnicamScanLineChoices[4].Label);
 
-        // Ticking it starts both at 0, as the current imager's sliders do.
+        // Ticking it starts both at 4 (none), Emu68's default.
         d.UnicamScanLinesEnabled = true;
-        Assert.Equal("0", d.UnicamScanLinesNonLaced);
-        Assert.Equal("0", d.UnicamScanLinesLaced);
+        Assert.Equal("4", d.UnicamScanLinesNonLaced);
+        Assert.Equal("4", d.UnicamScanLinesLaced);
 
         // Unticking it means no scan lines: both are cleared, so nothing is saved or written.
         // (The current imager only hides the sliders and still writes the old values.)

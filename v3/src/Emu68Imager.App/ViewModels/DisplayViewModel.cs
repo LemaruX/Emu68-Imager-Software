@@ -307,9 +307,10 @@ public partial class DisplayViewModel : StepViewModel
     /// <summary>The B and C parameters only apply to smooth scaling.</summary>
     public bool UnicamSmooth => UnicamScaling.Value == "Smooth";
 
-    // Scan lines are 0 to 4, and B and C are 0 to 1000, as the current imager's sliders.
+    // Scan lines use Emu68's own scale (unicam.dts: "0..4 == strongest..none", default 4), which is
+    // also the Framethrower's. B and C are 0 to 1000, as the current imager's sliders.
     public IReadOnlyList<Choice> UnicamScanLineChoices { get; } =
-        [.. Enumerable.Range(0, 5).Select(i => new Choice(i.ToString(CultureInfo.InvariantCulture), i.ToString(CultureInfo.InvariantCulture)))];
+        [new("0", "0 (strongest)"), new("1", "1"), new("2", "2"), new("3", "3"), new("4", "4 (none)")];
 
     public string UnicamProblem
     {
@@ -340,7 +341,8 @@ public partial class DisplayViewModel : StepViewModel
 
     // "Enable scan lines" is not saved: as in the current imager, it is on when either value is set.
     // Unlike the current imager (which only hides the sliders), turning it off clears both values,
-    // so no scan lines are saved or written. Turning it on starts both at 0, as the sliders do.
+    // so no scan lines are saved or written. Turning it on starts both at 4 (none), Emu68's default;
+    // the current imager's sliders start at 0, which is the strongest.
     [ObservableProperty] private bool _unicamScanLinesEnabled;
 
     partial void OnUnicamScanLinesEnabledChanged(bool value)
@@ -348,8 +350,8 @@ public partial class DisplayViewModel : StepViewModel
         if (value)
         {
             // A drop-down with nothing chosen hands back null, so null counts as empty.
-            if (string.IsNullOrEmpty(UnicamScanLinesNonLaced)) UnicamScanLinesNonLaced = "0";
-            if (string.IsNullOrEmpty(UnicamScanLinesLaced)) UnicamScanLinesLaced = "0";
+            if (string.IsNullOrEmpty(UnicamScanLinesNonLaced)) UnicamScanLinesNonLaced = "4";
+            if (string.IsNullOrEmpty(UnicamScanLinesLaced)) UnicamScanLinesLaced = "4";
         }
         else
             UnicamScanLinesLaced = UnicamScanLinesNonLaced = "";

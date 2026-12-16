@@ -51,8 +51,10 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
   first), the last Amiga partition grows with it when it reached the end, and growing a
   partition into the next one pushes that one if it may move.
 - **Unicam (agreed change):** unticking Enable scan lines clears both scan line values, so none
-  are saved or written (the current imager only hides them). The C790 warning shows only after
-  C790 is chosen on an Emu68 version that can't use it.
+  are saved or written (the current imager only hides them). Scan line values follow Emu68's
+  scale, labelled "0 (strongest)" to "4 (none)", and start at 4 when ticked (the current imager
+  starts at 0). Scan lines are offered for every Emu68 version, as in the current imager. The
+  C790 warning shows only after C790 is chosen on an Emu68 version that can't use it.
 - **Layout test:** when you add controls to a page, show them in `LayoutTests.ShowEverything` so
   the overflow check covers them.
 - **Writing:** comments and UI text in plain English, in full sentences, with no jargon a user
