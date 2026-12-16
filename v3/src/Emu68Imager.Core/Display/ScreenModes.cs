@@ -5,9 +5,11 @@
 //   (colour depth in bits) it can show on OCS, ECS and AGA; a blank means the mode doesn't
 //   exist on that chipset.
 // - RTG output offers the RTG modes that fit inside the Pi's screen mode (all of them when the
-//   Pi mode is Automatic). Their colour depths are the ones the imager gives every resolution
-//   in Devs:Picasso96Settings (Get-P96Settings.ps1): 8, 16, 24 and 32-bit. The input data's
-//   DefaultDepth is the starting choice.
+//   Pi mode is Automatic). The imager gives every resolution 8, 16, 24 and 32-bit modes in
+//   Devs:Picasso96Settings (Get-P96Settings.ps1), but a Workbench screen can only be 8, 16 or
+//   24-bit: tested on AmigaOS 3.2 with Picasso96 2.490 (WinUAE uaegfx), opening a screen on the
+//   "32bit" mode gives a 24-bit bitmap, and asking for depth 32 fails with OSERR_TOODEEP on every
+//   mode. The input data's DefaultDepth is the starting choice.
 // - Choosing a Workbench mode sets the colour depth to that mode's default.
 using System.Globalization;
 using Emu68Imager.Core.InputData;
@@ -62,8 +64,9 @@ public sealed record WorkbenchScreenMode(
 
 public sealed class ScreenModes
 {
-    /// <summary>The depths every RTG resolution has in the Picasso96Settings file the imager writes.</summary>
-    public static readonly IReadOnlyList<int> P96Depths = [8, 16, 24, 32];
+    /// <summary>The depths a Workbench screen can have on an RTG mode. (The 32-bit modes in
+    /// Picasso96Settings open as 24-bit screens; depth 32 is refused.)</summary>
+    public static readonly IReadOnlyList<int> P96Depths = [8, 16, 24];
 
     public const string CustomName = "Custom";
     public const string CustomFriendlyName = "Custom ScreenMode";

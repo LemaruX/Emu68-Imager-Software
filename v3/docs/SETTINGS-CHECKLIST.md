@@ -19,8 +19,9 @@ CustomScreenMode_RB `Normal`/`Reduced`, CustomScreenMode_Aspect `4:3`/`14:9`/`16
 Screen modes come from the input data's ScreenModes and ScreenModesWB tables (a copy is in
 `src/Emu68Imager.Core/InputData/snapshot.txt` until v3 downloads the sheet). Native Workbench
 modes allow depths up to their MaxDepthAGA, and each depth shows which chipsets (from
-MaxDepthOCS/MaxDepthECS) can display it; RTG modes have a fixed depth and must fit inside the
-Pi screen mode.
+MaxDepthOCS/MaxDepthECS) can display it. RTG modes must fit inside the Pi screen mode and can
+be 8, 16 or 24-bit (default 24). The current imager also offers 32, but in a test on AmigaOS 3.2
+(Picasso96 2.490, WinUAE) a screen asking for depth 32 fails to open, so v3 loads a saved 32 as 24.
 
 | Setting | v3 step | Current control |
 |---|---|---|

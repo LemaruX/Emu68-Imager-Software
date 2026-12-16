@@ -70,7 +70,7 @@ public class ScreenModesTests
     {
         var mode = Wb("VideoCore:1920x1080 32bit BGRA (1920*1080)");
 
-        Assert.Equal([8, 16, 24, 32], mode.Depths);
+        Assert.Equal([8, 16, 24], mode.Depths);
         Assert.Equal(24, mode.DefaultDepth);
         Assert.Empty(mode.ChipsetsFor(24));
     }

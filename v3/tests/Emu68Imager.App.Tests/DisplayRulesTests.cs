@@ -71,7 +71,6 @@ public sealed class DisplayRulesTests
             "256 colours (8-bit)",
             "65,536 colours (16-bit)",
             "16.7 million colours (24-bit)",
-            "16.7 million colours (32-bit)",
         ], d.DepthOptions.Select(o => o.Label));
         Assert.Equal(24, d.SelectedDepth?.Bits);
     }
@@ -178,5 +177,22 @@ public sealed class DisplayRulesTests
             "The Raspberry Pi screen mode \"640*480-60\" isn't one the imager offers, so Automatic is used.",
             "12-bit colour isn't possible in PAL:Super-High Res. (1280*256), so 2-bit is used.",
         ], warnings);
+    }
+
+    [Fact]
+    public void An_rtg_depth_of_32_from_an_older_file_becomes_24()
+    {
+        // The current imager offers 32 for RTG, but a Workbench screen can't be 32 deep.
+        var file = SettingsFile.CreateNew();
+        file.Set("ScreenModeType", "RTG");
+        file.Set("ScreenModetoUseWB", "VideoCore:1920x1080 32bit BGRA (1920*1080)");
+        file.Set("ScreenModeWBColourDepth", "32");
+        var warnings = new List<string>();
+        var d = new DisplayViewModel();
+
+        d.LoadSettings(file, warnings);
+
+        Assert.Equal(24, d.SelectedDepth?.Bits);
+        Assert.Equal(["32-bit colour isn't possible in VideoCore:1920x1080 32bit BGRA (1920*1080), so 24-bit is used."], warnings);
     }
 }
