@@ -1,0 +1,136 @@
+// Opens every step at several window sizes, with every optional section showing, and fails
+// when something is squeezed, runs out of its box or covers something else. Add a case here
+// whenever a new overlap is found.
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Presenters;
+using Avalonia.Controls.Primitives;
+using Avalonia.Headless.XUnit;
+using Avalonia.Media;
+using Avalonia.VisualTree;
+using Xunit;
+using Emu68Imager.App.ViewModels;
+using Emu68Imager.App.Views;
+
+namespace Emu68Imager.App.Tests;
+
+public class LayoutTests
+{
+    // Smallest window the app allows, a normal one, and a wide one.
+    public static IEnumerable<object[]> Cases() =>
+        from step in Enumerable.Range(0, 5)
+        from width in new[] { 900, 1200, 1900 }
+        select new object[] { step, width };
+
+    [AvaloniaTheory]
+    [MemberData(nameof(Cases))]
+    public void Nothing_overflows_or_overlaps(int step, int width)
+    {
+        var vm = new MainViewModel();
+        ShowEverything(vm);
+        vm.CurrentStepIndex = step;
+
+        var window = new MainWindow { DataContext = vm, Width = width, Height = 820 };
+        window.Show();
+        // Let bindings, templates and layout settle.
+        for (int i = 0; i < 3; i++)
+        {
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+        }
+
+        var problems = Find(window).Concat(FindClippedBoxes(window)).Concat(FindClippedDropDowns(window)).Distinct().ToList();
+        window.Close();
+
+        Assert.True(problems.Count == 0,
+            $"Step {step + 1} at width {width}:\n" + string.Join("\n", problems));
+    }
+
+    // Turns on every option that reveals more controls, so they all get checked.
+    private static void ShowEverything(MainViewModel vm)
+    {
+        foreach (var s in vm.Steps)
+        {
+            switch (s)
+            {
+                case DisplayViewModel d:
+                    d.SelectedPiScreenMode = "Custom resolution...";
+                    d.UnicamEnabled = true;
+                    d.SdOverclock = true;
+                    break;
+                case DiskLayoutViewModel disk:
+                    disk.IsAdvanced = true;
+                    break;
+            }
+        }
+    }
+
+    // Our own controls, not the parts inside the theme's templates (those have names like
+    // "Pill" and "PART_Popup" and are drawn by the theme, not by us).
+    private static bool IsOurs(Control c) =>
+        c.IsEffectivelyVisible && c.Bounds.Width > 0 && c.Bounds.Height > 0
+        && !IsInsideScroller(c) && c is not ScrollBar
+        && !c.GetVisualAncestors().Any(a => a is Popup or PopupRoot);
+
+    private static double DesiredWidth(Control c) => c.DesiredSize.Width - c.Margin.Left - c.Margin.Right;
+
+    private static IEnumerable<string> Find(Window window)
+    {
+        foreach (var c in window.GetVisualDescendants().OfType<Control>().Where(IsOurs))
+        {
+            bool isLeaf = c is TextBlock or Button or CheckBox or RadioButton or TextBox or ComboBox or NumericUpDown or Slider;
+
+            // 1. Given less room than it asked for: its text is cut off or spills out.
+            if (isLeaf && !(c is TextBlock { TextWrapping: TextWrapping.Wrap }) && string.IsNullOrEmpty(c.Name)
+                && DesiredWidth(c) > c.Bounds.Width + 0.5)
+                yield return $"squeezed: {Describe(c)} needs {DesiredWidth(c):0} but got {c.Bounds.Width:0}";
+
+            // 2. Sticks out of the layout panel it sits in, sideways.
+            // (A negative margin is allowed to reach out on purpose.)
+            if (string.IsNullOrEmpty(c.Name) && c.GetVisualParent() is Panel parent && parent.Bounds.Width > 0
+                && (c.Bounds.Right > parent.Bounds.Width - Math.Min(0, c.Margin.Right) + 0.5
+                    || c.Bounds.X < Math.Min(0, c.Margin.Left) - 0.5))
+                yield return $"outside its panel: {Describe(c)} spans {c.Bounds.X:0}..{c.Bounds.Right:0} in {Describe(parent)} of width {parent.Bounds.Width:0}";
+        }
+    }
+
+    // 4. Text typed in a box that is too narrow to show all of it. (Text boxes, including the
+    //    ones inside number boxes, scroll sideways when the text does not fit.)
+    private static IEnumerable<string> FindClippedBoxes(Window window)
+    {
+        foreach (var box in window.GetVisualDescendants().OfType<TextBox>()
+                     .Where(b => b.IsEffectivelyVisible && b.Bounds.Width > 0 && !b.GetVisualAncestors().Any(a => a is Popup or PopupRoot)))
+        {
+            var scroller = box.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault();
+            if (scroller is { Viewport.Width: > 0 } && scroller.Extent.Width > scroller.Viewport.Width + 2)
+                yield return $"text cut off in box: \"{box.Text}\" needs {scroller.Extent.Width:0} but the box shows {scroller.Viewport.Width:0}";
+        }
+    }
+
+    // 5. A drop-down whose chosen item does not fit in the box.
+    private static IEnumerable<string> FindClippedDropDowns(Window window)
+    {
+        foreach (var box in window.GetVisualDescendants().OfType<ComboBox>()
+                     .Where(b => b.IsEffectivelyVisible && b.Bounds.Width > 0 && !b.GetVisualAncestors().Any(a => a is Popup or PopupRoot)))
+        {
+            var shown = box.GetVisualDescendants().OfType<ContentControl>().FirstOrDefault(c => c.Name == "ContentPresenter");
+            if (shown is not null && shown.DesiredSize.Width > shown.Bounds.Width + 0.5)
+                yield return $"drop-down cut off: \"{box.SelectedItem}\" needs {shown.DesiredSize.Width:0} but the box shows {shown.Bounds.Width:0}";
+        }
+    }
+
+    // Parts inside a scrolling area are meant to extend past it.
+    private static bool IsInsideScroller(Visual v) =>
+        v.GetVisualAncestors().Any(a => a is ScrollContentPresenter && a.GetVisualAncestors().OfType<ScrollViewer>().First() is { Name: not "PageScroller" });
+
+    private static string Describe(Control c)
+    {
+        var text = c switch
+        {
+            TextBlock t => $" \"{t.Text}\"",
+            ContentControl cc when cc.Content is string s => $" \"{s}\"",
+            _ => "",
+        };
+        return $"{c.GetType().Name}{(string.IsNullOrEmpty(c.Name) ? "" : "#" + c.Name)}{text}";
+    }
+}

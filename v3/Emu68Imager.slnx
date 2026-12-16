@@ -4,6 +4,7 @@
     <Project Path="src/Emu68Imager.Core/Emu68Imager.Core.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/Emu68Imager.App.Tests/Emu68Imager.App.Tests.csproj" />
     <Project Path="tests/Emu68Imager.Core.Tests/Emu68Imager.Core.Tests.csproj" />
   </Folder>
 </Solution>

@@ -66,35 +66,56 @@
             <StackPanel Spacing="12">
                 <TextBlock Text="Unicam (camera input)" Classes="h2" />
                 <CheckBox Content="Enable Unicam" IsChecked="{Binding UnicamEnabled}" />
-                <Grid IsVisible="{Binding UnicamOptionsVisible}" ColumnDefinitions="*,*,*,*" ColumnSpacing="16"
-                      RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
-                    <CheckBox Grid.ColumnSpan="4" Content="Start on boot" IsChecked="{Binding UnicamStartOnBoot}" />
-                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Scaling" Classes="label" Margin="0,12,0,6" />
-                    <TextBlock Grid.Row="1" Grid.Column="1" Text="Aspect ratio" Classes="label" Margin="0,12,0,6" />
-                    <ComboBox Grid.Row="2" Grid.Column="0" ItemsSource="{Binding UnicamScalingTypes}"
-                              SelectedItem="{Binding UnicamScaling}" HorizontalAlignment="Stretch" />
-                    <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding UnicamAspectRatio}" />
-                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Size X" Classes="label" Margin="0,12,0,6" />
-                    <TextBlock Grid.Row="3" Grid.Column="1" Text="Size Y" Classes="label" Margin="0,12,0,6" />
-                    <TextBlock Grid.Row="3" Grid.Column="2" Text="Offset X" Classes="label" Margin="0,12,0,6" />
-                    <TextBlock Grid.Row="3" Grid.Column="3" Text="Offset Y" Classes="label" Margin="0,12,0,6" />
-                    <TextBox Grid.Row="4" Grid.Column="0" Text="{Binding UnicamSizeX}" />
-                    <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding UnicamSizeY}" />
-                    <TextBox Grid.Row="4" Grid.Column="2" Text="{Binding UnicamOffsetX}" />
-                    <TextBox Grid.Row="4" Grid.Column="3" Text="{Binding UnicamOffsetY}" />
-                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Phase" Classes="label" Margin="0,12,0,6" />
-                    <TextBlock Grid.Row="5" Grid.Column="1" Text="B parameter" Classes="label" Margin="0,12,0,6" />
-                    <TextBlock Grid.Row="5" Grid.Column="2" Text="C parameter" Classes="label" Margin="0,12,0,6" />
-                    <TextBox Grid.Row="6" Grid.Column="0" Text="{Binding UnicamPhase}" />
-                    <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding UnicamBParameter}" />
-                    <TextBox Grid.Row="6" Grid.Column="2" Text="{Binding UnicamCParameter}" />
-                    <TextBlock Grid.Row="7" Grid.Column="0" Grid.ColumnSpan="2" Text="Scan lines (interlaced)"
-                               Classes="label" Margin="0,12,0,6" />
-                    <TextBlock Grid.Row="7" Grid.Column="2" Grid.ColumnSpan="2" Text="Scan lines (non-interlaced)"
-                               Classes="label" Margin="0,12,0,6" />
-                    <TextBox Grid.Row="8" Grid.Column="0" Text="{Binding UnicamScanLinesLaced}" />
-                    <TextBox Grid.Row="8" Grid.Column="2" Text="{Binding UnicamScanLinesNonLaced}" />
-                </Grid>
+                <StackPanel IsVisible="{Binding UnicamOptionsVisible}" Spacing="12">
+                    <CheckBox Content="Start on boot" IsChecked="{Binding UnicamStartOnBoot}" />
+                    <!-- Fixed-width fields that wrap onto more rows in a narrow window. -->
+                    <WrapPanel ItemSpacing="16" LineSpacing="12">
+                        <StackPanel Width="170" Spacing="6">
+                            <TextBlock Text="Scaling" Classes="label" Margin="0" />
+                            <ComboBox ItemsSource="{Binding UnicamScalingTypes}" SelectedItem="{Binding UnicamScaling}" HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                        <StackPanel Width="170" Spacing="6">
+                            <TextBlock Text="Aspect ratio" Classes="label" Margin="0" />
+                            <TextBox Text="{Binding UnicamAspectRatio}" />
+                        </StackPanel>
+                        <StackPanel Width="170" Spacing="6">
+                            <TextBlock Text="Size X" Classes="label" Margin="0" />
+                            <TextBox Text="{Binding UnicamSizeX}" />
+                        </StackPanel>
+                        <StackPanel Width="170" Spacing="6">
+                            <TextBlock Text="Size Y" Classes="label" Margin="0" />
+                            <TextBox Text="{Binding UnicamSizeY}" />
+                        </StackPanel>
+                        <StackPanel Width="170" Spacing="6">
+                            <TextBlock Text="Offset X" Classes="label" Margin="0" />
+                            <TextBox Text="{Binding UnicamOffsetX}" />
+                        </StackPanel>
+                        <StackPanel Width="170" Spacing="6">
+                            <TextBlock Text="Offset Y" Classes="label" Margin="0" />
+                            <TextBox Text="{Binding UnicamOffsetY}" />
+                        </StackPanel>
+                        <StackPanel Width="170" Spacing="6">
+                            <TextBlock Text="Phase" Classes="label" Margin="0" />
+                            <TextBox Text="{Binding UnicamPhase}" />
+                        </StackPanel>
+                        <StackPanel Width="170" Spacing="6">
+                            <TextBlock Text="B parameter" Classes="label" Margin="0" />
+                            <TextBox Text="{Binding UnicamBParameter}" />
+                        </StackPanel>
+                        <StackPanel Width="170" Spacing="6">
+                            <TextBlock Text="C parameter" Classes="label" Margin="0" />
+                            <TextBox Text="{Binding UnicamCParameter}" />
+                        </StackPanel>
+                        <StackPanel Width="170" Spacing="6">
+                            <TextBlock Text="Scan lines (interlaced)" Classes="label" Margin="0" />
+                            <TextBox Text="{Binding UnicamScanLinesLaced}" />
+                        </StackPanel>
+                        <StackPanel Width="170" Spacing="6">
+                            <TextBlock Text="Scan lines (non-interlaced)" Classes="label" Margin="0" />
+                            <TextBox Text="{Binding UnicamScanLinesNonLaced}" />
+                        </StackPanel>
+                    </WrapPanel>
+                </StackPanel>
             </StackPanel>
         </Border>
 

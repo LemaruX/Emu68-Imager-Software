@@ -179,28 +179,42 @@
                         IsVisible="{Binding $parent[UserControl].((vm:DiskLayoutViewModel)DataContext).IsAdvanced}">
                     <StackPanel Spacing="12">
                         <TextBlock Text="{Binding Title, FallbackValue='Select an Amiga partition'}" Classes="h2" />
-                        <Grid ColumnDefinitions="*,*,*,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="16">
-                            <TextBlock Grid.Row="0" Grid.Column="0" Text="Device name" Classes="label" />
-                            <TextBlock Grid.Row="0" Grid.Column="1" Text="Volume name" Classes="label" />
-                            <TextBlock Grid.Row="0" Grid.Column="2" Text="DosType" Classes="label" />
-                            <TextBlock Grid.Row="0" Grid.Column="3" Text="Buffers" Classes="label" />
-                            <TextBox Grid.Row="1" Grid.Column="0" Text="{Binding DeviceName, UpdateSourceTrigger=LostFocus}" />
-                            <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding VolumeName, UpdateSourceTrigger=LostFocus}" />
-                            <TextBox Grid.Row="1" Grid.Column="2" Text="{Binding DosType, UpdateSourceTrigger=LostFocus}" />
-                            <NumericUpDown Grid.Row="1" Grid.Column="3" Value="{Binding Buffers}" Minimum="1" Maximum="10000"
-                                           FormatString="0" />
-                            <TextBlock Grid.Row="2" Grid.Column="0" Text="Mask" Classes="label" Margin="0,12,0,6" />
-                            <TextBlock Grid.Row="2" Grid.Column="1" Text="MaxTransfer" Classes="label" Margin="0,12,0,6" />
-                            <TextBlock Grid.Row="2" Grid.Column="2" Text="Boot priority" Classes="label" Margin="0,12,0,6" />
-                            <TextBox Grid.Row="3" Grid.Column="0" Text="{Binding Mask, UpdateSourceTrigger=LostFocus}" />
-                            <TextBox Grid.Row="3" Grid.Column="1" Text="{Binding MaxTransfer, UpdateSourceTrigger=LostFocus}" />
-                            <NumericUpDown Grid.Row="3" Grid.Column="2" Value="{Binding Priority}" Minimum="-128" Maximum="127"
-                                           FormatString="0" />
-                            <StackPanel Grid.Row="3" Grid.Column="3" Orientation="Horizontal" Spacing="16">
+                        <!-- Fixed-width fields in a wrapping panel: they move onto more rows in a narrow window
+                             instead of squeezing each other. -->
+                        <WrapPanel ItemSpacing="16" LineSpacing="12">
+                            <StackPanel Width="190" Spacing="6">
+                                <TextBlock Text="Device name" Classes="label" Margin="0" />
+                                <TextBox Text="{Binding DeviceName, UpdateSourceTrigger=LostFocus}" />
+                            </StackPanel>
+                            <StackPanel Width="190" Spacing="6">
+                                <TextBlock Text="Volume name" Classes="label" Margin="0" />
+                                <TextBox Text="{Binding VolumeName, UpdateSourceTrigger=LostFocus}" />
+                            </StackPanel>
+                            <StackPanel Width="190" Spacing="6">
+                                <TextBlock Text="DosType" Classes="label" Margin="0" />
+                                <TextBox Text="{Binding DosType, UpdateSourceTrigger=LostFocus}" />
+                            </StackPanel>
+                            <StackPanel Width="190" Spacing="6">
+                                <TextBlock Text="Mask" Classes="label" Margin="0" />
+                                <TextBox Text="{Binding Mask, UpdateSourceTrigger=LostFocus}" />
+                            </StackPanel>
+                            <StackPanel Width="190" Spacing="6">
+                                <TextBlock Text="MaxTransfer" Classes="label" Margin="0" />
+                                <TextBox Text="{Binding MaxTransfer, UpdateSourceTrigger=LostFocus}" />
+                            </StackPanel>
+                            <StackPanel Width="190" Spacing="6">
+                                <TextBlock Text="Buffers" Classes="label" Margin="0" />
+                                <NumericUpDown Value="{Binding Buffers}" Minimum="1" Maximum="10000" FormatString="0" />
+                            </StackPanel>
+                            <StackPanel Width="190" Spacing="6">
+                                <TextBlock Text="Boot priority" Classes="label" Margin="0" />
+                                <NumericUpDown Value="{Binding Priority}" Minimum="-128" Maximum="127" FormatString="0" />
+                            </StackPanel>
+                            <StackPanel Width="190" Spacing="6" Orientation="Vertical" VerticalAlignment="Bottom">
                                 <CheckBox Content="Bootable" IsChecked="{Binding Bootable}" />
                                 <CheckBox Content="Mountable" IsChecked="{Binding Mountable}" />
                             </StackPanel>
-                        </Grid>
+                        </WrapPanel>
                         <TextBlock Text="Import files" Classes="label" Margin="0,8,0,0" />
                         <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="12">
                             <TextBlock Grid.Column="0" Text="{Binding ImportFolderText}" VerticalAlignment="Center"
