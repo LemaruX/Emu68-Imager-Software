@@ -8,3 +8,5 @@ python/build/
 python/dist/
 python/*.spec
 __pycache__/
+# Pode and Pode.Web are downloaded on first run
+podeweb/Modules/

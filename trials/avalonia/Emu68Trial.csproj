@@ -30,6 +30,6 @@
   <!-- HST Imager is not stored in git. If trials/tools/hst-imager exists (see trials/README.md),
        copy it next to the app so the "List disks" button can find it. -->
   <ItemGroup>
-    <None Include="../tools/hst-imager/**" LinkBase="tools/hst-imager" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../tools/hst-imager/**" LinkBase="tools/hst-imager" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
   </ItemGroup>
 </Project>

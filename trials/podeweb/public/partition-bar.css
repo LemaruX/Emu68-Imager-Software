@@ -1,0 +1,12 @@
+/* The disk bar. */
+#disk-bar { position: relative; height: 70px; border: 1px solid black; background: #EEEEEE; user-select: none; }
+#disk-bar .block { position: absolute; top: 0; height: 100%; border-right: 1px solid black;
+                   display: flex; align-items: center; justify-content: center; font-size: 13px; overflow: hidden; white-space: nowrap; }
+#disk-bar .boot  { background: #FFE6A0; }
+#disk-bar .amiga { background: #9EC3F0; }
+#disk-bar .free  { background: #EEEEEE; border-right: none; }
+#disk-bar .grip  { position: absolute; top: 0; width: 12px; margin-left: -6px; height: 100%; cursor: ew-resize; }
+#disk-sizes { margin-top: 6px; white-space: pre; }
+#hst-output, [id="hst-output"] { min-height: 120px; }
+/* Keep the releases table to a fixed height with its own scroll bar, like the other trials. */
+.table-responsive { max-height: 220px; overflow-y: auto; }

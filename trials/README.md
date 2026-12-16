@@ -21,8 +21,8 @@ the tools and how easy the code is to work with:
 |---|---|---|
 | `avalonia/` | C# + Avalonia | Done |
 | `python/` | Python + PySide6 (Qt) | Done |
-| `gliderui/` | PowerShell 7 + GliderUI | To do |
-| `podeweb/` | PowerShell + Pode.Web | To do |
+| `gliderui/` | PowerShell 7 + GliderUI | Done |
+| `podeweb/` | PowerShell + Pode.Web | Done |
 
 ## Where the code is
 
@@ -34,7 +34,19 @@ the tools and how easy the code is to work with:
 | Releases download | `ReleaseList.cs` | `releases.py` |
 | HST Imager | `HstImager.cs` | `hst_imager.py` |
 
+For the two PowerShell versions:
+
+| | PowerShell 7 + GliderUI | PowerShell + Pode.Web |
+|---|---|---|
+| Window layout | `MainWindow.axaml` (Avalonia XAML) | built with PowerShell commands in `Start.ps1` |
+| What the buttons do, startup | `Start.ps1` | `Start.ps1` |
+| Partition bar | `Functions/PartitionBar.ps1` | `public/partition-bar.js` (JavaScript, runs in the browser) and `public/partition-bar.css` |
+| Releases download | `Functions/Releases.ps1` | `Functions/Releases.ps1` |
+| HST Imager | `Functions/HstImager.ps1` | `Functions/HstImager.ps1` |
+
 ## Trying the builds
+
+The C# and Python versions are built automatically.
 
 Open the latest **UI trials** run under the Actions tab on GitHub and download the build for
 your system from *Artifacts*. Unzip the download; inside is a `.zip` (Windows) or `.tar.gz`
@@ -63,6 +75,41 @@ https://github.com/henrikstengaard/hst-imager/releases and unzip it there.
     python -m venv .venv
     .venv/Scripts/pip install -r requirements.txt     (macOS/Linux: .venv/bin/pip)
     .venv/Scripts/python main.py                      (macOS/Linux: .venv/bin/python)
+
+**PowerShell 7 + GliderUI:** install PowerShell 7.4 or later, then in `pwsh`:
+
+    Install-Module GliderUI -Scope CurrentUser
+    Install-GLIServer -Repository PSGallery
+    cd trials/gliderui
+    ./Start.ps1
+
+(`-Repository PSGallery` is needed on PowerShell 7.7, otherwise `Install-GLIServer` fails.)
+
+**PowerShell + Pode.Web:** nothing to install first: it downloads Pode and Pode.Web into
+`trials/podeweb/Modules` the first time. Works with PowerShell 7 *and* Windows PowerShell 5.1:
+
+    cd trials/podeweb
+    pwsh ./Start.ps1            (or on Windows:  powershell -ExecutionPolicy Bypass -File .\Start.ps1)
+
+It opens in an Edge app window on Windows, or the normal browser elsewhere. Use the
+*Close the trial* button to stop it: closing the window alone leaves the server running
+(stop it with Ctrl+C in the console).
+
+## What we found building them
+
+- **C# + Avalonia:** smallest download, catches mistakes when it's built, smooth dragging.
+  The partition bar is drawn directly, so it's the most flexible.
+- **Python + PySide6:** about the same amount of code as C#. Needed some trimming to get the
+  download size down (Qt brings a lot with it). The window layout can be edited visually in
+  Qt Designer.
+- **PowerShell 7 + GliderUI:** closest to today's code: XAML + `FindControl` + scriptblocks.
+  Each mouse move goes from the window to PowerShell and back, so during a fast drag the bar
+  trails slightly behind the mouse. Every user needs PowerShell 7.4+ (could be shipped with
+  the app). Young library (0.7.x) with one developer, and no Intel Mac support.
+- **PowerShell + Pode.Web:** the same code ran on PowerShell 5.1 and 7, so one codebase could
+  cover Windows (5.1) and Mac/Linux (7). The partition bar had to be written in JavaScript,
+  and it looks and behaves like a web page (page scrolls, browser-style controls). It runs a
+  small web server limited to this computer. Pode.Web 1.0 is a release candidate.
 
 ## Things to compare
 
