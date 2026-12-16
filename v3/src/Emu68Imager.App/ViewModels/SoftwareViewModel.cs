@@ -73,10 +73,13 @@ public partial class SoftwareViewModel : StepViewModel
         _selectedNetworkStack = NetworkStacks.FirstOrDefault(c => c.Value == sheet["NetworkStackVersions"].FirstOrDefault(r => r.GetBool("Default"))?["NetworkStack"])
                                 ?? NetworkStacks[0];
 
+        // Every Poseidon version is offered whatever the Emu68 version, as in the current imager;
+        // "None" is saved as an empty value.
+        UsbStacks.Add(new Choice("", "None"));
         foreach (var row in sheet["PoseidonVersions"].Where(r => r["PoseidonVersion"].Length > 0))
             if (UsbStacks.All(c => c.Value != row["PoseidonVersion"]))
                 UsbStacks.Add(new Choice(row["PoseidonVersion"], row["PoseidonVersionFriendlyName"]));
-        _selectedUsbStack = UsbStacks.FirstOrDefault() ?? new Choice("4.x", "Poseidon 4.x");
+        _selectedUsbStack = UsbStacks[0];
 
         foreach (var row in sheet["DiskDefaults"].Where(r => r["Type"] == "Amiga"))
             Drives.Add(row["Disk"]);
@@ -127,7 +130,7 @@ public partial class SoftwareViewModel : StepViewModel
     // Settings: EnableUSBStack, PoseidonVersion, CreateCustomKickstart
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(UsbOptionsVisible))]
-    private bool _enableUsbStack = true;
+    private bool _enableUsbStack;
 
     public bool UsbOptionsVisible => EnableUsbStack;
 
@@ -137,7 +140,7 @@ public partial class SoftwareViewModel : StepViewModel
     private Choice _selectedUsbStack;
 
     [ObservableProperty]
-    private bool _addUsbToKickstart = true;
+    private bool _addUsbToKickstart;
 
     public ObservableCollection<string> Drives { get; } = [];
 
@@ -147,35 +150,52 @@ public partial class SoftwareViewModel : StepViewModel
 
     private string _kickstartVersion = "3.2.3";
     private string _emu68VersionType = "Release";
+    private string? _appliedEmu68Type;
     private bool _loading;
 
     /// <summary>Make the package list follow the Workbench and Emu68 versions chosen on the Amiga OS page.</summary>
     public void Follow(AmigaOsViewModel os)
     {
-        _kickstartVersion = os.SelectedOs?.Version ?? _kickstartVersion;
-        _emu68VersionType = os.SelectedEmu68Version.Value;
-        RefreshVersionChoices();
+        ApplyOs(os);
         os.PropertyChanged += (_, e) =>
         {
             if (e.PropertyName is not (nameof(AmigaOsViewModel.SelectedOs) or nameof(AmigaOsViewModel.SelectedEmu68Version)))
                 return;
-            _kickstartVersion = os.SelectedOs?.Version ?? _kickstartVersion;
-            _emu68VersionType = os.SelectedEmu68Version.Value;
-            RefreshVersionChoices();
+            ApplyOs(os);
         };
     }
 
+    private void ApplyOs(AmigaOsViewModel os)
+    {
+        _kickstartVersion = os.SelectedOs?.Version ?? _kickstartVersion;
+        _emu68VersionType = os.SelectedEmu68Version.Value;
+        OnPropertyChanged(nameof(CanAddUsbToKickstart));
+        if (!CanAddUsbToKickstart)
+            AddUsbToKickstart = false;
+        RefreshVersionChoices();
+    }
+
+    /// <summary>The USB-in-Kickstart option only exists for Workbench 3.2.3, as in the current imager.</summary>
+    public bool CanAddUsbToKickstart => _kickstartVersion == "3.2.3";
+
     partial void OnSelectedNetworkStackChanged(Choice value) => RebuildPackages();
-    partial void OnEnableUsbStackChanged(bool value) => RebuildPackages();
+    partial void OnEnableUsbStackChanged(bool value)
+    {
+        // Ticking it picks the Emu68 version's usual Poseidon version (none for a stable release);
+        // unticking clears it. Loading a file sets both itself.
+        if (!_loading)
+            SelectedUsbStack = value ? UsbStacks.FirstOrDefault(c => c.Value == DefaultPoseidon()) ?? UsbStacks[0] : UsbStacks[0];
+        RebuildPackages();
+    }
+
+    private string DefaultPoseidon() =>
+        InputDataStore.Current["Emu68Versions"].FirstOrDefault(r => r["Emu68VersionType"] == _emu68VersionType)?["PoseidonVersionDefault"] ?? "";
     partial void OnSelectedUsbStackChanged(Choice value) => RebuildPackages();
 
-    /// <summary>Whether the chosen Emu68 version has Poseidon versions to choose from. A stable release has none,
-    /// but the USB option can still be ticked, as in the current imager.</summary>
-    public bool UsbAvailable => UsbStacks.Count > 0;
-
-    // The MUI, network stack and USB stack choices depend on the Emu68 version, as in the current
-    // imager (Emu68Versions, MUIVersions, NetworkStackVersions and PoseidonVersions tables). A choice
-    // that is no longer offered goes back to the Emu68 version's default.
+    // The MUI and network stack choices depend on the Emu68 version, as in the current imager
+    // (Emu68Versions, MUIVersions and NetworkStackVersions tables). A choice that is no longer offered
+    // goes back to the Emu68 version's default. Changing the Emu68 version also resets USB: a stable
+    // release switches it off, a beta switches it on with its usual Poseidon version.
     private void RefreshVersionChoices()
     {
         var sheet = InputDataStore.Current;
@@ -202,23 +222,17 @@ public partial class SoftwareViewModel : StepViewModel
                                    ?? NetworkStacks.FirstOrDefault(c => c.Value == defaultStack) ?? NetworkStacks[0];
         }
 
-        var wasAvailable = UsbAvailable;
-        var usb = new List<Choice>();
-        foreach (var row in sheet["PoseidonVersions"].Where(r => r["PoseidonVersion"].Length > 0 && ForType(r)))
-            if (usb.All(c => c.Value != row["PoseidonVersion"]))
-                usb.Add(new Choice(row["PoseidonVersion"], row["PoseidonVersionFriendlyName"]));
-        Refill(UsbStacks, usb);
-        OnPropertyChanged(nameof(UsbAvailable));
-        if (usb.Count == 0)
+        if (_appliedEmu68Type != type)
         {
-            EnableUsbStack = false;
+            var first = _appliedEmu68Type is null;
+            _appliedEmu68Type = type;
+            if (!first && !_loading)
+            {
+                var poseidon = DefaultPoseidon();
+                SelectedUsbStack = UsbStacks.FirstOrDefault(c => c.Value == poseidon) ?? UsbStacks[0];
+                EnableUsbStack = emu68 is not null && !emu68.GetBool("Default") && poseidon.Length > 0;
+            }
         }
-        else if (UsbStacks.All(c => c.Value != SelectedUsbStack?.Value))
-        {
-            SelectedUsbStack = UsbStacks.FirstOrDefault(c => c.Value == emu68?["PoseidonVersionDefault"]) ?? UsbStacks[0];
-        }
-        if (usb.Count > 0 && !wasAvailable)
-            EnableUsbStack = true;
 
         RebuildPackages();
     }
@@ -272,6 +286,7 @@ public partial class SoftwareViewModel : StepViewModel
     {
         _loading = true;
         _kickstartVersion = TextOr(file, "KickstartVersiontoUse", _kickstartVersion);
+        OnPropertyChanged(nameof(CanAddUsbToKickstart));
         _emu68VersionType = TextOr(file, "Emu68VersionType", _emu68VersionType);
         RefreshVersionChoices();
         SelectedIconSet = Choice.PickText(IconSets, file.Get("SelectedIconSet"), SelectedIconSet);

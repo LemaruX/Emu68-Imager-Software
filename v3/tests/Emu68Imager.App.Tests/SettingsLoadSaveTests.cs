@@ -246,27 +246,53 @@ public sealed class SettingsLoadSaveTests : IDisposable
     }
 
     [Fact]
-    public void A_stable_emu68_has_no_poseidon_choice_and_a_beta_does()
+    public void Usb_starts_off_and_every_poseidon_version_is_offered_for_any_emu68()
+    {
+        var vm = new MainViewModel();
+        var software = Step<SoftwareViewModel>(vm);
+
+        Assert.False(software.EnableUsbStack);
+        Assert.Equal("", software.SelectedUsbStack.Value);
+        Assert.Equal(["", "4.x", "6.x"], software.UsbStacks.Select(u => u.Value));
+    }
+
+    [Fact]
+    public void Ticking_usb_picks_the_emu68_versions_usual_poseidon()
     {
         var vm = new MainViewModel();
         var os = Step<AmigaOsViewModel>(vm);
         var software = Step<SoftwareViewModel>(vm);
 
+        // A stable release has no usual Poseidon version, so none is picked (as in the current imager).
         os.SelectedEmu68Version = os.Emu68Versions.Single(v => v.Value == "Release");
-        Assert.False(software.UsbAvailable);
-        Assert.False(software.EnableUsbStack);
-        Assert.Empty(software.UsbStacks);
-        software.EnableUsbStack = true;   // can still be ticked, as in the current imager
-        Assert.True(software.EnableUsbStack);
+        software.EnableUsbStack = true;
+        Assert.Equal("", software.SelectedUsbStack.Value);
+        software.SelectedUsbStack = software.UsbStacks.Single(u => u.Value == "6.x");   // can still be chosen
+        software.EnableUsbStack = false;
+        Assert.Equal("", software.SelectedUsbStack.Value);
 
         os.SelectedEmu68Version = os.Emu68Versions.Single(v => v.Value == "WIP");
-        Assert.True(software.UsbAvailable);
-        Assert.True(software.EnableUsbStack);
-        Assert.Equal(["4.x", "6.x"], software.UsbStacks.Select(u => u.Value));
-        Assert.Equal("4.x", software.SelectedUsbStack.Value);
-
+        Assert.True(software.EnableUsbStack);              // a beta switches USB on...
+        Assert.Equal("4.x", software.SelectedUsbStack.Value); // ...with its usual Poseidon
         os.SelectedEmu68Version = os.Emu68Versions.Single(v => v.Value == "Release");
-        Assert.False(software.EnableUsbStack);
+        Assert.False(software.EnableUsbStack);             // a stable release switches it off
+    }
+
+    [Fact]
+    public void Usb_in_the_kickstart_is_only_for_workbench_3_2_3()
+    {
+        var vm = new MainViewModel();
+        var os = Step<AmigaOsViewModel>(vm);
+        var software = Step<SoftwareViewModel>(vm);
+        os.SelectedOs = os.OsChoices.Single(o => o.Version == "3.2.3");
+        software.EnableUsbStack = true;
+        software.AddUsbToKickstart = true;
+        Assert.True(software.CanAddUsbToKickstart);
+
+        os.SelectedOs = os.OsChoices.Single(o => o.Version == "3.1");
+
+        Assert.False(software.CanAddUsbToKickstart);
+        Assert.False(software.AddUsbToKickstart);
     }
 
     [Fact]
