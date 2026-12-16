@@ -169,6 +169,79 @@ public class DiskWriteTests
         }
     }
 
+    [Fact]
+    public void Files_are_copied_from_each_partitions_interim_folder_as_the_current_imager_does()
+    {
+        var layout = DefaultLayout(DiskType.Mbr, 2048 * MB);
+        const string img = @"C:\out\disk.img", interim = @"C:\interim";
+        string hostPath = Path.Combine(img, "mbr", "2");
+
+        var copies = DiskWritePlan.ForImage(layout, img, Pfs3, new InterimFiles(interim, InstallOsFiles: true))
+            .Steps.OfType<CopyFilesStep>().Select(s => s.CommandText).ToList();
+
+        // Get-CopyFilestoDiskCommands: FAT32 first, then the Amiga partitions ("System" for Workbench).
+        Assert.Equal(new[]
+        {
+            $"fs copy \"{Path.Combine(interim, "Emu68Boot", "*")}\" \"{Path.Combine(img, "mbr", "1")}\" --makedir TRUE --recursive TRUE --uaemetadata UaeFsDb --force TRUE",
+            $"fs copy \"{Path.Combine(interim, "System", "*")}\" \"{Path.Combine(hostPath, "rdb", "SDH0")}\" --makedir TRUE --recursive TRUE --uaemetadata UaeFsDb --force TRUE",
+            $"fs copy \"{Path.Combine(interim, "Work", "*")}\" \"{Path.Combine(hostPath, "rdb", "SDH1")}\" --makedir TRUE --recursive TRUE --uaemetadata UaeFsDb --force TRUE",
+        }, copies);
+
+        // Without the OS install, only the FAT32 files are copied.
+        var fatOnly = DiskWritePlan.ForImage(layout, img, Pfs3, new InterimFiles(interim, InstallOsFiles: false))
+            .Steps.OfType<CopyFilesStep>().ToList();
+        Assert.Single(fatOnly);
+    }
+
+    [Fact]
+    public async Task Interim_files_end_up_on_the_FAT32_and_Amiga_partitions()
+    {
+        string pfs3 = await TestFileSystems.Pfs3Aio();
+        string folder = Path.Combine(Path.GetTempPath(), "Emu68ImagerTests", Guid.NewGuid().ToString("N"));
+        string interim = Path.Combine(folder, "interim");
+        try
+        {
+            void Put(string relative, string text)
+            {
+                string path = Path.Combine(interim, relative);
+                Directory.CreateDirectory(Path.GetDirectoryName(path)!);
+                File.WriteAllText(path, text);
+            }
+            Put(Path.Combine("Emu68Boot", "config.txt"), "arm_64bit=1");
+            Put(Path.Combine("System", "S", "Startup-Sequence"), "; test");
+            Put(Path.Combine("Work", "ReadMe"), "work");
+
+            string img = Path.Combine(folder, "disk.img");
+            var plan = DiskWritePlan.ForImage(DefaultLayout(DiskType.Mbr, 1024 * MB), img,
+                new Dictionary<string, string> { [@"PFS\3"] = pfs3 }, new InterimFiles(interim, InstallOsFiles: true));
+            var log = new List<string>();
+            var writer = new HstDiskWriter();
+            writer.Message += (_, m) => log.Add(m);
+            var error = await writer.Run(plan.Steps);
+            Assert.True(error is null, error + "\n" + string.Join("\n", log));
+
+            string host = Path.Combine(img, "mbr", "2");
+            Assert.Contains("config.txt", await List(Path.Combine(img, "mbr", "1")));
+            Assert.Contains("Startup-Sequence", await List(Path.Combine(host, "rdb", "SDH0", "S")));
+            Assert.Contains("ReadMe", await List(Path.Combine(host, "rdb", "SDH1")));
+        }
+        finally
+        {
+            if (Directory.Exists(folder)) Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    private static async Task<List<string>> List(string path)
+    {
+        using var helper = new CommandHelper(NullLogger<ICommandHelper>.Instance, false);
+        var names = new List<string>();
+        var dir = new FsDirCommand(NullLogger<FsDirCommand>.Instance, helper, [], path, recursive: false);
+        dir.EntriesRead += (_, e) => names.AddRange(e.EntriesInfo.Entries.Select(x => x.Name));
+        var result = await dir.Execute(CancellationToken.None);
+        Assert.False(result.IsFaulted, $"{path}: {result.Error}");
+        return names;
+    }
+
     private static async Task<MediaInfo> Info(string path, bool rdb)
     {
         using var helper = new CommandHelper(NullLogger<ICommandHelper>.Instance, false);
