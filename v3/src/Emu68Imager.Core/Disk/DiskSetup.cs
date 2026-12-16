@@ -11,9 +11,11 @@ namespace Emu68Imager.Core.Disk;
 /// <summary>One row of PartitionTypes: a kind of partition on an MBR or GPT disk.</summary>
 /// <param name="PartitionType">"Emu68BOOT", "Amiga" or "Data".</param>
 /// <param name="Code">How the current imager names it in settings files: FAT32, ID76 (MBR), System, Data, Amiga (GPT).</param>
+/// <param name="TableCode">The partition table's type for it (sheet PartitionCode): 0xB or 0x76 on MBR, a GUID on GPT.</param>
 public sealed record PartitionTypeInfo(
     DiskType DiskType, bool IsDefault, string PartitionType, string Code, bool UserCanAdd, bool DefaultUserAdd,
-    string Label, string Name, long DefaultMaximumAddSizeBytes, long MinimumSizeBytes, long SizeDivider);
+    string Label, string Name, long DefaultMaximumAddSizeBytes, long MinimumSizeBytes, long SizeDivider,
+    string TableCode = "");
 
 /// <summary>One Amiga row of DiskDefaults: the Workbench ("System") or Work partition.</summary>
 public sealed record AmigaPartitionDefaults(
@@ -35,6 +37,9 @@ public sealed class DiskSetup
     public required long OverheadBytes { get; init; }
 
     public required int MaximumPartitions { get; init; }
+
+    /// <summary>The sector the partition area starts at (sheet FirstPartitionStartSector); partition starts are counted from it.</summary>
+    public required long FirstPartitionStartSector { get; init; }
     public required IReadOnlyList<PartitionTypeInfo> PartitionTypes { get; init; }
     public required AmigaPartitionDefaults Workbench { get; init; }
     public required AmigaPartitionDefaults Work { get; init; }
@@ -66,10 +71,12 @@ public sealed class DiskSetup
             FriendlyName = disk["DiskTypeFriendlyName"],
             OverheadBytes = Long(disk["GapAtStartBytes"]) + Long(disk["HSTImagerOverheadBytes"]),
             MaximumPartitions = (int)Long(disk["MaximumNumberPartitions"]),
+            FirstPartitionStartSector = Long(disk["FirstPartitionStartSector"]),
             PartitionTypes = sheet["PartitionTypes"].Where(r => r["DiskType"] == name).Select(r => new PartitionTypeInfo(
                 type, r.GetBool("DefaultPartition"), r["PartitionType"], CodeOf(type, r), r.GetBool("UserCanAdd"),
                 r.GetBool("DefaultUserAddPartition"), r["PartitionLabelGUI"], r["PartitionName"],
-                Long(r["DefaultMaximumAddSizeBytes"]), Long(r["MinimumSizeBytes"]), Long(r["SizeDivider"]))).ToList(),
+                Long(r["DefaultMaximumAddSizeBytes"]), Long(r["MinimumSizeBytes"]), Long(r["SizeDivider"]),
+                r["PartitionCode"])).ToList(),
             Workbench = Amiga(amiga.First(r => r["Disk"] == "System")),
             Work = Amiga(amiga.First(r => r["Disk"] == "Work")),
         };
