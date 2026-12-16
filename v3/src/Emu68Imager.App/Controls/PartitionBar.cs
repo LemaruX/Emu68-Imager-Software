@@ -5,7 +5,10 @@
 //  - Drag either edge of a partition to resize it (the left edge only where the partition may
 //    start elsewhere), or drag the middle to move it into free space either side.
 //  - Small partitions are drawn at least MinSegmentWidth wide so they can still be seen and
-//    clicked; the other segments share the rest of the width by size.
+//    clicked; free space only gets a sliver, so it doesn't push the scale out. The other
+//    segments share the rest of the width by size.
+//  - One pixel is a lot of bytes on a big disk (about 15 MiB on 16 GiB): hold Shift while
+//    dragging for finer steps, or type the exact size in the table.
 //
 // All the size rules are in PartitionArea; this control only turns the mouse into calls to it.
 using System;
@@ -23,7 +26,9 @@ namespace Emu68Imager.App.Controls;
 
 public class PartitionBar : Control
 {
-    private const double MinSegmentWidth = 64;  // narrowest a segment is drawn, in pixels
+    private const double MinSegmentWidth = 64;  // narrowest a partition is drawn, in pixels
+    private const double MinFreeWidth = 6;      // narrowest free space is drawn: a sliver, so the scale stays true
+    private const double FineDrag = 16;         // holding Shift moves an edge this many times more slowly
     private const double GrabDistance = 6;      // how near an edge the mouse must be to resize
     private const double DragThreshold = 4;     // how far the mouse moves before a click becomes a move
     private const double Gap = 2;               // white line between segments
@@ -102,12 +107,12 @@ public class PartitionBar : Control
         var small = new HashSet<int>();
         for (int pass = 0; pass < segments.Count; pass++)
         {
-            double share = width - small.Count * MinSegmentWidth;
+            double share = width - small.Sum(i => MinWidth(segments[i]));
             long rest = segments.Where((_, i) => !small.Contains(i)).Sum(s => s.SizeBytes);
             if (rest <= 0 || share <= 0) break;
             bool added = false;
             for (int i = 0; i < segments.Count; i++)
-                if (!small.Contains(i) && segments[i].SizeBytes * share / rest < MinSegmentWidth)
+                if (!small.Contains(i) && segments[i].SizeBytes * share / rest < MinWidth(segments[i]))
                 {
                     small.Add(i);
                     added = true;
@@ -115,7 +120,7 @@ public class PartitionBar : Control
             if (!added) { bytesPerPixel = rest / share; break; }
         }
 
-        double shareWidth = Math.Max(0, width - small.Count * MinSegmentWidth);
+        double shareWidth = Math.Max(0, width - small.Sum(i => MinWidth(segments[i])));
         long shareBytes = Math.Max(1, segments.Where((_, i) => !small.Contains(i)).Sum(s => s.SizeBytes));
         if (small.Count == segments.Count) bytesPerPixel = area.SizeBytes / width;
 
@@ -123,13 +128,15 @@ public class PartitionBar : Control
         for (int i = 0; i < segments.Count; i++)
         {
             double w = small.Contains(i)
-                ? Math.Min(MinSegmentWidth, width / segments.Count)
+                ? Math.Min(MinWidth(segments[i]), width / segments.Count)
                 : segments[i].SizeBytes * shareWidth / shareBytes;
             placed.Add(new Placed(segments[i], x, w));
             x += w;
         }
         return placed;
     }
+
+    private static double MinWidth(Segment segment) => segment.IsFree ? MinFreeWidth : MinSegmentWidth;
 
     // ---- Drawing ----
 
@@ -218,7 +225,8 @@ public class PartitionBar : Control
     private DragMode _drag;
     private Partition? _dragPartition;
     private double _dragStartX;
-    private long _dragStartValue;
+    private double _dragLastX;
+    private double _dragValue;   // the size or start the mouse asks for, in bytes
     private double _bytesPerPixel;
 
     // The partition edge under x, if any: a right edge, or a left edge the partition may move.
@@ -267,7 +275,8 @@ public class PartitionBar : Control
         _drag = mode;
         _dragPartition = partition;
         _dragStartX = x;
-        _dragStartValue = value;
+        _dragLastX = x;
+        _dragValue = value;
         e.Pointer.Capture(this);
         e.Handled = true;
     }
@@ -294,12 +303,16 @@ public class PartitionBar : Control
             Cursor = new Cursor(StandardCursorType.SizeAll);
         }
 
-        long delta = (long)(dx * _bytesPerPixel);
+        // Each move adds to the asked-for value, so Shift can be pressed or let go mid-drag.
+        double step = (x - _dragLastX) * _bytesPerPixel / (e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? FineDrag : 1);
+        _dragLastX = x;
+        _dragValue += _drag == DragMode.ResizeStart ? -step : step;
+        long value = (long)Math.Max(0, _dragValue);
         switch (_drag)
         {
-            case DragMode.Resize: area.Resize(_dragPartition, _dragStartValue + delta); break;
-            case DragMode.ResizeStart: area.ResizeFromStart(_dragPartition, _dragStartValue - delta); break;
-            default: area.Move(_dragPartition, _dragStartValue + delta); break;
+            case DragMode.Resize: area.Resize(_dragPartition, value); break;
+            case DragMode.ResizeStart: area.ResizeFromStart(_dragPartition, value); break;
+            default: area.Move(_dragPartition, value); break;
         }
 
         Selection = area.SegmentOf(_dragPartition);

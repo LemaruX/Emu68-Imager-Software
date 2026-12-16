@@ -69,6 +69,8 @@
                 </Grid>
 
                 <controls:PartitionBar Area="{Binding Disk.Area}" Selection="{Binding Disk.Selection}" />
+                <TextBlock Classes="muted" TextWrapping="Wrap"
+                           Text="Drag an edge to resize, or the middle to move. Hold Shift while dragging for finer steps." />
 
                 <WrapPanel ItemSpacing="8" LineSpacing="8">
                     <ComboBox ItemsSource="{Binding AddTypes}" SelectedItem="{Binding SelectedAddType}" Width="270">
