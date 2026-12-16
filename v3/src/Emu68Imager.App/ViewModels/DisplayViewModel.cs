@@ -36,6 +36,20 @@ public partial class DisplayViewModel : StepViewModel
     private bool _loading;
     private bool _refreshing;
 
+    /// <summary>The resolutions that go into Devs:Picasso96Settings. RTG Workbench modes must be one of them.</summary>
+    public P96ResolutionSet P96 { get; private set; } = P96ResolutionSet.FromSheet(InputDataStore.Current);
+
+    /// <summary>The resolution of the chosen RTG Workbench mode, which has to stay in the P96 list.</summary>
+    public (int Width, int Height)? WorkbenchResolution =>
+        IsRtg && SelectedWorkbenchScreenMode?.Mode is { } mode ? (mode.Width, mode.Height) : null;
+
+    /// <summary>Use the list the user made in the P96 resolutions window.</summary>
+    public void ApplyP96(P96ResolutionSet set)
+    {
+        P96 = set;
+        RefreshWorkbenchModes();
+    }
+
     public DisplayViewModel() : base(3, "Display & Pi", "Display and Raspberry Pi settings",
         "Screen modes for the Pi and Workbench, Unicam, and the SD card and chipset options.")
     {
@@ -194,7 +208,9 @@ public partial class DisplayViewModel : StepViewModel
                 WorkbenchProblem = "Set the custom resolution first.";
         }
 
-        var modes = WorkbenchProblem is null ? Modes.WorkbenchModesFor(IsRtg, width, height) : [];
+        var modes = WorkbenchProblem is null
+            ? Modes.WorkbenchModesFor(IsRtg, width, height).Where(m => !m.IsRtg || P96.IsIncluded(m.Width, m.Height)).ToList()
+            : [];
         var keep = SelectedWorkbenchScreenMode is { } current && modes.Contains(current.Mode) ? current : null;
         var keptDepth = keep is null ? null : SelectedDepth?.Bits;
 

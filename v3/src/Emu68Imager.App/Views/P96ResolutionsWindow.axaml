@@ -1,0 +1,54 @@
+<!-- Choose which resolutions go into the Picasso96 settings file. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Emu68Imager.App.ViewModels"
+        x:Class="Emu68Imager.App.Views.P96ResolutionsWindow"
+        x:DataType="vm:P96ResolutionsViewModel"
+        Title="P96 resolutions"
+        Width="780" Height="620" MinWidth="620" MinHeight="520"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource PageBrush}">
+    <Grid RowDefinitions="Auto,*,Auto,Auto,Auto,Auto" Margin="24">
+        <StackPanel Spacing="4" Margin="0,0,0,12">
+            <TextBlock Text="P96 resolutions" Classes="h2" />
+            <TextBlock Classes="muted" TextWrapping="Wrap"
+                       Text="Choose the resolutions that go into the Picasso96 settings file. Hold Ctrl or Shift to pick several. Every colour depth is included for each resolution." />
+        </StackPanel>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,*" ColumnSpacing="12">
+            <Grid RowDefinitions="Auto,*" RowSpacing="6">
+                <TextBlock Text="Available presets" Classes="label" Margin="0" />
+                <ListBox Grid.Row="1" Name="AvailableList" ItemsSource="{Binding Available}" SelectionMode="Multiple,Toggle" />
+            </Grid>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="8">
+                <Button Classes="secondary" Content="Add &gt;" Click="OnAdd" HorizontalAlignment="Stretch" />
+                <Button Classes="secondary" Content="&lt; Remove" Click="OnRemove" HorizontalAlignment="Stretch" />
+            </StackPanel>
+            <Grid Grid.Column="2" RowDefinitions="Auto,*" RowSpacing="6">
+                <TextBlock Text="Included in the file" Classes="label" Margin="0" />
+                <ListBox Grid.Row="1" Name="IncludedList" ItemsSource="{Binding Included}" SelectionMode="Multiple,Toggle" />
+            </Grid>
+        </Grid>
+
+        <TextBlock Grid.Row="2" Margin="0,12,0,0" Text="{Binding Problem}" Foreground="{StaticResource BadBrush}"
+                   TextWrapping="Wrap" IsVisible="{Binding Problem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+        <Border Grid.Row="3" Classes="card" Margin="0,12,0,0" Padding="16">
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <TextBlock Text="Add your own" VerticalAlignment="Center" FontWeight="SemiBold" />
+                <TextBlock Text="Width" VerticalAlignment="Center" />
+                <TextBox Width="90" Text="{Binding CustomWidth}" />
+                <TextBlock Text="Height" VerticalAlignment="Center" />
+                <TextBox Width="90" Text="{Binding CustomHeight}" />
+                <Button Classes="secondary" Content="Add" Click="OnAddCustom" />
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="5" Margin="0,16,0,0" ColumnDefinitions="Auto,Auto,*,Auto,Auto" ColumnSpacing="8">
+            <Button Classes="secondary" Content="Reset to defaults" Click="OnReset" />
+            <Button Grid.Column="1" Classes="secondary" Content="Clear included" Click="OnClear" />
+            <Button Grid.Column="3" Classes="secondary" Content="Cancel" Click="OnCancel" />
+            <Button Grid.Column="4" Classes="primary" Content="Save" Click="OnSave" IsEnabled="{Binding CanSave}" />
+        </Grid>
+    </Grid>
+</Window>

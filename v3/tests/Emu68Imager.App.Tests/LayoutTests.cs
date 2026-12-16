@@ -46,6 +46,30 @@ public class LayoutTests
             $"Step {step + 1} at width {width}:\n" + string.Join("\n", problems));
     }
 
+    [AvaloniaTheory]
+    [InlineData(620)]
+    [InlineData(780)]
+    [InlineData(1200)]
+    public void The_p96_resolutions_window_fits(int width)
+    {
+        var display = new DisplayViewModel();
+        var editor = new P96ResolutionsViewModel(display.P96, (1280, 720));
+        editor.Problem = "That is the resolution of the Workbench screen mode you chose, so it can't be removed.";
+
+        var window = new P96ResolutionsWindow { DataContext = editor, Width = width, Height = 620 };
+        window.Show();
+        for (int i = 0; i < 3; i++)
+        {
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            window.UpdateLayout();
+        }
+
+        var problems = Find(window).Concat(FindClippedBoxes(window)).Distinct().ToList();
+        window.Close();
+
+        Assert.True(problems.Count == 0, $"P96 window at width {width}:\n" + string.Join("\n", problems));
+    }
+
     // Turns on every option that reveals more controls, so they all get checked.
     private static void ShowEverything(MainViewModel vm)
     {

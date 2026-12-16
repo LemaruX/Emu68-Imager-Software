@@ -59,3 +59,17 @@ be 8, 16 or 24-bit (default 24). The current imager also offers 32, but in a tes
 | OutputType, OutputPath | 4 Disk layout (shown again in 5) | Select Physical vs Image for Output, Select Media to Use, image location and size |
 | DeleteAllDownloadedFiles | Tool settings (not built yet, kept as loaded) | Delete Existing Downloaded Files |
 | RunParallel | Tool settings (not built yet, kept as loaded) | Download Files in Parallel |
+
+## Input data and P96 resolutions
+
+- The input data spreadsheet is downloaded in the background at start and saved to
+  `%LOCALAPPDATA%\Emu68 Imager\input-data.tsv`. The next start uses the saved copy; with no saved
+  copy a built-in copy of the small tables (`InputData/snapshot.txt`) is used. A download that
+  isn't a real sheet (e.g. a sign-in page) is never saved over a good copy.
+- The Amiga OS, Software and Display pages read their choices from it. Not filtered yet by Emu68
+  version type, as the current imager does for MUI, Poseidon and network stack.
+- "Customise P96 resolutions" (RTG only) works like the current imager's P96 Resolution Manager:
+  57 presets selected to start, add presets or your own size (320x200 to 8192x8192), the Workbench
+  screen mode's resolution can't be removed, at least one must stay. Like the current imager, the
+  list isn't saved in .e68 files. RTG Workbench modes are limited to the included resolutions.
+

@@ -75,7 +75,8 @@
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="24" Margin="0,16,0,0">
                     <CheckBox Content="Backdrop" IsChecked="{Binding Backdrop}" />
-                    <Button Classes="secondary" Content="Customise P96 resolutions..." />
+                    <Button Classes="secondary" Content="Customise P96 resolutions..." Click="OnCustomiseP96"
+                            IsVisible="{Binding IsRtg}" />
                 </StackPanel>
             </StackPanel>
         </Border>
