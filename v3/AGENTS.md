@@ -55,6 +55,14 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
   scale, labelled "0 (strongest)" to "4 (none)", and start at 4 when ticked (the current imager
   starts at 0). Scan lines are offered for every Emu68 version, as in the current imager. The
   C790 warning shows only after C790 is chosen on an Emu68 version that can't use it.
+- **Disk writing:** `Core/Disk/Writing`. `DiskWritePlan` makes the current imager's HST Imager
+  steps in its order (Get-NewDiskorImageCommands, Initialize-GPTMBRDisk,
+  Get-DiskStructurestoMBRGPTDiskorImageCommands, Get-CopyFilestoDiskCommands); `HstDiskWriter`
+  runs them with Hst.Imager.Core. It differs from the original only where the original's
+  commands fail (docs/ORIGINAL-IMAGER-ISSUES.md items 11 and 12): GPT partitions get a name and a
+  format type, and partitions are numbered by their place on the disk. Amiga file systems
+  (pfs3aio) are downloaded, never committed; the tests fetch them from Aminet with the sheet's
+  MD5s into a cache outside the repo.
 - **Layout test:** when you add controls to a page, show them in `LayoutTests.ShowEverything` so
   the overflow check covers them.
 - **Writing:** comments and UI text in plain English, in full sentences, with no jargon a user
