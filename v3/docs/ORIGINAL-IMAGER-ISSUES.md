@@ -554,7 +554,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ---
 
-## 24. The "Lines added" end comments in changed scripts are wrong, and on 3.1 and 3.9 the last one starts with `'`
+## 24. With Workbench 3.1 and 3.9, User-Startup ends with a line that stops the Startup-Sequence
 
 - **Which version:** only in the new install code on upstream Development (commit 091f750, 15 December 2026). The released version (`main`, fb401d1) changes scripts with `Update-AmigaScripts.ps1`, which writes its own BEGIN and END comment for each change (read, not run).
 - **What happens:** `Write-UpdatedAmigaScripts` puts each block of added lines between a
@@ -568,13 +568,22 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
     `';Lines added by Emu68 Imager v2.3 - END`, with a stray `'` at the start. With Workbench 3.1
     and 3.9 the last script changed is `S:User-Startup`, so this is its last line on every
     install. (With 3.2 the last script is the ARexx MenuTools, whose END comment is right.)
+    That line isn't a comment to AmigaDOS: in WinUAE on Kickstart 3.1, a User-Startup ending
+    with it, run at FailAt 10, stops the Startup-Sequence that ran it. The 3.1 and 3.9
+    Startup-Sequences the imager writes run User-Startup at FailAt 10 just before `C:LoadWB`, so
+    from reading them `C:LoadWB` wouldn't be reached and Workbench wouldn't open.
 - **Why:** `Write-UpdatedAmigaScripts.ps1` lines 19 and 20 test `$line`, the row that starts the
   next block, not the block being closed, and use different wording; line 59 has the extra `'`.
 - **How it was shown:** `Get-ChangedScripts.ps1` runs the imager's own `Write-OSInstallLines` and
   `Write-UpdatedAmigaScripts` with real install media for 3.1, 3.2, 3.2 (GlowIcons, German),
   3.2.3 (GlowIcons, Czech) and 3.9, and copies the scripts written. The 3.1 and 3.9
   `S/User-Startup` end with the `'` line; the block added to the 3.2 `S/User-Startup` has no END comment.
-- **Not tested:** what AmigaDOS does with the `'` line when User-Startup runs at boot.
+- **How the boot was shown:** `Test-UserStartupQuoteLine.ps1` boots a small folder in WinUAE
+  (Kickstart 3.1 40.063, the 3.1 `C:Execute` and `C:SetPatch`) whose Startup-Sequence runs
+  `Execute S:User-Startup` at FailAt 10, then writes a line to a file. With the User-Startup
+  ending in the `'` line, nothing after `Execute` ran; with the same line without the `'`, it did.
+- **Not tested:** a whole 3.1 or 3.9 install booted, and Workbench 3.9's own Execute (the test
+  used 3.1's).
 - **v3:** every block ends with "Lines added by Emu68 Imager … - END" in its own comment style.
 - **Suggested fix:** keep the flag with the block (`ScriptArexxFlag = $line.ScriptArexxFlag` in the
   `[PSCustomObject]` made on line 24), and when a block is closed (lines 19 and 53) test
