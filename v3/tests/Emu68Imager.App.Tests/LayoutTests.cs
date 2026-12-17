@@ -22,6 +22,13 @@ public class LayoutTests
         from width in new[] { 900, 1200, 1900 }
         select new object[] { step, width };
 
+    [AvaloniaFact]
+    public void The_windows_have_the_imagers_icon()
+    {
+        Assert.NotNull(new MainWindow { DataContext = new MainViewModel(TestDisks.List) }.Icon);
+        Assert.NotNull(new P96ResolutionsWindow().Icon);
+    }
+
     [AvaloniaTheory]
     [MemberData(nameof(Cases))]
     public void Nothing_overflows_or_overlaps(int step, int width)

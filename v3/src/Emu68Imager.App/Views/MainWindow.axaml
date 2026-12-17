@@ -5,6 +5,7 @@
         x:Class="Emu68Imager.App.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="Emu68 Imager"
+        Icon="/Assets/emu68imager.ico"
         Width="1200" Height="820" MinWidth="900" MinHeight="600"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource PageBrush}">

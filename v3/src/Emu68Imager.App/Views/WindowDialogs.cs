@@ -27,6 +27,7 @@ public sealed class WindowDialogs(Control owner) : IUserDialogs
         var dialog = new Window
         {
             Title = title,
+            Icon = window.Icon,
             Width = 520,
             SizeToContent = SizeToContent.Height,
             CanResize = false,
