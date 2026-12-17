@@ -34,6 +34,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 1. Unticking "Enable Scanlines" doesn't turn scan lines off
 
+- **Which version:** also in the released version (`main`, fb401d1): both files are the same there (read, not run).
 - **Where:** `Assets/UIActions/EditUnicamSettings/WPF_EditUnicamSettingsWindow_Unicam_EnableScanLines_checkBox.ps1`
   and `WPF_EditUnicamSettingsWindow_OK_Button.ps1`
 - **What happens:** unticking the box only hides the sliders. The OK button still saves the
@@ -58,6 +59,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 2. Emu68 1.0.7 doesn't read the `scanline=` the imager writes to cmdline.txt
 
+- **Which version:** also in the released version (`main`, fb401d1): `Update-CmdlineTxt.ps1` lines 46 and 47 write the same `scanline=` (read, not run).
 - **Where:** `Get-CmdlineTxt.ps1` adds `scanline=<non-laced>,<laced>` to the Emu68 line.
 - **What was checked:** nothing the imager installs for 1.0.7 contains the word "scanline":
   both 1.0.7 kernels (`Emu68-pistorm`, `Emu68-pistorm32lite`, with the built-in Unicam driver
@@ -91,6 +93,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 2a. The two scan line rules disagree about 0 (minor)
 
+- **Which version:** also in the released version (`main`, fb401d1): the same two tests are `Update-CmdlineTxt.ps1` line 46 and `Get-ConfigTXT.ps1` line 95, and the sliders have no starting value there either (read, not run).
 - **Where:** `Get-CmdlineTxt.ps1` tests the values as true or false, so 0 counts as not set.
   `Get-ConfigTXT.ps1` tests for empty, so 0 counts as set.
 - **What happens:** with both sliders at 0, `cmdline.txt` has no `scanline=`, but `config.txt`
@@ -109,6 +112,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 3. The RTG Workbench screen mode ID doesn't exist
 
+- **Which version:** only in the new install code on upstream Development (commit 091f750, 15 December 2026). The released version (`main`, fb401d1) has no `Write-ScreenModes`; it takes the mode from the sheet through `Get-ScreenModePrefs`. That wasn't tested.
 - **Where:** `Write-ScreenModes.ps1` line 53 writes the resolution's DisplayID + 3 to
   `ScreenMode.prefs`.
 - **What happens:** with the default P96 resolutions, 1280x720 has DisplayID `0x50021000`, so
@@ -137,6 +141,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 4. Screen mode colour depths in the sheet are too low
 
+- **Which version:** also in the released version (`main`, fb401d1): it loads the same sheet (GID 765528653) with the same MaxDepthOCS and MaxDepthECS values (read, not run).
 - **Where:** input data sheet, `ScreenModesWB`, columns `MaxDepthOCS` and `MaxDepthECS`.
 - **What happens:** screens were opened at depths 1 to 8 on a real A600 (ECS) and in WinUAE
   set to OCS (an emulator):
@@ -157,6 +162,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 5. Loading a settings file with no languages adds a language called "LanguagesDetails"
 
+- **Which version:** only on upstream Development, not in the released version. Settings files from the released version (`main`, fb401d1) have no languages (read, not run).
 - **Where:** `Get-SettingsDataforSave .ps1` writes `LanguagesDetails` (with no `;`) when no
   languages are chosen. `Read-SettingsFile.ps1` removes `LanguagesDetails;` (with a `;`), so
   nothing is removed, and the whole word is added as a language.
@@ -170,6 +176,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 6. A ";" in a setting, such as the Wi-Fi password, is cut off when loaded
 
+- **Which version:** also in the released version (`main`, fb401d1): it writes `Setting;WifiPassword;` and the value without quotes, and reads the file with `ConvertFrom-Csv` split on `;` (read, not run).
 - **Where:** `Get-SettingsDataforSave .ps1` writes values as they are (for example
   `Setting;WifiPassword;<password>`). `Read-SettingsFile.ps1` reads the line as `;`-separated
   with three columns.
@@ -184,6 +191,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 7. The Amiga disk row in a settings file is always blank
 
+- **Which version:** also in the released version (`main`, fb401d1): the RDB row is built from `$_.PartitionName` of the `Get-Variable` list in the same way (read, not run).
 - **Where:** `Get-SettingsDataforSave .ps1` reads `$_.PartitionName` and `$_.Partition` from
   the results of `Get-Variable`, but those objects only have `Name` and `Value`.
 - **What happens:** every Amiga disk is saved as `RDBDetails;;;;;;;`.
@@ -200,6 +208,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 8. Integer scaling is written as `dtparam=integer`, but Emu68 1.1 calls it `int`
 
+- **Which version:** also in the released version (`main`, fb401d1): `Get-ConfigTXT.ps1` writes `dtparam=$($DTParamPrefix)integer` (read, not run).
 - **Where:** `Get-ConfigTXT.ps1`, Unicam block: `dtparam=integer`.
 - **What happens:** the 1.1 Beta's `unicam.dtbo` has no `integer` parameter; integer scaling is
   `int`. The imager's own `config11.txt` template also lists it as `int`.
@@ -214,6 +223,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 9. The SD card speed is written as `dtparam=Speed=`, but Emu68 1.1 calls it `clock`
 
+- **Which version:** also in the released version (`main`, fb401d1): `Get-ConfigTXT.ps1` writes `dtparam=Speed=` (read, not run).
 - **Where:** `Get-ConfigTXT.ps1`, the SDHC and EMMC blocks: `dtparam=Speed=<MHz>`.
 - **What happens:** neither `sdhc.dtbo` nor `emmc.dtbo` has a `Speed` parameter. The speed is
   `clock` (`hs-clock-mhz`). The imager's own `config11.txt` template also says `clock=num`.
@@ -228,6 +238,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 10. DMA and IRQ are written for the Pi 3 SD driver, which doesn't have them
 
+- **Which version:** also in the released version (`main`, fb401d1): `Get-ConfigTXT.ps1` writes the DMA and IRQ lines (read, not run).
 - **Where:** `Get-ConfigTXT.ps1` writes `dtparam=dma` and `dtparam=irq` after both
   `dtoverlay=sdhc` (Pi 3, Zero 2) and `dtoverlay=emmc` (Pi 4, CM4).
 - **What happens:** in the 1.1 Beta, only `emmc.dtbo` has `dma` and `irq`; `sdhc.dtbo` doesn't.
@@ -240,6 +251,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 11. A GPT disk can't be written: the GPT commands are in the MBR form
 
+- **Which version:** only on upstream Development, not in the released version. The released version (`main`, fb401d1) only writes MBR disks; GPT stops with "Error in Coding" (read, not run).
 - **Where:** `Get-DiskStructurestoMBRGPTDiskorImageCommands.ps1` builds the same commands for
   MBR and GPT: `<type> part add <path> <code> <size> --start-sector <n>` and
   `<type> part format <path> <number> <volume name>`. Same on upstream Development (091f750).
@@ -265,6 +277,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 12. On MBR, files for a FAT32 partition after the ID 76 partition go to the wrong partition
 
+- **Which version:** also in the released version (`main`, fb401d1): it numbers the FAT32 partitions only, in the same way (read, not run).
 - **Where:** `Get-CopyFilestoDiskCommands.ps1` copies each FAT32 partition's files to
   `<path>\MBR\<n>`, where `n` counts only the FAT32 partitions (1, 2, ...), not the partition's
   number on the disk.
@@ -282,6 +295,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 13. "Enable Buptest" does the opposite in cmdline.txt (Emu68 1.0.7)
 
+- **Which version:** only on upstream Development, not in the released version. The released version (`main`, fb401d1) adds `buptest` only when Enable Buptest is ticked (Kickstart 3.2), which is the right way round (read, not run).
 - **Where:** `Write-PackageInstallLines.ps1` lines 150-160. `$CmdlineNoBupTest` is made *without*
   the `-NoBuptest` switch, so it has buptest. When Enable Buptest is ticked, `cmdline.txt` is made
   *with* `-NoBuptest`, and the version with buptest goes to `cmdline.txt.bak`.
@@ -311,6 +325,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 14. With RTG, `ScreenMode.prefs` gets no screen size or colour depth
 
+- **Which version:** only in the new install code on upstream Development (commit 091f750, 15 December 2026). The released version (`main`, fb401d1) has no `Write-ScreenModes`; it writes `ScreenMode.prefs` through `Get-ScreenModePrefs` instead. That wasn't tested.
 - **Where:** `Write-ScreenModes.ps1` line 65. It reads `$ScreenModeNativeDefault`, which doesn't
   exist; the variable set on line 49 is `$ScreenModeDetailsNativeDefault`.
 - **What happens:** with RTG chosen, `Prefs/Env-Archive/Sys/ScreenMode.prefs` has the PAL High Res
@@ -330,6 +345,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 15. Unticked packages still get their folders and icon changes
 
+- **Which version:** the four filters are in the new install code on upstream Development (commit 091f750, 15 December 2026). In the released version (`main`, fb401d1), `Get-PackageSources` only lists ticked packages, and `Write-AmigaFilestoInterimDrive.ps1` filters these rows by that list (lines 201, 553, 584, 754 and 887). The `Get-NewInstallPathFolders` part is also in the released version: the file is the same there (read, not run).
 - **Where:** `Get-InstallRequirements.ps1` lines 89 to 100. The ScriptModify,
   FileContentsModifyPath, FolderstoAdd and InfoFiles rows are kept with
   `.where({ $ValidPackages[$_.PackageName] })`. `Get-PackagestoInstall` lists every selectable
@@ -358,6 +374,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 16. After a package's files are listed once, changing its folder again is ignored
 
+- **Which version:** also in the released version (`main`, fb401d1): `$RowDatatoUse = $RowData` is `Get-InputFileCSV.ps1` line 107 there (read, not run).
 - **Where:** `Get-InputFileCSV.ps1`. `$RowDatatoUse = $RowData` doesn't copy the row, so writing
   the user's folder into `$RowDatatoUse` changes the loaded table (`$Script:InputCSVs`) itself.
   The next time the table is read, the row no longer has the usual folder, so the new one isn't
@@ -379,6 +396,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 17. Moving a package doesn't move its extra folders
 
+- **Which version:** also in the released version (`main`, fb401d1): the FolderstoAdd branch is the same, `Get-InputFileCSV.ps1` lines 119 to 123 (read, not run).
 - **Where:** `Get-InputFileCSV.ps1`, the FolderstoAdd branch. It checks the row's `DestinationPath`
   for the package's usual folder, but the FoldersToAdd table has no `DestinationPath` column (it
   has `LocationtoInstall`). From reading the code: with the column missing the index is -1, so it
