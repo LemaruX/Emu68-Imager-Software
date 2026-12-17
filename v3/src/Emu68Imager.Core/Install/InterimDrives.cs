@@ -35,6 +35,71 @@ public sealed class InterimDrives(string root)
         File.WriteAllBytes(path, bytes);
     }
 
+    /// <summary>Makes a folder (and the folders above it) if it isn't there (Add-InstallDirectory).</summary>
+    public void CreateFolder(string folder) => Directory.CreateDirectory(AsFirstSpelt(folder));
+
+    /// <summary>
+    /// Records a file's Amiga protection bits (e.g. "RWED", "SRWED") in the _UAEFSDB.___ file of
+    /// its folder, which the disk copy reads (Get-UAEFSDB and Update-UAEFSDB). An existing record
+    /// for the same name is replaced.
+    /// </summary>
+    public void SetProtection(string path, string bits)
+    {
+        path = AsFirstSpelt(path);
+        var name = Path.GetFileName(path);
+        var record = UaeFsDbRecord(bits, name);
+        var database = Path.Combine(Path.GetDirectoryName(path)!, "_UAEFSDB.___");
+        Directory.CreateDirectory(Path.GetDirectoryName(database)!);
+        if (!File.Exists(database))
+        {
+            File.WriteAllBytes(database, record);
+            return;
+        }
+        var bytes = File.ReadAllBytes(database);
+        for (var i = 0; i + UaeFsDbRecordSize <= bytes.Length; i += UaeFsDbRecordSize)
+        {
+            var nameField = bytes.AsSpan(i + 5, 257);
+            var end = nameField.IndexOf((byte)0);
+            var existing = System.Text.Encoding.ASCII.GetString(end >= 0 ? nameField[..end] : nameField);
+            if (existing.Length > 0 && existing.Equals(name, StringComparison.OrdinalIgnoreCase))
+            {
+                record.CopyTo(bytes, i);
+                File.WriteAllBytes(database, bytes);
+                return;
+            }
+        }
+        using var stream = new FileStream(database, FileMode.Append, FileAccess.Write);
+        stream.Write(record);
+    }
+
+    private const int UaeFsDbRecordSize = 600;
+
+    // One record: 1, 0, 0, 0, the protection byte, then the Amiga name and the host name (257 bytes
+    // each) and the comment (81 bytes), ASCII and ending in 0. Read, write, execute and delete are
+    // set when the bit is clear, as on the Amiga.
+    private static byte[] UaeFsDbRecord(string bits, string name)
+    {
+        bits = bits.ToUpperInvariant();
+        byte mask = 0;
+        if (bits.Contains('H')) mask |= 0x80;
+        if (bits.Contains('S')) mask |= 0x40;
+        if (bits.Contains('P')) mask |= 0x20;
+        if (bits.Contains('A')) mask |= 0x10;
+        if (!bits.Contains('R')) mask |= 0x08;
+        if (!bits.Contains('W')) mask |= 0x04;
+        if (!bits.Contains('E')) mask |= 0x02;
+        if (!bits.Contains('D')) mask |= 0x01;
+
+        var record = new byte[UaeFsDbRecordSize];
+        record[0] = 1;
+        record[4] = mask;
+        var nameBytes = System.Text.Encoding.ASCII.GetBytes(name);
+        var length = Math.Min(nameBytes.Length, 256);
+        nameBytes.AsSpan(0, length).CopyTo(record.AsSpan(5));
+        nameBytes.AsSpan(0, length).CopyTo(record.AsSpan(262));
+        return record;
+    }
+
     private string AsFirstSpelt(string path)
     {
         var current = Root;

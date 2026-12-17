@@ -110,6 +110,16 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
   CD by its files and the Boing Bags by MD5 (Compare-CDHashes). 3.2.3 is ADFs too. Same results as
   the original on the user's media for six setups (Get-InstallMediaResults.ps1), except that
   missing CD media are listed (issue 20). Not yet wired to the OS page (its list is a placeholder).
+- **Installing Workbench:** `OsInstaller.Files` picks the OSFilestoInstall rows and `Install`
+  writes them from the found media (Write-OSInstallLines): ADF files (.Z unpacked), CD files in
+  one batch at the end, Boing Bag files from the zip inside the .lha; protection bits go into
+  `_UAEFSDB.___` (`InterimDrives.SetProtection`), WBConfig.prefs gets the backdrop byte. Default
+  icons, icons to change and scripts are handed back for later steps. With the original's row
+  order it writes byte-identical files, icons and scripts to the original for 3.1, 3.2 (Standard
+  and GlowIcons + German), 3.2.3 (GlowIcons + Czech) and 3.9 on the user's media
+  (Get-InstalledOsFiles.ps1). Deliberate differences: `Update/Disk.info` is found (the original
+  stops there with Standard icons on 3.1 and 3.2, issue 21), and rows keep the input data's order
+  (the original's sort isn't stable; only folder spelling and `_UAEFSDB.___` record order differ).
 - **Downloads:** `Core/Downloads` lists, finds, fetches and checks the files the packages come from
   (PackageSources). "Download Files in Parallel" (RunParallel) means 2 to 10 at once, 4 to start with; the
   number is kept in `AppPreferences`, never in the .e68 file.
