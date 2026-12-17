@@ -24,7 +24,7 @@ public class WifiWarningTests
         var vm = WithNetwork("John\u2019s iPhone", "password123");
 
         Assert.True(vm.HasWifiWarning);
-        Assert.StartsWith("The Wi-Fi name contains \u2019.", vm.WifiWarning);
+        Assert.Equal("\u2019 in the Wi-Fi name may stop it connecting.", vm.WifiWarning);
     }
 
     [Fact]
@@ -33,7 +33,7 @@ public class WifiWarningTests
         var vm = WithNetwork("Home", "caf\u00e9 password");
 
         Assert.True(vm.HasWifiWarning);
-        Assert.StartsWith("The Wi-Fi password contains a special character.", vm.WifiWarning);
+        Assert.Equal("A special character in the password may stop Wi-Fi connecting.", vm.WifiWarning);
         Assert.DoesNotContain("\u00e9", vm.WifiWarning);
     }
 }

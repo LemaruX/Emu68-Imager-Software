@@ -155,16 +155,13 @@ public partial class SoftwareViewModel : StepViewModel
     {
         get
         {
-            var risky = new (string Field, string Characters)[] { ("name", WirelessPrefs.RiskyCharacters(Ssid)), ("password", WirelessPrefs.RiskyCharacters(WifiPassword)) }
-                .Where(f => f.Characters.Length > 0)
-                .ToList();
-            if (risky.Count == 0)
-                return "";
-            // The password's characters aren't repeated here: it is hidden on screen.
-            var what = string.Join(" and ", risky.Select(f =>
-                f.Field == "name" ? $"The Wi-Fi name contains {string.Join(" ", f.Characters.ToCharArray())}" : "The Wi-Fi password contains a special character"));
-            return $"{what}. The Amiga may not receive this correctly, and then Wi-Fi won't connect. " +
-                   "Plain English letters, numbers and punctuation are safe.";
+            var name = WirelessPrefs.RiskyCharacters(Ssid);
+            if (name.Length > 0)
+                return $"{string.Join(" ", name.ToCharArray())} in the Wi-Fi name may stop it connecting.";
+            // The password's characters aren't shown: it is hidden on screen.
+            return WirelessPrefs.RiskyCharacters(WifiPassword).Length > 0
+                ? "A special character in the password may stop Wi-Fi connecting."
+                : "";
         }
     }
 
