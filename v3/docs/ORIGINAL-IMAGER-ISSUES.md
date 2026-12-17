@@ -551,3 +551,51 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 - **Suggested fix:** line 10, use the row's drive:
   `Join-PathMulti $Script:Settings.InterimAmigaDrives $_.DrivetoInstall $_.DestinationPath -UseFullPath -ExtendedPrefix`.
 - **Status:** not reported.
+
+---
+
+## 24. The "Lines added" end comments in changed scripts are wrong, and on 3.1 and 3.9 the last one starts with `'`
+
+- **Which version:** only in the new install code on upstream Development (commit 091f750, 15 December 2026). The released version (`main`, fb401d1) changes scripts with `Update-AmigaScripts.ps1`, which writes its own BEGIN and END comment for each change (read, not run).
+- **What happens:** `Write-UpdatedAmigaScripts` puts each block of added lines between a
+  "Lines added by Emu68 Imager v2.3 - BEGIN" comment and an END comment, but:
+  - the END comment of every block except the last is written as
+    `;Adding Lines from Emu68 Imager v2.3 - END`, and only if the *next* block is neither ARexx nor
+    a Remove. So the block before a Remove or an ARexx block has no END comment, and an ARexx
+    block followed by an AmigaDOS one would get a `;` comment, which isn't an ARexx comment (from
+    reading; no current rows do this);
+  - the last END comment, when the last script changed isn't ARexx, is
+    `';Lines added by Emu68 Imager v2.3 - END`, with a stray `'` at the start. With Workbench 3.1
+    and 3.9 the last script changed is `S:User-Startup`, so this is its last line on every
+    install. (With 3.2 the last script is the ARexx MenuTools, whose END comment is right.)
+- **Why:** `Write-UpdatedAmigaScripts.ps1` lines 19 and 20 test `$line`, the row that starts the
+  next block, not the block being closed, and use different wording; line 59 has the extra `'`.
+- **How it was shown:** `Get-ChangedScripts.ps1` runs the imager's own `Write-OSInstallLines` and
+  `Write-UpdatedAmigaScripts` with real install media for 3.1, 3.2, 3.2 (GlowIcons, German),
+  3.2.3 (GlowIcons, Czech) and 3.9, and copies the scripts written. The 3.1 and 3.9
+  `S/User-Startup` end with the `'` line; the block added to the 3.2 `S/User-Startup` has no END comment.
+- **Not tested:** what AmigaDOS does with the `'` line when User-Startup runs at boot.
+- **v3:** every block ends with "Lines added by Emu68 Imager … - END" in its own comment style.
+- **Suggested fix:** keep the flag with the block (`ScriptArexxFlag = $line.ScriptArexxFlag` in the
+  `[PSCustomObject]` made on line 24), and when a block is closed (lines 19 and 53) test
+  `$ScriptChange.ScriptArexxFlag` and `$ScriptChange.ModifyScriptAction`, adding
+  `;Lines added by Emu68 Imager v… - END` or the `/*` … `*/` form. Remove the `'` on line 59.
+- **Status:** not reported.
+
+---
+
+## 25. Scripts kept from the Workbench disks lose their non-English characters (minor)
+
+- **Which version:** only in the new install code on upstream Development (commit 091f750, 15 December 2026). Not checked in the released version.
+- **What happens:** a script that the install changes (Startup-Sequence, User-Startup, MenuTools)
+  is read as UTF-8 and written back as ISO-8859-1, so any character above 127 becomes `?`. In the
+  3.1 `S/Startup-Sequence`, the comment `; Amiga Forever Classic Support edition © Cloanto ® 1999`
+  becomes `… ? Cloanto ? 1999`. Only that comment line is affected in the five setups tried.
+- **Why:** `Write-OSInstallLines.ps1` lines 130 and 190 keep the script with
+  `[System.Text.Encoding]::UTF8.GetString(...)`, but Amiga files are ISO-8859-1, and
+  `Export-TextFile -Amiga` writes ISO-8859-1.
+- **How it was shown:** `Get-ChangedScripts.ps1` (as for issue 24); the written 3.1 Startup-Sequence
+  has `?` where the Workbench disk has © and ®.
+- **Suggested fix:** in those two lines use
+  `[System.Text.Encoding]::GetEncoding('iso-8859-1').GetString($UncompressedFileBytes)`.
+- **Status:** not reported.

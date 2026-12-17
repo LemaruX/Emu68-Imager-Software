@@ -34,6 +34,23 @@ public sealed record PackageFolder(string Drive, string Path, bool CreateIcon);
 /// <param name="ToolTypeFile">PathtoRevisedToolTypeInfo: the OldValue;NewValue file under AmigaFiles in SupportingFiles.zip.</param>
 public sealed record InfoFileChange(string Drive, string DestinationPath, string IconType, string ToolTypes, string ToolTypeFile);
 
+/// <summary>One ScriptModify row: a change to an Amiga script on the System drive.</summary>
+/// <param name="Script">ModifyScript: the script, e.g. "S\Startup-Sequence".</param>
+/// <param name="Action">ModifyScriptAction: "Add", "InjectBefore", "InjectAfter" or "Remove".</param>
+/// <param name="StartPoint">ScriptEditStartPoint: the line to add before or after, or where removing starts.</param>
+/// <param name="EndPoint">ScriptEditEndPoint: where removing ends.</param>
+/// <param name="LinesFile">ScriptPathtoChanges: the lines to add, under AmigaFiles\System in SupportingFiles.zip.</param>
+/// <param name="Arexx">ScriptArexxFlag: the script is ARexx, so comments are /* */.</param>
+public sealed record ScriptChange(
+    string InstallOrder, string Script, string Action, string StartPoint, string EndPoint, string LinesFile, bool Arexx);
+
+/// <summary>One FileContentsModifyPath row: a script whose [PATH] becomes the folder its package was put in.</summary>
+/// <param name="SourcePath">The script, under AmigaFiles in SupportingFiles.zip.</param>
+/// <param name="DestinationPath">Where it goes on the System drive.</param>
+/// <param name="Drive">The package's drive.</param>
+/// <param name="Path">The package's folder on that drive.</param>
+public sealed record PathScript(string SourceType, string SourcePath, string DestinationPath, string Drive, string Path);
+
 /// <param name="KickstartVersion">KickstartVersiontoUse, e.g. "3.2.3".</param>
 /// <param name="Languages">The chosen languages, English included.</param>
 /// <param name="IconSet">SelectedIconSet.</param>
@@ -132,6 +149,47 @@ public static class PackageFiles
             changes.Add(new InfoFileChange(drive, path, row["ModifyInfoFileType"], row["ModifyInfoFileTooltype"], row["PathtoRevisedToolTypeInfo"]));
         }
         return changes;
+    }
+
+    /// <summary>The ScriptModify rows of the given packages, in table order (Get-InstallRequirements).</summary>
+    /// <remarks>Only the packages given count, as for <see cref="Folders"/> (issue 15).</remarks>
+    public static IReadOnlyList<ScriptChange> ScriptChanges(InputDataSheet sheet, IEnumerable<string> packages, string kickstartVersion)
+    {
+        var wanted = packages.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return sheet["ScriptModify"]
+            .Where(r => wanted.Contains(r["PackageName"]) && Has(r["KickstartVersion"], kickstartVersion))
+            .Select(r => new ScriptChange(r["InstallOrder"], r["ModifyScript"], r["ModifyScriptAction"], r["ScriptEditStartPoint"],
+                r["ScriptEditEndPoint"], r["ScriptPathtoChanges"], r.GetBool("ScriptArexxFlag")))
+            .ToList();
+    }
+
+    /// <summary>
+    /// The FileContentsModifyPath rows of the given packages, each with the drive and folder its
+    /// package is in: where the user put it, or else the Packages table's usual place
+    /// (Get-InputFileCSV gives every row its package's drive and folder).
+    /// </summary>
+    /// <remarks>Only the packages given count, as for <see cref="Folders"/> (issue 15).</remarks>
+    public static IReadOnlyList<PathScript> PathScripts(
+        InputDataSheet sheet, IEnumerable<string> packages, string kickstartVersion, IEnumerable<PackageLocation> locations)
+    {
+        var wanted = packages.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var placed = locations.GroupBy(l => l.PackageName, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.Last(), StringComparer.OrdinalIgnoreCase);
+        var usual = sheet["Packages"].GroupBy(r => r["PackageName"], StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.Last(), StringComparer.OrdinalIgnoreCase);
+
+        var scripts = new List<PathScript>();
+        foreach (var row in sheet["FileContentsModifyPath"])
+        {
+            var name = row["PackageName"].Trim();
+            if (!wanted.Contains(name) || !Has(row["KickstartVersion"], kickstartVersion))
+                continue;
+            var (drive, path) = placed.TryGetValue(name, out var at) ? (at.Drive, at.Path)
+                : usual.TryGetValue(name, out var package) ? (package["PackageDefaultDrive"], package["PackageDefaultPath"])
+                : throw new InvalidOperationException($"The input data has no package called {name} for {row["DestinationPath"]}.");
+            scripts.Add(new PathScript(row["SourceType"], row["SourcePath"], row["DestinationPath"], drive, path));
+        }
+        return scripts;
     }
 
     // The packages the user moved, by name. A change of letter case alone isn't a move.
