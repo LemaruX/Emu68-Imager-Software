@@ -91,7 +91,10 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
   them; `PackageArchive` wraps them and turns the input data's "\" paths into "/" on macOS and
   Linux. On Windows both gave identical names and bytes for all 102 package archives
   (docs/original-imager-tests/Get-ArchiveListing.ps1). If the current imager changes a reader, copy
-  it again.
+  it again. The ADF, CD (ISO 9660) and icon readers (`AdfEngine.cs`, `IsoExtractor.cs`,
+  `AmigaIconEngine.cs`) were copied the same way and gave identical results on 340 ADFs and 3 CDs:
+  32,125 files, with every `.Z` decompressed and every icon read and saved again
+  (Get-OsMediaListing.ps1). The test media are the user's own copyrighted disks: never commit them.
 - **Installing package files:** `Core/Install`: `PackageInstaller.Sources` decides which archive
   each file comes from (Get-InstallRequirements), and `Install` writes them into `InterimDrives`
   (Write-PackageInstallLines), "*" paths matched as PowerShell's -like (`Wildcard`). On all the
