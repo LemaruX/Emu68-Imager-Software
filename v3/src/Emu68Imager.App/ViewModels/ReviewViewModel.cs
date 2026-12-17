@@ -184,6 +184,12 @@ public partial class ReviewViewModel : StepViewModel
     // Lines come from the download and write threads.
     private void AddLog(string line) => Dispatcher.UIThread.Post(() =>
     {
+        // The disk writer numbers its steps: "(#12/#15) - Running command ...".
+        if (DiskStepLine.Match(line) is { Success: true } m)
+        {
+            _stepText = $"step {m.Groups[1].Value} of {m.Groups[2].Value}";
+            ShowProgress();
+        }
         Log.Add(line);
         while (Log.Count > MostLogLines)
             Log.RemoveAt(0);
@@ -191,6 +197,57 @@ public partial class ReviewViewModel : StepViewModel
     });
 
     private void SetStatus(string text) => Dispatcher.UIThread.Post(() => WriteStatus = text);
+
+    // ---- Progress while writing: a moving bar, the stage, the disk step and the time so far ----
+
+    /// <summary>The stages, in order: the sheet, the search, then InstallRunner's four.</summary>
+    public const int StageCount = 6;
+
+    private static readonly System.Text.RegularExpressions.Regex DiskStepLine = new(@"^\(#(\d+)/#(\d+)\)");
+    private int _stage;
+    private string _stepText = "";
+    private DateTime _started;
+    private DispatcherTimer? _clock;
+
+    /// <summary>"Stage 3 of 6 · step 12 of 15 · 0:42 so far".</summary>
+    [ObservableProperty]
+    private string _progressText = "";
+
+    private void StartStage(string name)
+    {
+        _stage = Math.Min(_stage + 1, StageCount);
+        _stepText = "";
+        WriteStatus = name + "…";
+        ShowProgress();
+    }
+
+    // InstallRunner reports its stages from other threads.
+    private void NextStage(string name) => Dispatcher.UIThread.Post(() => StartStage(name));
+
+    private void ShowProgress()
+    {
+        var time = DateTime.Now - _started;
+        ProgressText = string.Join(" · ", new[]
+        {
+            $"Stage {_stage} of {StageCount}", _stepText,
+            $"{(int)time.TotalMinutes}:{time.Seconds:00} so far",
+        }.Where(t => t.Length > 0));
+    }
+
+    partial void OnIsWritingChanged(bool value)
+    {
+        if (value)
+        {
+            _stage = 0;
+            _stepText = "";
+            _started = DateTime.Now;
+            ShowProgress();
+            _clock ??= new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => ShowProgress());
+            _clock.Start();
+        }
+        else
+            _clock?.Stop();
+    }
 
     [RelayCommand(CanExecute = nameof(IsWriting))]
     private void Stop() => _stop?.Cancel();
@@ -233,7 +290,7 @@ public partial class ReviewViewModel : StepViewModel
         try
         {
             using var client = new HttpClient();
-            WriteStatus = "Getting the imager's data…";
+            StartStage("Getting the imager's data");
             var sheet = await InputDataStore.ForInstallAsync(client, _folders.InputDataFile, cancel);
             if (sheet is null)
             {
@@ -241,7 +298,7 @@ public partial class ReviewViewModel : StepViewModel
                 return;
             }
 
-            WriteStatus = "Looking for your Kickstart ROMs and install media…";
+            StartStage("Looking for your Kickstart ROMs and install media");
             var request = await Task.Run(() => InstallSetup.FromSettings(page.Settings, sheet, _folders, page.P96Resolutions,
                 page.UnicamDeviceType, ImagerVersion, DateTime.Now), cancel);
             foreach (var problem in InstallBuilder.Checks(request))
@@ -282,7 +339,7 @@ public partial class ReviewViewModel : StepViewModel
             int atOnce = DownloadInParallel ? DownloadsAtOnce : 1;
             if (disk is not null)
             {
-                await InstallRunner.WriteDiskAsync(request, disk, _folders, downloader, atOnce, stage => SetStatus(stage + "…"),
+                await InstallRunner.WriteDiskAsync(request, disk, _folders, downloader, atOnce, NextStage,
                     AddLog, runJob!, ListDisks, cancel);
                 SetStatus($"Finished. {disk.FriendlyName} is set up.");
                 ending = ("Finished", $"{disk.FriendlyName} is set up. Eject it before you take it out.");
@@ -290,7 +347,7 @@ public partial class ReviewViewModel : StepViewModel
             else
             {
                 await InstallRunner.WriteImageAsync(request, imagePath, _folders, downloader, atOnce,
-                    stage => SetStatus(stage + "…"), AddLog, cancel);
+                    NextStage, AddLog, cancel);
                 SetStatus($"Finished. The image is {imagePath}");
                 ending = ("Finished", $"The image is ready: {imagePath}");
             }

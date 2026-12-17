@@ -68,6 +68,11 @@
                     <TextBlock Grid.Column="2" Text="{Binding WriteStatus}" Classes="muted" VerticalAlignment="Center"
                                TextWrapping="Wrap" Margin="16,0,0,0" />
                 </Grid>
+                <!-- While writing: a moving bar, so it's clear the imager is working, and how far it has got. -->
+                <StackPanel Spacing="6" IsVisible="{Binding IsWriting}">
+                    <ProgressBar IsIndeterminate="True" MinWidth="0" />
+                    <TextBlock Text="{Binding ProgressText}" Classes="muted" FontSize="12" />
+                </StackPanel>
                 <Border BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8"
                         IsVisible="{Binding HasLog}" ClipToBounds="True">
                     <ScrollViewer x:Name="LogScroller" MaxHeight="280" HorizontalScrollBarVisibility="Disabled">

@@ -182,6 +182,11 @@ public class LayoutTests
                     disk.SelectedDisk = disk.Disks[0];   // sets up the partitions, with Workbench's settings showing
                     disk.Amiga!.Message = "You have 100 partitions on this disk! No more partitions can be added.";
                     break;
+                case ReviewViewModel review:
+                    review.IsWriting = true;                                            // shows Stop, the bar and the progress line
+                    review.WriteStatus = "Writing to Disk 2 Generic Ultra HS-SD/MMC USB Device 14.832GiB…";
+                    review.ProgressText = "Stage 6 of 6 · step 12 of 15 · 12:34 so far";
+                    break;
             }
         }
     }
