@@ -120,6 +120,15 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
   (Get-InstalledOsFiles.ps1). Deliberate differences: `Update/Disk.info` is found (the original
   stops there with Standard icons on 3.1 and 3.2, issue 21), and rows keep the input data's order
   (the original's sort isn't stable; only folder spelling and `_UAEFSDB.___` record order differ).
+- **Folders and icons:** `FolderIcons.Write` (Write-FoldersandIcons) makes the package folders and
+  writes the drive and drawer icons from the default icons, picked by the DiskIcons table; disk
+  icons go down a column from (15, 4) and wrap at the Workbench screen height. Same files, byte
+  for byte, as the original for the five Workbench setups above on an MBR and a GPT layout (two
+  Amiga hosts, extra FAT32 partitions, imported files, folders with and without icons; MBR at a
+  256-line screen so the icons wrap) with Get-FolderIcons.ps1. That script gives the original its
+  partitions in the order read from Get-AllGUIPartitionBoundaries (it needs the WPF window): FAT32
+  in disk order (GPT: System, then Data), Amiga hosts by name (`..._MBR_10` before `..._MBR_2`),
+  each left to right. The caller makes each drive's folder first, as Add-InterimDriveFolders does.
 - **Downloads:** `Core/Downloads` lists, finds, fetches and checks the files the packages come from
   (PackageSources). "Download Files in Parallel" (RunParallel) means 2 to 10 at once, 4 to start with; the
   number is kept in `AppPreferences`, never in the .e68 file.
