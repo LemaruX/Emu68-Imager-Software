@@ -156,6 +156,9 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
 - **Kickstart ROMs:** `KickstartFinder.Find` (Compare-KickstartHashes) finds them by checksum;
   don't run an install unless `KickstartSearch.Main` is set. `KickstartInstaller.Write`
   (Write-KickstartRoms) copies them. The custom Kickstart (Capitoline) isn't made yet.
+- **The user's own files:** `UserFiles.Find…` (Confirm-UserFiles) look for full Roadshow, Picasso96
+  and Miami; `UserFiles.LocalSources` (Get-PackageLocalList) lists what isn't downloaded. The
+  caller says where Roadshow-Demo.lha is; it isn't in this repository.
 - **Downloads:** `Core/Downloads` lists, finds, fetches and checks the files the packages come from
   (PackageSources). "Download Files in Parallel" (RunParallel) means 2 to 10 at once, 4 to start with; the
   number is kept in `AppPreferences`, never in the .e68 file.

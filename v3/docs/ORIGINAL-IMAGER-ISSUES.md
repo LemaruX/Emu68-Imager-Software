@@ -671,3 +671,20 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 - **Suggested fix:** in `Check-ProcessingImage.Ps1` test
   `$Script:GUIActions.FoundKickstarttoUse | Where-Object { $_.KickstartVersion }`.
 - **Status:** not reported. v3 requires a ROM to start from.
+
+---
+
+## 30. The shareware Picasso96 archive is accepted as the full version (minor)
+
+- **Which version:** only in upstream Development (`Confirm-UserFiles.ps1`). The released version
+  looks for `Picasso96-3.` in the file name, so it doesn't take `Picasso96.lha`.
+- **What happens:** with the Aminet shareware `Picasso96.lha` in `UserFiles/ExistingApplications`,
+  it is taken as the user's full Picasso96. The install would then use the "Picasso96 - Full"
+  choices, such as the full version's settings file format.
+- **Why:** an archive counts if its name contains "Picasso" and it holds every file the
+  "Picasso96 - Full" rows name, and the shareware archive holds them all.
+- **How it was shown:** `Get-FoundUserFiles.ps1` on a folder holding the shareware archive finds it.
+  The install and its effect on the Amiga have not been tried.
+- **Suggested fix:** also require something only the full version has (its version number in
+  `rtg.library`, or `Picasso96-3.` in the name as before).
+- **Status:** not reported. v3 behaves the same for now.

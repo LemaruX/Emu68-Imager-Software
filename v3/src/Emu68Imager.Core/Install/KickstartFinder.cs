@@ -47,8 +47,7 @@ public static class KickstartFinder
         int maximumFiles = DefaultMaximumFiles)
     {
         folder = Path.TrimEndingDirectorySeparator(Path.GetFullPath(folder));
-        var files = new List<string>();
-        AddRomSizedFiles(folder, files);
+        var files = FileSearch.Below(folder).Where(f => RomSizes.Contains(f.Length)).Select(f => f.FullName).ToList();
         var inFolder = files.Where(f => string.Equals(Path.GetDirectoryName(f), folder, StringComparison.OrdinalIgnoreCase)).ToList();
         if (inFolder.Count > maximumFiles)
             return new KickstartSearch([], [], KickstartSearchLimit.TooManyFiles);
@@ -109,18 +108,5 @@ public static class KickstartFinder
     {
         using var stream = File.OpenRead(file);
         return Convert.ToHexString(MD5.HashData(stream));
-    }
-
-    // A folder's own files first, then each subfolder's, hidden ones too.
-    private static void AddRomSizedFiles(string folder, List<string> files)
-    {
-        var options = new EnumerationOptions { AttributesToSkip = 0 };
-        var info = new DirectoryInfo(folder);
-        files.AddRange(info.EnumerateFiles("*", options)
-            .Where(f => RomSizes.Contains(f.Length))
-            .Select(f => f.FullName)
-            .Order(StringComparer.OrdinalIgnoreCase));
-        foreach (var sub in info.EnumerateDirectories("*", options).Select(d => d.FullName).Order(StringComparer.OrdinalIgnoreCase))
-            AddRomSizedFiles(sub, files);
     }
 }
