@@ -159,6 +159,9 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
 - **The user's own files:** `UserFiles.Find…` (Confirm-UserFiles) look for full Roadshow, Picasso96
   and Miami; `UserFiles.LocalSources` (Get-PackageLocalList) lists what isn't downloaded. The
   Roadshow-Demo.lha is built in (`Shipped/`); `ShippedArchives.WriteTo` writes it out for them.
+- **Running the steps:** `InstallBuilder.Build` (Write-ImageCreation) takes an `InstallRequest`
+  and fills one folder per partition for `DiskWritePlan`; download `InstallBuilder.Downloads`
+  first, and show `InstallBuilder.Problems` instead of starting.
 - **Downloads:** `Core/Downloads` lists, finds, fetches and checks the files the packages come from
   (PackageSources). "Download Files in Parallel" (RunParallel) means 2 to 10 at once, 4 to start with; the
   number is kept in `AppPreferences`, never in the .e68 file.
