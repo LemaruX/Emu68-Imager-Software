@@ -638,3 +638,36 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 - **How it was shown:** by reading the file. It has not been run.
 - **Suggested fix:** use `T:RunTimeScriptWB` in the `ECHO >T:RunTimeScript "FAILAT 21"` line.
 - **Status:** not reported.
+
+---
+
+## 28. Without a Workbench install, the Kickstart ROM isn't put on the boot partition
+
+- **Which version:** only in the new install code on upstream Development (commit 091f750, 15
+  December 2026). The released version copies it.
+- **What happens:** with "Emu68 install only" (Install OS files off), a Kickstart still has to be
+  found, and `config.txt` names it, but the file is never copied to the boot partition.
+- **Why:** `Write-ImageCreation.ps1` only calls `Write-KickstartRoms` inside
+  `if ($Script:GUIActions.InstallOSFiles -eq $true)`. Nothing else copies the ROM
+  (`Copy-EMU68BootFiles` is never called).
+- **How it was shown:** by reading the code. A run has not been tried.
+- **Suggested fix:** move the `Write-KickstartRoms` task outside that `if`; the function already
+  checks `InstallOSFiles` before it fills `Devs/Kickstarts`.
+- **Status:** not reported. v3 always copies it.
+
+---
+
+## 29. The run isn't blocked when only WHDLoad ROMs are found
+
+- **Which version:** released and upstream Development.
+- **What happens:** if the folder has no Kickstart for the chosen Workbench but does have a ROM
+  WHDLoad uses (for example only the A600 3.1 ROM), Check says "No Kickstart found", but the run
+  is still allowed. From reading `Write-ConfigTXT.ps1`, `config.txt` would then name no ROM.
+- **Why:** `Check-ProcessingImage.Ps1` only tests that `FoundKickstarttoUse` isn't empty, and the
+  Check button leaves the WHDLoad ROMs in it.
+- **How it was shown:** `Get-FoundKickstarts.ps1` runs `Compare-KickstartHashes` on made-up ROM
+  files and a made-up table: the list isn't empty and has no entry with a Workbench version. The
+  install itself has not been run.
+- **Suggested fix:** in `Check-ProcessingImage.Ps1` test
+  `$Script:GUIActions.FoundKickstarttoUse | Where-Object { $_.KickstartVersion }`.
+- **Status:** not reported. v3 requires a ROM to start from.

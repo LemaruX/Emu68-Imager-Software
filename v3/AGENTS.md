@@ -153,6 +153,9 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
   both filled in. The bytes are checked against the original in `WirelessPrefsTests`.
 - **Icon tidying:** `IconCleanInstaller.Write` (Write-IconCleanScript) writes the script that runs
   IconClean on the Amiga's first start, from the Amiga partitions' volume names.
+- **Kickstart ROMs:** `KickstartFinder.Find` (Compare-KickstartHashes) finds them by checksum;
+  don't run an install unless `KickstartSearch.Main` is set. `KickstartInstaller.Write`
+  (Write-KickstartRoms) copies them. The custom Kickstart (Capitoline) isn't made yet.
 - **Downloads:** `Core/Downloads` lists, finds, fetches and checks the files the packages come from
   (PackageSources). "Download Files in Parallel" (RunParallel) means 2 to 10 at once, 4 to start with; the
   number is kept in `AppPreferences`, never in the .e68 file.
