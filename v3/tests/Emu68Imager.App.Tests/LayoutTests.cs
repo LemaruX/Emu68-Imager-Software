@@ -149,6 +149,11 @@ public class LayoutTests
                 case AmigaOsViewModel os:
                     os.SelectedEmu68Version = os.Emu68Versions.First(v => v.Value != "Release");   // shows the test version warning
                     break;
+                case SoftwareViewModel software:
+                    software.SelectedNetworkStack = software.NetworkStacks.Last();
+                    software.Ssid = "John\u2019s iPhone";                              // shows the Wi-Fi warning
+                    software.WifiPassword = "caf\u00e9";
+                    break;
                 case DisplayViewModel d:
                     d.SelectedOutputType = d.OutputTypes.Single(o => o.Value == "RTG"); // Unicam needs RTG
                     d.SelectedPiScreenMode = d.PiScreenModes.Single(m => m.Value == "Custom");

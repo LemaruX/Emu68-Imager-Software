@@ -54,6 +54,11 @@
                     <TextBox Grid.Row="1" Grid.Column="2" Text="{Binding WifiPassword}" PasswordChar="●"
                              IsVisible="{Binding HasNetwork}" />
                 </Grid>
+                <Border Classes="notice" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,12,0,0"
+                        IsVisible="{Binding HasWifiWarning}"
+                        Background="{StaticResource BannerBrush}" BorderBrush="{StaticResource BannerBorderBrush}">
+                    <TextBlock TextWrapping="Wrap" Text="{Binding WifiWarning}" />
+                </Border>
             </StackPanel>
         </Border>
 

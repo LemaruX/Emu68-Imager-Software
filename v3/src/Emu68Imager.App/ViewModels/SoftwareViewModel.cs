@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Emu68Imager.Core.Network;
 using Emu68Imager.Core.InputData;
 using Emu68Imager.Core.Settings;
 
@@ -134,15 +135,40 @@ public partial class SoftwareViewModel : StepViewModel
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(HasNetwork))]
+    [NotifyPropertyChangedFor(nameof(HasWifiWarning))]
     private Choice _selectedNetworkStack;
 
     public bool HasNetwork => SelectedNetworkStack.Value.Length > 0;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WifiWarning))]
+    [NotifyPropertyChangedFor(nameof(HasWifiWarning))]
     private string _ssid = "";
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(WifiWarning))]
+    [NotifyPropertyChangedFor(nameof(HasWifiWarning))]
     private string _wifiPassword = "";
+
+    /// <summary>What's risky about the Wi-Fi name or password, or "" when nothing is.</summary>
+    public string WifiWarning
+    {
+        get
+        {
+            var risky = new (string Field, string Characters)[] { ("name", WirelessPrefs.RiskyCharacters(Ssid)), ("password", WirelessPrefs.RiskyCharacters(WifiPassword)) }
+                .Where(f => f.Characters.Length > 0)
+                .ToList();
+            if (risky.Count == 0)
+                return "";
+            // The password's characters aren't repeated here: it is hidden on screen.
+            var what = string.Join(" and ", risky.Select(f =>
+                f.Field == "name" ? $"The Wi-Fi name contains {string.Join(" ", f.Characters.ToCharArray())}" : "The Wi-Fi password contains a special character"));
+            return $"{what}. The Amiga may not receive this correctly, and then Wi-Fi won't connect. " +
+                   "Plain English letters, numbers and punctuation are safe.";
+        }
+    }
+
+    public bool HasWifiWarning => HasNetwork && WifiWarning.Length > 0;
 
     // Settings: EnableUSBStack, PoseidonVersion, CreateCustomKickstart
     [ObservableProperty]
