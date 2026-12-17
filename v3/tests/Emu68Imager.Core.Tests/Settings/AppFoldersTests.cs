@@ -45,6 +45,11 @@ public sealed class AppFoldersTests : IDisposable
         var extracted = Put(Path.Combine(folders.Downloads, "extracted"), "file");
         var readOnly = Put(Path.Combine(folders.InterimAmigaDrives, "Workbench", "C"), "Copy");
         File.SetAttributes(readOnly, FileAttributes.ReadOnly);
+        // Folders marked read-only, as a backup or sync tool did on a tester's machine.
+        var emptyReadOnly = Path.Combine(folders.InterimAmigaDrives, "Emu68Boot", "Install");
+        Directory.CreateDirectory(emptyReadOnly);
+        foreach (var dir in new[] { emptyReadOnly, Path.GetDirectoryName(readOnly)!, folders.InterimAmigaDrives })
+            File.SetAttributes(dir, File.GetAttributes(dir) | FileAttributes.ReadOnly);
         var rom = Put(folders.Kickstarts, "kick.rom");
         var notOurs = Put(Path.Combine(folders.Temp, "SomethingElse"), "keep");
 

@@ -104,11 +104,22 @@ public sealed class AppFolders(string root)
     {
         if (!Directory.Exists(folder))
             return;
-        // Copies of read-only media files are read-only themselves, which stops the delete.
+        // Copies of read-only media files are read-only themselves, and Windows won't delete a
+        // read-only file or folder. Folders can be marked read-only by other programs too (backup
+        // and sync tools have been seen doing it), so the mark is cleared from both.
         // Links aren't followed, so nothing outside the folder is changed.
         var everything = new EnumerationOptions { RecurseSubdirectories = true, AttributesToSkip = FileAttributes.ReparsePoint };
         foreach (var file in Directory.EnumerateFiles(folder, "*", everything))
             File.SetAttributes(file, FileAttributes.Normal);
+        foreach (var dir in Directory.EnumerateDirectories(folder, "*", everything).Append(folder))
+            ClearReadOnly(dir);
         Directory.Delete(folder, recursive: true);
+    }
+
+    private static void ClearReadOnly(string path)
+    {
+        var attributes = File.GetAttributes(path);
+        if ((attributes & FileAttributes.ReadOnly) != 0)
+            File.SetAttributes(path, attributes & ~FileAttributes.ReadOnly);
     }
 }
