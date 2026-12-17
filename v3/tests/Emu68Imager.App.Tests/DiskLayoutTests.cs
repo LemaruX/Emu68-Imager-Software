@@ -19,6 +19,12 @@ public class DiskLayoutTests
             return Task.FromResult(Ok);
         }
 
+        public Task TellAsync(string title, string message)
+        {
+            Asked.Add(title);
+            return Task.CompletedTask;
+        }
+
         public Task<string?> PickFolderAsync(string title, string startFolder) => Task.FromResult<string?>(null);
         public Task<string?> PickImageFileAsync(string startFolder) => Task.FromResult<string?>(null);
     }

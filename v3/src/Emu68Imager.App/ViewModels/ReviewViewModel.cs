@@ -228,6 +228,8 @@ public partial class ReviewViewModel : StepViewModel
         var cancel = stop.Token;
         var imagePath = _disk.ImagePath;
         var disk = _disk.WriteToDisk ? _disk.SelectedDisk : null;
+        // Once writing has started, a pop-up says how it ended, as it can take a while.
+        (string Title, string Text)? ending = null;
         try
         {
             using var client = new HttpClient();
@@ -269,6 +271,7 @@ public partial class ReviewViewModel : StepViewModel
                 }
             }
 
+            ending = ("Stopped", "");   // replaced below by how it ended
             AddLog($"Kickstart: {request.Kickstarts.Main!.FriendlyName} ({request.Kickstarts.Main.Path})");
             foreach (var medium in request.Media)
                 AddLog($"Install media: {medium.FriendlyName} ({medium.Path})");
@@ -282,34 +285,42 @@ public partial class ReviewViewModel : StepViewModel
                 await InstallRunner.WriteDiskAsync(request, disk, _folders, downloader, atOnce, stage => SetStatus(stage + "…"),
                     AddLog, runJob!, ListDisks, cancel);
                 SetStatus($"Finished. {disk.FriendlyName} is set up.");
+                ending = ("Finished", $"{disk.FriendlyName} is set up. Eject it before you take it out.");
             }
             else
             {
                 await InstallRunner.WriteImageAsync(request, imagePath, _folders, downloader, atOnce,
                     stage => SetStatus(stage + "…"), AddLog, cancel);
                 SetStatus($"Finished. The image is {imagePath}");
+                ending = ("Finished", $"The image is ready: {imagePath}");
             }
         }
         catch (OperationCanceledException)
         {
             SetStatus("Stopped." + PartlyWritten(disk));
+            if (ending is not null) ending = ("Stopped", ("Writing was stopped." + PartlyWritten(disk)).Trim());
         }
         catch (InstallFailedException e)
         {
             AddLog(e.Message);
             SetStatus("It couldn't be finished. The last lines below say why." + PartlyWritten(disk));
+            if (ending is not null) ending = ("It couldn't be finished", e.Message + PartlyWritten(disk));
         }
         // A file in use, a full disk or a bug: say so rather than closing the imager.
         catch (Exception e)
         {
             AddLog($"{e.GetType().Name}: {e.Message}");
             SetStatus("Something went wrong. The last lines below say what." + PartlyWritten(disk));
+            if (ending is not null) ending = ("Something went wrong", e.Message + PartlyWritten(disk));
         }
         finally
         {
             IsWriting = false;
             _stop = null;
         }
+
+        if (ending is { } end && Dialogs is not null)
+            await Dialogs.TellAsync(end.Title, end.Text);
     }
 
     private static string PartlyWritten(TargetDisk? disk) => disk is null ? "" :

@@ -1,4 +1,4 @@
-// The real dialogs: an OK/Cancel window, and the system's folder and save pickers.
+// The real dialogs: an OK/Cancel window, a message with OK, and the system's folder and save pickers.
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -15,13 +15,19 @@ public sealed class WindowDialogs(Control owner) : IUserDialogs
 {
     private Window? Owner => TopLevel.GetTopLevel(owner) as Window;
 
-    public async Task<bool> ConfirmAsync(string title, string message)
+    public Task<bool> ConfirmAsync(string title, string message) => ShowAsync(title, message, withCancel: true);
+
+    public Task TellAsync(string title, string message) => ShowAsync(title, message, withCancel: false);
+
+    private async Task<bool> ShowAsync(string title, string message, bool withCancel)
     {
         if (Owner is not { } window) return false;
 
         var ok = new Button { Content = "OK", MinWidth = 90, IsDefault = true, HorizontalContentAlignment = HorizontalAlignment.Center };
         ok.Classes.Add("primary");
-        var cancel = new Button { Content = "Cancel", MinWidth = 90, IsCancel = true, HorizontalContentAlignment = HorizontalAlignment.Center };
+        // Without Cancel, Esc closes the message as OK does.
+        var cancel = new Button { Content = "Cancel", MinWidth = 90, IsCancel = true, IsVisible = withCancel,
+            HorizontalContentAlignment = HorizontalAlignment.Center };
         cancel.Classes.Add("secondary");
 
         var dialog = new Window
