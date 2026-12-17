@@ -150,9 +150,12 @@ public partial class SoftwareViewModel : StepViewModel
     [NotifyPropertyChangedFor(nameof(HasWifiWarning))]
     private string _wifiPassword = "";
 
-    /// <summary>What's risky about the Wi-Fi name or password, or "" when nothing is.</summary>
-    public string WifiWarning =>
-        WirelessPrefs.RiskyCharacters(Ssid + WifiPassword).Length > 0 ? "Some special characters may stop Wi-Fi connecting." : "";
+    /// <summary>What's risky about the Wi-Fi name or password, a line for each thing, or "" when nothing is.</summary>
+    public string WifiWarning => string.Join("\n", new[]
+    {
+        WirelessPrefs.HasRiskyLength(WifiPassword) ? "A Wi-Fi password is normally 8 to 63 characters." : "",
+        WirelessPrefs.RiskyCharacters(Ssid + WifiPassword).Length > 0 ? "Some special characters may stop Wi-Fi connecting." : "",
+    }.Where(line => line.Length > 0));
 
     public bool HasWifiWarning => HasNetwork && WifiWarning.Length > 0;
 

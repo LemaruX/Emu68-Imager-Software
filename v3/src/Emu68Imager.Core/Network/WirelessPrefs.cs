@@ -18,6 +18,10 @@ public static class WirelessPrefs
     public static string RiskyCharacters(string? text) =>
         new((text ?? "").Where(c => c is < ' ' or > '~').Distinct().ToArray());
 
+    /// <summary>Whether a password is outside the 8 to 63 characters WPA allows. Blank is not: nothing is written then.</summary>
+    public static bool HasRiskyLength(string? password) =>
+        !string.IsNullOrWhiteSpace(password) && password.Length is < 8 or > 63;
+
     /// <summary>The file, or null when the network name or password is blank and there is none to write.</summary>
     public static byte[]? Build(string? ssid, string? password) =>
         string.IsNullOrWhiteSpace(ssid) || string.IsNullOrWhiteSpace(password)
