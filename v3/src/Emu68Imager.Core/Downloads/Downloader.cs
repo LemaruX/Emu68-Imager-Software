@@ -8,7 +8,18 @@ using Emu68Imager.Core.InputData;
 
 namespace Emu68Imager.Core.Downloads;
 
-public sealed class DownloadFailedException(string message) : Exception(message);
+/// <param name="Reason">What went wrong on the last try, in words for the user.</param>
+public sealed record DownloadFailure(Download Download, string Reason);
+
+/// <param name="downloaded">The files that did arrive, by name.</param>
+public sealed class DownloadFailedException(IReadOnlyList<DownloadFailure> failures, IReadOnlyDictionary<string, string> downloaded)
+    : Exception(string.Join(Environment.NewLine, failures.Select(f =>
+        $"{f.Download.FileName} (needed for {string.Join(", ", f.Download.Packages)}): {f.Reason}")))
+{
+    public IReadOnlyList<DownloadFailure> Failures { get; } = failures;
+
+    public IReadOnlyDictionary<string, string> Downloaded { get; } = downloaded;
+}
 
 public sealed record AminetMirror(string Address, bool Preferred)
 {
@@ -24,6 +35,9 @@ public sealed class Downloader(
     private readonly Func<TimeSpan, CancellationToken, Task> _wait = wait ?? Task.Delay;
     private IReadOnlyDictionary<string, GithubFile>? _releases;
 
+    // Why one file couldn't be fetched.
+    private sealed class FileProblem(string reason) : Exception(reason);
+
     /// <summary>How many files are downloaded at once when downloading in parallel.</summary>
     public const int ParallelDownloads = 4;
 
@@ -32,24 +46,42 @@ public sealed class Downloader(
     /// The "Download Files in Parallel" choice (RunParallel). The log may then be called from
     /// several threads at once.
     /// </param>
+    /// <exception cref="DownloadFailedException">
+    /// Thrown after everything has been tried, listing every file that failed. To try again, pass
+    /// just those downloads back in.
+    /// </exception>
     public async Task<IReadOnlyDictionary<string, string>> FetchAsync(
         IEnumerable<Download> plan, string folder, bool parallel = false, CancellationToken cancel = default)
     {
         Directory.CreateDirectory(folder);
         var downloads = plan.ToList();
-        if (downloads.Any(d => d.Kind == SourceKind.Github))
-            _releases ??= SourceLookups.ParseGithubReleases(
-                await PageAsync(SourceLookups.GithubReleaseListUrl, cancel).ConfigureAwait(false)
-                ?? throw new DownloadFailedException("The list of GitHub releases couldn't be downloaded."));
+        if (downloads.Any(d => d.Kind == SourceKind.Github) && _releases is null
+            && await PageAsync(SourceLookups.GithubReleaseListUrl, cancel).ConfigureAwait(false) is { } list)
+            _releases = SourceLookups.ParseGithubReleases(list);
 
         var paths = new ConcurrentDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var failures = new ConcurrentBag<DownloadFailure>();
         var options = new ParallelOptions { MaxDegreeOfParallelism = parallel ? ParallelDownloads : 1, CancellationToken = cancel };
         // Two rows may save to the same name; those take turns.
         await Parallel.ForEachAsync(downloads.GroupBy(d => d.FileName, StringComparer.OrdinalIgnoreCase), options, async (sameName, stop) =>
         {
             foreach (var download in sameName)
-                paths[download.FileName] = await FetchOneAsync(download, folder, stop).ConfigureAwait(false);
+            {
+                try
+                {
+                    paths[download.FileName] = await FetchOneAsync(download, folder, stop).ConfigureAwait(false);
+                }
+                // One file failing doesn't stop the others.
+                catch (Exception e) when (e is FileProblem or IOException or UnauthorizedAccessException or UriFormatException)
+                {
+                    log?.Invoke($"{download.FileName}: {e.Message}");
+                    failures.Add(new DownloadFailure(download, e.Message));
+                }
+            }
         }).ConfigureAwait(false);
+
+        if (!failures.IsEmpty)
+            throw new DownloadFailedException(failures.OrderBy(f => f.Download.FileName, StringComparer.OrdinalIgnoreCase).ToList(), paths);
         return paths;
     }
 
@@ -58,13 +90,13 @@ public sealed class Downloader(
         // The name comes from the spreadsheet; it must not lead outside the folder.
         // Both kinds of slash are refused on every system.
         if (download.FileName.Length == 0 || download.FileName.IndexOfAny(['/', '\\']) >= 0 || download.FileName is "." or "..")
-            throw new DownloadFailedException($"The input data has a bad file name: \"{download.FileName}\".");
+            throw new FileProblem("the input data has a bad file name.");
         var path = Path.Combine(folder, download.FileName);
 
         GithubFile? release = null;
         if (download.Kind == SourceKind.Github)
-            release = _releases!.GetValueOrDefault(download.FileName)
-                ?? throw new DownloadFailedException($"The list of GitHub releases has no entry for {download.FileName}.");
+            release = (_releases ?? throw new FileProblem("the list of GitHub releases couldn't be downloaded.")).GetValueOrDefault(download.FileName)
+                ?? throw new FileProblem("it isn't in the list of GitHub releases.");
 
         if (File.Exists(path)
             && (release?.Sha256 is { } sha && FileChecks.Sha256Matches(path, sha)
@@ -75,6 +107,7 @@ public sealed class Downloader(
         }
 
         var part = path + ".part";
+        var lastProblem = "";
         try
         {
             foreach (var (url, attempts) in await AddressesAsync(download, release, cancel).ConfigureAwait(false))
@@ -91,10 +124,11 @@ public sealed class Downloader(
                         File.Move(part, path, overwrite: true);
                         return path;
                     }
+                    lastProblem = problem;
                     log?.Invoke($"{download.FileName}: {problem}");
                 }
             }
-            throw new DownloadFailedException($"{download.FileName} couldn't be downloaded (needed for {string.Join(", ", download.Packages)}).");
+            throw new FileProblem(lastProblem);
         }
         finally
         {
@@ -123,7 +157,7 @@ public sealed class Downloader(
             _ => download.Url,
         };
         if (url.Length == 0)
-            throw new DownloadFailedException($"No address could be found for {download.FileName}.");
+            throw new FileProblem("no address could be found for it.");
 
         var uri = new Uri(url);
         if (uri.Host.Equals("aminet.net", StringComparison.OrdinalIgnoreCase))
@@ -145,8 +179,8 @@ public sealed class Downloader(
         foreach (var mirror in InOrder())
             if (await PageAsync(mirror.Address + path, cancel).ConfigureAwait(false) is { } page)
                 return SourceLookups.AminetResult(page, download.SearchExclusion)
-                    ?? throw new DownloadFailedException($"Aminet has no file matching \"{download.SearchTerm}\".");
-        throw new DownloadFailedException("Aminet couldn't be reached to search it.");
+                    ?? throw new FileProblem($"Aminet has no file matching \"{download.SearchTerm}\".");
+        throw new FileProblem("Aminet couldn't be reached to search for it.");
     }
 
     private async Task<string?> PageAsync(string url, CancellationToken cancel)
@@ -186,7 +220,11 @@ public sealed class Downloader(
             }
             return null;
         }
-        catch (HttpRequestException e) { return e.Message; }
+        catch (HttpRequestException e)
+        {
+            log?.Invoke(e.Message);
+            return "the server couldn't be reached.";
+        }
         catch (IOException e) { return e.Message; }
         catch (OperationCanceledException) when (!cancel.IsCancellationRequested) { return "the server stopped answering."; }
     }

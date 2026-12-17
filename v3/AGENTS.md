@@ -78,6 +78,9 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
 - **Downloads:** `Core/Downloads` lists, finds, fetches and checks the files the packages come from
   (PackageSources). "Download Files in Parallel" (RunParallel) means 4 at once. Choosing which
   packages a setup needs is not ported yet. Tests use a pretend web server.
+  A failed file doesn't stop the rest; DownloadFailedException lists them all. The run screen (not
+  built) should show one message: what failed and why, that nothing has been written to the card,
+  and **Try again** (just the failures) or **Stop**. No "skip": the files are all needed.
 - **Test files:** the root .gitignore matches `*.user`; v3/.gitignore lets the fixtures through.
   After pushing, check the GitHub build: tests run on Linux there.
 - **Layout test:** when you add controls to a page, show them in `LayoutTests.ShowEverything` so

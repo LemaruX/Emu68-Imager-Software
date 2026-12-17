@@ -54,6 +54,27 @@ public sealed class DownloadTests : IDisposable
         Assert.False(File.Exists(paths["a.lha"] + ".part"));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Every_file_is_tried_and_the_failures_can_be_tried_again(bool parallel)
+    {
+        var up = false;
+        var downloader = Downloader(url => url.Contains("good") || up ? Lha : null);
+        Download[] plan = [Web("bad1.lha", "http://main/bad1.lha"), Web("good.lha", "http://main/good.lha"), Web("bad2.lha", "http://main/bad2.lha")];
+
+        var error = await Assert.ThrowsAsync<DownloadFailedException>(() => downloader.FetchAsync(plan, _folder, parallel, Token));
+
+        Assert.Equal(["bad1.lha", "bad2.lha"], error.Failures.Select(f => f.Download.FileName));
+        Assert.All(error.Failures, f => Assert.Equal("the server answered 404 Not Found.", f.Reason));
+        Assert.Equal(["good.lha"], error.Downloaded.Keys);
+
+        up = true;
+        var again = await downloader.FetchAsync(error.Failures.Select(f => f.Download), _folder, parallel, Token);
+
+        Assert.Equal(2, again.Count);
+    }
+
     [Fact]
     public async Task Nothing_is_left_behind_when_every_address_fails()
     {
@@ -63,6 +84,7 @@ public sealed class DownloadTests : IDisposable
             downloader.FetchAsync([Web("a.lha", "http://main/a.lha", md5Of: Lha)], _folder, cancel: Token));
 
         Assert.Contains("Thing", error.Message);
+        Assert.Equal("the file doesn't match its MD5 hash.", Assert.Single(error.Failures).Reason);
         Assert.Empty(Directory.GetFiles(_folder));
     }
 
