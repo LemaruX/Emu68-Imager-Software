@@ -21,11 +21,12 @@ public class WifiWarningTests
     [Theory]
     [InlineData("John\u2019s iPhone", "password123")]
     [InlineData("Home", "caf\u00e9 password")]
-    public void Accents_and_curly_quotes_in_either_field_get_the_warning(string ssid, string password)
+    [InlineData("Home", "pound\u00a3sign")]
+    public void Characters_beyond_plain_ascii_in_either_field_get_the_warning(string ssid, string password)
     {
         var vm = WithNetwork(ssid, password);
 
         Assert.True(vm.HasWifiWarning);
-        Assert.Equal("Accents, emoji and curly quotes may stop Wi-Fi connecting.", vm.WifiWarning);
+        Assert.Equal("Characters such as é, £ or curly quotes may stop Wi-Fi connecting.", vm.WifiWarning);
     }
 }
