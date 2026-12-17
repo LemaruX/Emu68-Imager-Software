@@ -151,19 +151,8 @@ public partial class SoftwareViewModel : StepViewModel
     private string _wifiPassword = "";
 
     /// <summary>What's risky about the Wi-Fi name or password, or "" when nothing is.</summary>
-    public string WifiWarning
-    {
-        get
-        {
-            var name = WirelessPrefs.RiskyCharacters(Ssid);
-            if (name.Length > 0)
-                return $"{string.Join(" ", name.ToCharArray())} in the Wi-Fi name may stop it connecting.";
-            // The password's characters aren't shown: it is hidden on screen.
-            return WirelessPrefs.RiskyCharacters(WifiPassword).Length > 0
-                ? "A special character in the password may stop Wi-Fi connecting."
-                : "";
-        }
-    }
+    public string WifiWarning =>
+        WirelessPrefs.RiskyCharacters(Ssid + WifiPassword).Length > 0 ? "Special characters may stop Wi-Fi connecting." : "";
 
     public bool HasWifiWarning => HasNetwork && WifiWarning.Length > 0;
 
