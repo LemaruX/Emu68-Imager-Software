@@ -319,3 +319,26 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
   $ScreenModeDetailsNativeDefault.DefaultDepth`. Use `DefaultDepth` (3), not `Depth`: that column
   says 8, more than OCS or ECS can show in this mode.
 - **Status:** not reported.
+
+---
+
+## 15. Unticked packages still get their folders and icon changes
+
+- **Where:** `Get-InstallRequirements.ps1` lines 89 to 100. The ScriptModify,
+  FileContentsModifyPath, FolderstoAdd and InfoFiles rows are kept with
+  `.where({ $ValidPackages[$_.PackageName] })`. `Get-PackagestoInstall` lists every selectable
+  package, ticked or not, with `PackageSelected` true or false. Any entry counts as true, so the
+  rows of unticked packages are kept too.
+- **What happens:** with AmigaAmp and Directory Opus unticked on the Software page, the folder list
+  still has `System:Programs\AmigaAMP`, `System:Programs\AmigaAMP\Recordings`,
+  `System:Programs\DOpus` and `System:Programs\DOpus\Docs`, and Directory Opus's InfoFiles row is
+  still kept. Packages this affects in the current input data: FoldersToAdd has rows for Amelinium,
+  AmigaAmp, AmigaTestKit, AmiSpeedTest, BSDSockTest, Demo - State of the Art, DirectoryOpus,
+  Emu68 Imager Documentation, Github Downloader, HippoPlayer, Ibrowse, SnoopDos, SysInfo and
+  xSysInfo; FileContentsModifyPath has Ibrowse; InfoFiles has DirectoryOpus.
+- **How it was shown:** `Test-UntickedPackageExtras.ps1` runs the imager's own
+  `Get-SelectablePackages`, `Get-PackagestoInstall` and `Get-InputFileCSV` with the same filters.
+- **Not tested:** a full image write, to see the empty folders and icon change on the disk.
+- **Suggested fix:** in those four filters, use
+  `.where({ $ValidPackages[$_.PackageName].PackageSelected })`.
+- **Status:** not reported.

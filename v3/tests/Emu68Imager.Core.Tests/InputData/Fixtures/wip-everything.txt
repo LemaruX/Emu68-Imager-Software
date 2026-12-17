@@ -1,0 +1,86 @@
+﻿AHI 6.0;AHI;True
+Amelinium;Selectable Package - DefaultInstall;False
+AmigaAmp;Selectable Package;True
+AmigaTestKit;Selectable Package - DefaultInstall;True
+AmiSpeedTest;Selectable Package - DefaultInstall;True
+AMISSL;Mandatory Package;True
+AuxFiles;Mandatory Package;True
+BCMPCIE Library;Emu68;True
+BSDSockTest;Selectable Package;False
+bustest;Selectable Package - DefaultInstall;True
+CFD;Selectable Package - DefaultInstall;True
+ChangeBootPri;Selectable Package;False
+Clicon;Mandatory Package;True
+copyreplace;Mandatory Package;True
+Demo - State of the Art;Selectable Package;False
+DirectoryOpus;Selectable Package - DefaultInstall;True
+Dwc2usb Device;USB Stack;True
+Emu68 ConfigTXT - WIP;Emu68;True
+Emu68 Core Files - WIP;Emu68;True
+Emu68 Core Files - WIP Common;Emu68;True
+Emu68 Imager Documentation;Selectable Package - DefaultInstall;True
+Emu68 Imager Install Files;Mandatory Package;True
+Emu68 Imager Workbench Files;Mandatory Package;True
+Emu68 Tools;Mandatory Package;True
+Emu68 Utilities;Mandatory Package;True
+Emu68Reboot;Mandatory Package;True
+FAT95;Mandatory Package;True
+FileSysbox;Mandatory Package;True
+FindDevice;Mandatory Package;True
+genet.device - Netdev 4.x;NetworkStack;True
+Github Downloader;Selectable Package;False
+HippoPlayer;Selectable Package - DefaultInstall;True
+Ibrowse;Selectable Package - DefaultInstall;True
+IconLib;Mandatory Package;True
+IdeFix97;Mandatory Package;True
+Identify;Mandatory Package;True
+Installer;Mandatory Package;True
+JanoEditor;Mandatory Package;True
+LHA;Mandatory Package;True
+Llist;Mandatory Package;True
+lwip-amiga;NetworkStack;True
+LZX;Mandatory Package;True
+Mecho;Mandatory Package;True
+MUI50;MUI;True
+Network Utilities - Common;NetworkStack;True
+Network Utilities - Lwip;NetworkStack;True
+NVME Device;USB Stack;True
+NVME Utilities;USB Stack;True
+oc666.library;Mandatory Package;True
+ODFileSystem;Selectable Package - DefaultInstall;True
+OpenGL ES 2.0;Mandatory Package;True
+OpenPCI Library;Emu68;True
+OS Install;Mandatory Package;True
+PFS - Additional Tools;Mandatory Package;True
+Picasso96 - Full;RTG;True
+PiStorm3D;Selectable Package - DefaultInstall;True
+Poseidon 4.x;Poseidon;True
+Ranchero;Selectable Package;False
+ReqTools;Mandatory Package;True
+Rexxtricks;Mandatory Package;True
+RTB Files - SKick;Mandatory Package;True
+SearchReplace;Mandatory Package;True
+SetDST;Mandatory Package;True
+Shared FAT32 Folders;DiskType;True
+SMBFS;Mandatory Package;True
+SnoopDOS;Selectable Package - DefaultInstall;True
+SRename;Mandatory Package;True
+StackAttack2;Mandatory Package;True
+SysInfo;Selectable Package - DefaultInstall;True
+TTTool;Mandatory Package;True
+UHCTools;Mandatory Package;True
+Unipad - Common;Poseidon;True
+Unipad - Poseidon;Poseidon;True
+UniTool;Mandatory Package;True
+Unzip;Mandatory Package;True
+Videocore;Emu68;True
+Vinced;Mandatory Package;True
+WHDLoad;Mandatory Package;True
+WHDLoadWrapper;Mandatory Package;True
+WifiPi.device;Mandatory Package;True
+WirelessManager13;NetworkStack;True
+XADMaster;Mandatory Package;True
+Xhci Driver 5.x;USB Stack;True
+XPK;Mandatory Package;True
+xSysInfo;Selectable Package;False
+ZIP;Mandatory Package;True

@@ -1,0 +1,3 @@
+﻿Emu68 ConfigTXT - WIP;Emu68;True
+Emu68 Core Files - WIP;Emu68;True
+Emu68 Core Files - WIP Common;Emu68;True

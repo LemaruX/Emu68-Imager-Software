@@ -75,6 +75,9 @@ public sealed class InputDataRow(string[] header, string[] fields)
         }
     }
 
+    /// <summary>Whether the table has the column.</summary>
+    public bool Has(string column) => header.Contains(column, StringComparer.OrdinalIgnoreCase);
+
     public int? GetInt(string column) => int.TryParse(this[column], out var v) ? v : null;
 
     public bool GetBool(string column) => string.Equals(this[column], "TRUE", StringComparison.OrdinalIgnoreCase);
