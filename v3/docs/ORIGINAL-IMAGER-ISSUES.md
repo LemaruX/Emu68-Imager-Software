@@ -488,3 +488,42 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
   also say `Update/Disk.info`, and `Write-FoldersandIcons` line 76 finds the default icon by
   comparing that text with the SourcePath kept from the OSFilestoInstall row.
 - **Status:** not reported.
+
+## 22. Icon tool types marked "Modify" are never changed (HDToolBoxPi3, HDToolBoxPi4, DirectoryOpus)
+
+- **What happens:** `HDToolBoxPi3.info` and `HDToolBoxPi4.info` keep
+  `SCSI_DEVICE_NAME=scsi.device`, so HDToolBox doesn't open the Pi's SD card device
+  (`brcm-sdhc.device` on a Pi 3, `brcm-emmc.device` on a Pi 4), which their
+  `.info.txt` files in SupportingFiles.zip ask for. `DirectoryOpus.info` should have
+  `(FORCEOPENXAD)` turned into `FORCEOPENXAD`; it uses the same code (read, not run).
+  The "Replace" rows (Videocore, SD0, SMB0) aren't affected.
+- **Why:** `Update-Infofiles.ps1` lines 52-56, the "Modify" branch:
+  `Foreach ($IconLine in $icon.ToolTypes) { … $IconLine = (…) }`. Assigning to the loop variable
+  doesn't change the list, so the icon is saved as it was.
+- **How it was shown:** `Test-InfoFileChanges.ps1` runs the imager's own `Update-Infofiles` on
+  `HDTools\HDToolbox.info` from the Workbench 3.1 Install disk, as `Tools\HDToolBoxPi3.info` and
+  `Tools\HDToolBoxPi4.info`, with SupportingFiles.zip. Before and after, both have
+  `SCSI_DEVICE_NAME=scsi.device | SCSI_MAX_ADDRESS=6 | SCSI_MAX_LUN=7 | XT_NAME=  XT  `.
+- **Suggested fix:** change the list by position:
+  `for ($i = 0; $i -lt $icon.ToolTypes.Count; $i++) { if ($HashTableforOldandNewToolTypes.ContainsKey($icon.ToolTypes[$i])) { $icon.ToolTypes[$i] = $HashTableforOldandNewToolTypes[$icon.ToolTypes[$i]] } }`
+- **Status:** not reported.
+
+## 23. Moving Directory Opus to another drive stops the install
+
+- **What happens:** with Directory Opus moved off the System drive on the packages page (for
+  example to `Work:Programs\DOpus`), the install stops in `Update-Infofiles` with
+  "You cannot call a method on a null-valued expression." Moving it to another folder on System
+  (for example `System:Apps\DOpus`) works.
+- **Why:** `Get-InputFileCSV` moves the package's InfoFiles row (its DestinationPath and
+  DrivetoInstall), but `Update-Infofiles.ps1` line 10 looks the icon up under
+  `InterimAmigaDrives\System\<DestinationPath>`, ignoring DrivetoInstall. The moved icon isn't
+  found, so `SupportingFiles.GetEntry("AmigaFiles")` returns nothing and line 23,
+  `$File.GetBytes()`, fails. Main.ps1 sets `$ErrorActionPreference = "Stop"`, so the run ends.
+  DirectoryOpus is the only InfoFiles row with UseCustomInstallPath TRUE.
+- **How it was shown:** `Test-InfoFileChanges.ps1 -MoveTo Work:Programs\DOpus` (and
+  `Work:Apps\DOpus`, `System:Apps\DOpus`) sets the move in the package table, lets the imager's
+  `Get-InputFileCSV` move the PackagestoInstall and InfoFiles rows, puts the icon where the moved
+  row says, and runs `Update-Infofiles`. Each move runs in its own PowerShell, because of issue 16.
+- **Suggested fix:** line 10, use the row's drive:
+  `Join-PathMulti $Script:Settings.InterimAmigaDrives $_.DrivetoInstall $_.DestinationPath -UseFullPath -ExtendedPrefix`.
+- **Status:** not reported.
