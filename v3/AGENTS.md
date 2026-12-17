@@ -82,7 +82,10 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
 - **Package files:** `PackageFiles.For` lists each package's files (PackagestoInstall) with the
   user's moves applied; tested against the original (New-PackageFileFixtures.ps1, which needs the
   saved full sheet, as the snapshot doesn't have that table). Unlike the original it never changes
-  the loaded table (issue 16). FoldersToAdd isn't ported yet; it must follow moves (issue 17).
+  the loaded table (issue 16). `PackageFiles.Folders` lists the folders to make (FoldersToAdd and
+  the levels of moved packages' new folders), only for installed packages (issue 15) and moving
+  with the package (issue 17); tested against the original where they agree
+  (New-PackageFolderFixtures.ps1).
 - **Downloads:** `Core/Downloads` lists, finds, fetches and checks the files the packages come from
   (PackageSources). "Download Files in Parallel" (RunParallel) means 2 to 10 at once, 4 to start with; the
   number is kept in `AppPreferences`, never in the .e68 file.

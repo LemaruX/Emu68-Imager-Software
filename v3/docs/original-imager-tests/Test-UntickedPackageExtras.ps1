@@ -31,3 +31,11 @@ foreach ($name in 'AmigaAmp', 'DirectoryOpus') { "$name selected: $($ValidPackag
     Where-Object PackageName -in 'AmigaAmp', 'DirectoryOpus' | ForEach-Object { "FoldersToAdd: $($_.PackageName) -> $($_.DrivetoInstall):$($_.LocationtoInstall)" }
 @(Get-InputFileCSV 'InfoFiles').Where({ $ValidPackages[$_.PackageName] }) |
     Where-Object PackageName -in 'AmigaAmp', 'DirectoryOpus' | ForEach-Object { "InfoFiles: $($_.PackageName)" }
+
+# AmigaAmp, still unticked, moved to Work:Music\AmigaAMP: Get-NewInstallPathFolders, also used by
+# Get-InstallRequirements, looks at every package on the page.
+. (Get-ChildItem $fn -Recurse -Filter 'Get-NewInstallPathFolders.ps1' | Select-Object -First 1).FullName
+$amp = $Script:GUIActions.AvailablePackages.Rows | Where-Object PackageName -eq 'AmigaAmp'
+$amp.PackageUserDrive = 'Work'
+$amp.PackageUserPath = 'Music\AmigaAMP'
+Get-NewInstallPathFolders | ForEach-Object { "New folder for the moved, unticked $($_.PackageName): $($_.DrivetoInstall):$($_.LocationtoInstall)" }

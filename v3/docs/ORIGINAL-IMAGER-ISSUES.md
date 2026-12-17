@@ -336,11 +336,16 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
   AmigaAmp, AmigaTestKit, AmiSpeedTest, BSDSockTest, Demo - State of the Art, DirectoryOpus,
   Emu68 Imager Documentation, Github Downloader, HippoPlayer, Ibrowse, SnoopDos, SysInfo and
   xSysInfo; FileContentsModifyPath has Ibrowse; InfoFiles has DirectoryOpus.
+  `Get-NewInstallPathFolders` (used in the same place) also looks at every package on the page:
+  with AmigaAmp unticked and moved to `Work:Music\AmigaAMP`, it adds `Work:Music` and
+  `Work:Music\AmigaAMP`.
 - **How it was shown:** `Test-UntickedPackageExtras.ps1` runs the imager's own
   `Get-SelectablePackages`, `Get-PackagestoInstall` and `Get-InputFileCSV` with the same filters.
 - **Not tested:** a full image write, to see the empty folders and icon change on the disk.
 - **Suggested fix:** in those four filters, use
-  `.where({ $ValidPackages[$_.PackageName].PackageSelected })`.
+  `.where({ $ValidPackages[$_.PackageName].PackageSelected })`. In `Get-NewInstallPathFolders`, keep only
+  packages that are offered and ticked: add `$_.PackageinScope -and $_.PackageNameUserSelected -and`
+  to the start of its `.Where` condition.
 - **Status:** not reported.
 
 ---
