@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="InputData\snapshot.txt" LogicalName="Emu68Imager.Core.InputData.snapshot.txt" />
+    <EmbeddedResource Include="Shipped\*" LogicalName="Emu68Imager.Core.Shipped.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
