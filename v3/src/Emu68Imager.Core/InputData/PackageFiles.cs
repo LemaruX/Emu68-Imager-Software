@@ -27,6 +27,13 @@ public sealed record PackageLocation(string PackageName, string DefaultDrive, st
 /// <param name="CreateIcon">Whether the folder gets a drawer icon (CreateInfoFile).</param>
 public sealed record PackageFolder(string Drive, string Path, bool CreateIcon);
 
+/// <summary>One InfoFiles row: how an icon kept by the install steps is changed before it's written.</summary>
+/// <param name="DestinationPath">Where the icon goes on <paramref name="Drive"/>.</param>
+/// <param name="IconType">ModifyInfoFileType: "FALSE", or the icon type to give it ("Drawer", "Disk", ...).</param>
+/// <param name="ToolTypes">ModifyInfoFileTooltype: "Replace" or "Modify".</param>
+/// <param name="ToolTypeFile">PathtoRevisedToolTypeInfo: the OldValue;NewValue file under AmigaFiles in SupportingFiles.zip.</param>
+public sealed record InfoFileChange(string Drive, string DestinationPath, string IconType, string ToolTypes, string ToolTypeFile);
+
 /// <param name="KickstartVersion">KickstartVersiontoUse, e.g. "3.2.3".</param>
 /// <param name="Languages">The chosen languages, English included.</param>
 /// <param name="IconSet">SelectedIconSet.</param>
@@ -103,6 +110,28 @@ public static class PackageFiles
                 Add(to.Drive, string.Join('\\', parts[..i]), true);
         }
         return folders;
+    }
+
+    /// <summary>
+    /// The icon changes for the given packages (the InfoFiles rows, as Get-InstallRequirements lists
+    /// them), with a moved package's rows moved as its files are (Get-InputFileCSV).
+    /// </summary>
+    /// <remarks>Only the packages given count, as for <see cref="Folders"/> (issue 15).</remarks>
+    public static IReadOnlyList<InfoFileChange> InfoFileChanges(
+        InputDataSheet sheet, IEnumerable<string> packages, string kickstartVersion, IEnumerable<PackageLocation> locations)
+    {
+        var wanted = packages.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var moved = Moved(locations).Where(m => wanted.Contains(m.Key)).ToDictionary(StringComparer.OrdinalIgnoreCase);
+        var changes = new List<InfoFileChange>();
+        foreach (var row in sheet["InfoFiles"])
+        {
+            var name = row["PackageName"].Trim();
+            if (!wanted.Contains(name) || !Has(row["KickstartVersion"], kickstartVersion))
+                continue;
+            var (drive, path) = MoveTo(moved.GetValueOrDefault(name), row["DrivetoInstall"], row["DestinationPath"]);
+            changes.Add(new InfoFileChange(drive, path, row["ModifyInfoFileType"], row["ModifyInfoFileTooltype"], row["PathtoRevisedToolTypeInfo"]));
+        }
+        return changes;
     }
 
     // The packages the user moved, by name. A change of letter case alone isn't a move.

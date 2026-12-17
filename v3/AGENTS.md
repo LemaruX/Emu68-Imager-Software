@@ -129,6 +129,14 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
   partitions in the order read from Get-AllGUIPartitionBoundaries (it needs the WPF window): FAT32
   in disk order (GPT: System, then Data), Amiga hosts by name (`..._MBR_10` before `..._MBR_2`),
   each left to right. The caller makes each drive's folder first, as Add-InterimDriveFolders does.
+- **Changing icons:** `IconChanges.Write` (Update-Infofiles) changes the icons OsInstaller and
+  PackageInstaller kept, by their InfoFiles rows (`PackageFiles.InfoFileChanges`, moved with
+  their package), with the OldValue;NewValue files in SupportingFiles.zip, and writes them. Same
+  icons as the original with its "Modify" fixed, for the five Workbench setups
+  (Get-ChangedIcons.ps1). Deliberate differences: "Modify" works (issue 22: HDToolBoxPi3/Pi4 get
+  the Pi's SD device, Directory Opus FORCEOPENXAD), and icons are found on their row's drive, so
+  moving Directory Opus off System works (issue 23). The caller passes the Workbench icons first,
+  then the packages', as the original lists them.
 - **Downloads:** `Core/Downloads` lists, finds, fetches and checks the files the packages come from
   (PackageSources). "Download Files in Parallel" (RunParallel) means 2 to 10 at once, 4 to start with; the
   number is kept in `AppPreferences`, never in the .e68 file.
