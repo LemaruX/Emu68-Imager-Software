@@ -387,3 +387,31 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
   `$PathIndex = if ($CSV -eq "FolderstoAdd") { $IndexLocationtoInstall } else { $IndexDestinationPath }`
   and use `$RowDatatoUse[$PathIndex]` in the `IndexOf` test and in the FolderstoAdd `replace`.
 - **Status:** not reported.
+
+---
+
+## 18. Most links in the installed Emu68 Imager documentation are broken
+
+- **What happens:** with the current `Emu68Documentation.zip` and input data, 53 of the 55
+  relative links and images in the pages installed to `System:PiStorm/Docs` lead nowhere:
+  - 30 links go to `.md` pages (`support.md`, `faqs.md` …). Only the `.html` pages are installed.
+  - 23 images are linked as `images/Version2/<name>.png` (or `images/<name>.png`) next to the page,
+    but PackagestoInstall puts them in `Docs\images\<name>.png` (without `Version2`) or
+    `Docs\html\<name>.png`. For example `Docs/Emu68-Imager.html` shows
+    `images/Version2/StartupScreen.png`, which isn't installed at all.
+- **Why:** `Update-Emu68ImagerDocumentation` rewrites links of the form `/Emu68-Imager/…` and
+  `https://mja65.github.io/Emu68-Imager/…`; the pages don't use those any more. Separately, it
+  decides whether a page is the top page from `$Emu68ImagerDocumentationPath`, which is no longer
+  a parameter and isn't set anywhere (an older version passed it), so every page would get the
+  `../` form. With today's pages neither rewrite matches, so this part makes no difference now.
+- **How it was shown:** `Test-DocumentationLinks.ps1` installs the package into a temporary folder
+  with the imager's own ZIP reader, `Update-Emu68ImagerDocumentation`, `Export-TextFile` and
+  `Copy-BytestoFile`, as `Write-PackageInstallLines` does, then checks every relative link.
+- **Not tested:** viewing the pages in a browser on the Amiga.
+- **Suggested fix:** in `Update-Emu68ImagerDocumentation`, change `href="<name>.md"` to the
+  installed page (`html/<name>.html` from the top page, `<name>.html` from the others), and install
+  every image at the path the pages use (for example `Docs\images\Version2\StartupScreen.png`, and
+  under `Docs\html\images\…` for the pages in `html`), or rewrite the `src` to where the images
+  are. Give the function a `-Emu68ImagerDocumentationPath` parameter again and pass
+  `$line.DestinationPath`.
+- **Status:** not reported.
