@@ -92,6 +92,16 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
   Linux. On Windows both gave identical names and bytes for all 102 package archives
   (docs/original-imager-tests/Get-ArchiveListing.ps1). If the current imager changes a reader, copy
   it again.
+- **Installing package files:** `Core/Install`: `PackageInstaller.Sources` decides which archive
+  each file comes from (Get-InstallRequirements), and `Install` writes them into `InterimDrives`
+  (Write-PackageInstallLines), "*" paths matched as PowerShell's -like (`Wildcard`). On all the
+  downloaded packages it writes the same files, names and bytes as the original
+  (Get-InstalledPackageFiles.ps1; compared with a scratch tool, for 3.2.3 and 3.1), except
+  config.txt and cmdline.txt, which BootFiles' own tests cover. Deliberate differences: a fixed
+  order (downloads, then local files), cmdline.txt's bus test the right way round (issue 13), and
+  a download that isn't an archive (genet.device) is copied instead of stopping (issue 19).
+  Not yet: the user's Roadshow, Miami and Picasso96 files, and the local archives folder (the
+  caller passes `LocalSource`s).
 - **Downloads:** `Core/Downloads` lists, finds, fetches and checks the files the packages come from
   (PackageSources). "Download Files in Parallel" (RunParallel) means 2 to 10 at once, 4 to start with; the
   number is kept in `AppPreferences`, never in the .e68 file.

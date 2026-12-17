@@ -292,9 +292,15 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
   The run summary calls the option "Bup Test Enabled on First Boot". `config.txt` (1.1) does it
   the right way round: ticked gives buptest in `config.txt` and none in `config.txt.bak`.
   `cmdline.txt` is used by the Release (1.0.7) and the hidden WIP versions.
+- **What it leads to:** after the first boot, `S/OneTimeRun/Pi4vsPi3_Pistorm` (SupportingFiles)
+  deletes `Emu68Boot:cmdline.txt` and renames `cmdline.txt.bak` to it, as it does for
+  `Config.txt.bak`. So with the box ticked the first boot runs without the bus test and every boot
+  after it runs with it; unticked, every boot runs with it.
 - **How it was shown:** `Test-BuptestFiles.ps1` runs the imager's own `Get-CmdlineTXT` with the
-  template from SupportingFiles v0.43, wired as those lines are.
-- **Not found:** anything in the imager or SupportingFiles that uses the `.bak` files.
+  template from SupportingFiles v0.43, wired as those lines are. `Test-CmdlineBusTest.ps1` runs
+  `Write-PackageInstallLines` itself on the "Emu68 Cmdline" rows and SupportingFiles.zip, ticked
+  and unticked, and gives the same files.
+- **Not tested:** booting a 1.0.7 card with these files.
 - **Suggested fix:** in `Write-PackageInstallLines.ps1`, mirror the `config.txt` lines above it:
   make `$CmdlineNoBupTest` with `-NoBuptest`; when Enable Buptest is ticked, write
   `Get-CmdlineTXT` without the switch to `cmdline.txt` and `$CmdlineNoBupTest` to
@@ -414,4 +420,28 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
   under `Docs\html\images\…` for the pages in `html`), or rewrite the `src` to where the images
   are. Give the function a `-Emu68ImagerDocumentationPath` parameter again and pass
   `$line.DestinationPath`.
+- **Status:** not reported.
+
+---
+
+## 19. A download that isn't an archive stops the install (genet.device for Emu68 1.0.7)
+
+- **What happens:** `Write-PackageInstallLines` opens each download by its extension and only knows
+  `.lha`, `.zip` and `.lzx` (and `.card`, which it reads as a plain file). Anything else gets
+  `Unexpected file: "…" found` and `exit`. With today's input data, "genet.device - SANA 1.x" is
+  installed for Emu68 Release (1.0.7) with any network stack except lwip-amiga (GENETVersions), and
+  its download is the bare file `genet.device` (PackageSources `Release-NoArchive`, SourceLocation
+  `genet.device`). So the default choices (Release, Roadshow demo) reach it.
+  The hidden "WIP (Rondoval)" version's `.gz` files would stop in the same way.
+- **How it was shown:** `Test-BareFileDownloads.ps1` runs the imager's own `Get-SelectablePackages`,
+  `Get-PackagestoInstall` and `Get-PackageDownloadList` for Release, Kickstart 3.2.3 and the
+  Roadshow demo (62 downloads), then hands each download that isn't `.lha`, `.zip`, `.lzx` or
+  `.card` to `Write-PackageInstallLines`, as `Write-ImageCreation` and
+  `Invoke-SequentialFileOperation` do. Only `genet.device` is one; it prints the error and exits.
+- **Not tested:** a whole run of the imager (including whether `genet.device` downloads).
+- **Suggested fix:** treat any download that isn't an archive the way `.card` is treated: set
+  `$IsArchive = $SourceLocationExtension -in '.lha', '.zip', '.lzx'`, use `$IsArchive` in place of
+  `$SourceLocationExtension -ne ".card"` (line 22) and `-not $IsArchive` in place of
+  `$SourceLocationExtension -eq ".card"` (lines 45, 102 and 171). The file is then read from the
+  downloads folder and copied to `Devs\Networks\genet.device`.
 - **Status:** not reported.

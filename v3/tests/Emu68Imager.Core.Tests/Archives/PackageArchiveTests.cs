@@ -1,7 +1,6 @@
 // Reading files out of package archives. That the copied readers give the same names and bytes as
 // the current imager was checked on every package archive in the input data (see AGENTS.md); these
 // tests check v3's own part, which runs on Linux in the GitHub build too.
-using System.IO.Compression;
 using System.Text;
 using Emu68Imager.Core.Archives;
 
@@ -15,48 +14,17 @@ public sealed class PackageArchiveTests : IDisposable
 
     private static readonly byte[] Content = Encoding.ASCII.GetBytes("Amiga file contents");
 
-    // A .lha with one stored (-lh0-) file, level 0 header, as old MS-DOS and Amiga LHA write.
     private string Lha(string name)
     {
-        var nameBytes = Encoding.Latin1.GetBytes(name);
-        var header = new List<byte>();
-        header.AddRange(Encoding.ASCII.GetBytes("-lh0-"));
-        header.AddRange(BitConverter.GetBytes((uint)Content.Length));   // packed size
-        header.AddRange(BitConverter.GetBytes((uint)Content.Length));   // original size
-        header.AddRange(BitConverter.GetBytes(0x5A210000u));            // DOS date and time
-        header.Add(0x20);                                               // attributes
-        header.Add(0);                                                  // header level
-        header.Add((byte)nameBytes.Length);
-        header.AddRange(nameBytes);
-        header.AddRange(BitConverter.GetBytes(Crc16(Content)));
-
-        var file = new List<byte> { (byte)header.Count, (byte)header.Sum(b => b) };
-        file.AddRange(header);
-        file.AddRange(Content);
-        file.Add(0);
         var path = Path.Combine(_dir.FullName, "test.lha");
-        File.WriteAllBytes(path, [.. file]);
+        File.WriteAllBytes(path, TestArchives.Lha((name, Content)));
         return path;
-    }
-
-    private static ushort Crc16(byte[] data)
-    {
-        ushort crc = 0;
-        foreach (var b in data)
-        {
-            crc ^= b;
-            for (var i = 0; i < 8; i++)
-                crc = (ushort)((crc & 1) != 0 ? (crc >> 1) ^ 0xA001 : crc >> 1);
-        }
-        return crc;
     }
 
     private string Zip(string name)
     {
         var path = Path.Combine(_dir.FullName, "test.zip");
-        using (var zip = ZipFile.Open(path, ZipArchiveMode.Create))
-        using (var stream = zip.CreateEntry(name).Open())
-            stream.Write(Content);
+        TestArchives.Zip(path, (name, Content));
         return path;
     }
 
