@@ -61,6 +61,8 @@
                               IsEnabled="{Binding DownloadInParallel}" MinWidth="80" />
                     <TextBlock Text="at once" VerticalAlignment="Center" />
                 </StackPanel>
+                <CheckBox IsChecked="{Binding DeleteDownloads}" Content="Delete existing downloaded files before starting"
+                          ToolTip.Tip="Clears the downloads folder first, so everything is downloaded again." />
                 <Grid ColumnDefinitions="Auto,Auto,*" Margin="0,8,0,0">
                     <Button Grid.Column="0" Classes="primary" Content="Write" Command="{Binding WriteCommand}" />
                     <Button Grid.Column="1" Classes="secondary" Content="Stop" Margin="12,0,0,0"

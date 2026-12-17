@@ -49,6 +49,21 @@ public sealed class SettingsLoadSaveTests : IDisposable
     }
 
     [Fact]
+    public void Deleting_downloaded_files_is_off_to_start_with_and_is_saved_and_loaded()
+    {
+        var review = Step<ReviewViewModel>(new MainViewModel(TestDisks.List));
+        var file = SettingsFile.CreateNew();
+        Assert.False(review.DeleteDownloads);
+
+        review.SaveSettings(file);
+        Assert.Equal(false, file.GetBool("DeleteAllDownloadedFiles"));
+
+        file.SetBool("DeleteAllDownloadedFiles", true);
+        review.LoadSettings(file, []);
+        Assert.True(review.DeleteDownloads);
+    }
+
+    [Fact]
     public void A_file_loaded_and_saved_without_changes_comes_out_byte_for_byte()
     {
         var vm = new MainViewModel(TestDisks.List);

@@ -6,6 +6,7 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.Threading;
@@ -157,10 +158,21 @@ public partial class ReviewViewModel : StepViewModel
         }
     }
 
-    public override void LoadSettings(SettingsFile file, ICollection<string> warnings) =>
-        DownloadInParallel = file.GetBool("RunParallel") ?? DownloadInParallel;
+    // Setting: DeleteAllDownloadedFiles. Off for a new set-up, as in the current imager.
+    [ObservableProperty]
+    private bool _deleteDownloads;
 
-    public override void SaveSettings(SettingsFile file) => file.SetBool("RunParallel", DownloadInParallel);
+    public override void LoadSettings(SettingsFile file, ICollection<string> warnings)
+    {
+        DownloadInParallel = file.GetBool("RunParallel") ?? DownloadInParallel;
+        DeleteDownloads = file.GetBool("DeleteAllDownloadedFiles") ?? DeleteDownloads;
+    }
+
+    public override void SaveSettings(SettingsFile file)
+    {
+        file.SetBool("RunParallel", DownloadInParallel);
+        file.SetBool("DeleteAllDownloadedFiles", DeleteDownloads);
+    }
 
     private void AddProblem(string message, InstallPage page)
     {
@@ -182,7 +194,13 @@ public partial class ReviewViewModel : StepViewModel
     }
 
     // Lines come from the download and write threads.
-    private void AddLog(string line) => Dispatcher.UIThread.Post(() =>
+    private void AddLog(string line)
+    {
+        _runLog?.Add(line);
+        Dispatcher.UIThread.Post(() => ShowLogLine(line));
+    }
+
+    private void ShowLogLine(string line)
     {
         // The disk writer numbers its steps: "(#12/#15) - Running command ...".
         if (DiskStepLine.Match(line) is { Success: true } m)
@@ -194,9 +212,16 @@ public partial class ReviewViewModel : StepViewModel
         while (Log.Count > MostLogLines)
             Log.RemoveAt(0);
         HasLog = true;
-    });
+    }
 
-    private void SetStatus(string text) => Dispatcher.UIThread.Post(() => WriteStatus = text);
+    private void SetStatus(string text)
+    {
+        _runLog?.Add(text);
+        Dispatcher.UIThread.Post(() => WriteStatus = text);
+    }
+
+    // The file the lines are also written to, while writing.
+    private RunLog? _runLog;
 
     // ---- Progress while writing: a moving bar, the stage, the disk step and the time so far ----
 
@@ -281,6 +306,7 @@ public partial class ReviewViewModel : StepViewModel
             return;
 
         IsWriting = true;
+        _runLog = RunLog.Start(_folders.Logs, ImagerVersion, DateTime.Now);
         using var stop = _stop = new CancellationTokenSource();
         var cancel = stop.Token;
         var imagePath = _disk.ImagePath;
@@ -294,7 +320,7 @@ public partial class ReviewViewModel : StepViewModel
             var sheet = await InputDataStore.ForInstallAsync(client, _folders.InputDataFile, cancel);
             if (sheet is null)
             {
-                WriteStatus = "The imager's data couldn't be downloaded. Check the internet connection and try again.";
+                SetStatus("The imager's data couldn't be downloaded. Check the internet connection and try again.");
                 return;
             }
 
@@ -305,6 +331,8 @@ public partial class ReviewViewModel : StepViewModel
                 AddProblem(problem.Message, problem.Page);
             if (HasProblems)
             {
+                foreach (var problem in Problems)
+                    _runLog?.Add($"Problem: {problem.Message}");
                 WriteStatus = "";
                 return;
             }
@@ -314,7 +342,7 @@ public partial class ReviewViewModel : StepViewModel
                 runJob = DiskJobRunner();
                 if (runJob is null)
                 {
-                    WriteStatus = "The imager can't get administrator rights to write to the disk. Start it as administrator and try again.";
+                    SetStatus("The imager can't get administrator rights to write to the disk. Start it as administrator and try again.");
                     return;
                 }
                 WriteStatus = "";
@@ -323,7 +351,7 @@ public partial class ReviewViewModel : StepViewModel
                         "you want to set up, choose Cancel." +
                         (Environment.IsPrivilegedProcess ? "" : " The imager will ask for administrator rights to write to it.")))
                 {
-                    WriteStatus = "Nothing was written.";
+                    SetStatus("Nothing was written.");
                     return;
                 }
             }
@@ -334,6 +362,20 @@ public partial class ReviewViewModel : StepViewModel
                 AddLog($"Install media: {medium.FriendlyName} ({medium.Path})");
             foreach (var (package, path) in request.UserFiles)
                 AddLog($"Your files for {package}: {path}");
+
+            // As the current imager does before it downloads (Remove-DownloadedFiles).
+            if (DeleteDownloads)
+            {
+                AddLog($"Deleting existing files in {_folders.Downloads}");
+                try
+                {
+                    await Task.Run(_folders.ClearDownloads, cancel);
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+                {
+                    throw new InstallFailedException($"Unable to delete the downloaded files in {_folders.Downloads}: {e.Message}");
+                }
+            }
 
             var downloader = new Downloader(client, AminetMirror.From(sheet), AddLog);
             int atOnce = DownloadInParallel ? DownloadsAtOnce : 1;
@@ -374,11 +416,22 @@ public partial class ReviewViewModel : StepViewModel
         {
             IsWriting = false;
             _stop = null;
+            if (_runLog is { } runLog)
+            {
+                runLog.Add("");
+                runLog.Add($"Log closed at: {DateTime.Now:HH:mm:ss}");
+                runLog.Dispose();
+                _runLog = null;
+                AddLogPath(runLog.Path);
+            }
         }
 
         if (ending is { } end && Dialogs is not null)
             await Dialogs.TellAsync(end.Title, end.Text);
     }
+
+    // Where the log is, as the current imager says at the end of a run. Only on screen: the log is closed.
+    private void AddLogPath(string path) => Dispatcher.UIThread.Post(() => ShowLogLine($"A log of this write was saved to {path}"));
 
     private static string PartlyWritten(TargetDisk? disk) => disk is null ? "" :
         " If writing to the disk had started, it is only partly set up: write it again before using it.";
