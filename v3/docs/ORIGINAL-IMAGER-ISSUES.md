@@ -300,11 +300,3 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
   `Get-CmdlineTXT` without the switch to `cmdline.txt` and `$CmdlineNoBupTest` to
   `cmdline.txt.bak`; otherwise write `$CmdlineNoBupTest` to `cmdline.txt`.
 - **Status:** not reported.
-
----
-
-## Questions, not bugs
-
-- **C790 on a version that can't use it:** choosing C790 quietly switches back to FT, with no
-  message (`WPF_EditUnicamSettingsWindow_Unicam_Type_C790_radioButton.ps1`). v3 shows "This
-  Emu68 version doesn't support C790." This is a design choice, not a bug.
