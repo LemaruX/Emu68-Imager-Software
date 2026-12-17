@@ -445,3 +445,24 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
   `$SourceLocationExtension -eq ".card"` (lines 45, 102 and 171). The file is then read from the
   downloads folder and copied to `Devs\Networks\genet.device`.
 - **Status:** not reported.
+
+---
+
+## 20. Missing OS 3.9 install media aren't reported
+
+- **What happens:** for Workbench 3.9 (the only version installed from a CD), the install media
+  check never lists anything as missing. With an empty folder it finds nothing and reports
+  nothing missing; with only the OS 3.9 CD, it finds the CD and doesn't mention Boing Bags 1 and 2,
+  which are needed. The ADF check used for the other versions lists missing disks correctly.
+- **Why:** `Compare-CDHashes.ps1` line 115, `(-not $_.SourceLocation -in $MatchedInstallMedia.ADF_Name)`.
+  `-not` applies to `$_.SourceLocation` first, giving `$false`, and `$false -in …` is false, so no
+  "missing" entry is ever added.
+- **What it leads to (from reading the code, not run):** `WPF_StartPage_ADFpath_Button_Check`
+  sees no missing entries, says "The following Install Files will be used" and keeps the list.
+  `Get-InstallRequirements` then gives the Boing Bags' OSFilestoInstall rows no file or
+  InstallMedia, and `Write-OSInstallLines` stops with "Unexpected InstallMedia" part way through.
+- **How it was shown:** `Test-MissingCdMedia.ps1` runs the imager's own `Compare-CDHashes` (and
+  `Compare-ADFHashes` for 3.1) on an empty folder, and on a folder holding only the OS 3.9 CD.
+- **Suggested fix:** `.where({ $_.SourceLocation -notin $MatchedInstallMedia.ADF_Name })`, and
+  `$MatchedInstallMedia.Add(…)` instead of `+=`.
+- **Status:** not reported.
