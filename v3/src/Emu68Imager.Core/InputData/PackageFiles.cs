@@ -129,12 +129,13 @@ public static class PackageFiles
     private static bool Has(string cell, string value) =>
         cell.Split(',').Select(v => v.Trim()).Contains(value, StringComparer.OrdinalIgnoreCase);
 
-    private static bool IsFor(InputDataRow row, FileChoices choices)
+    /// <summary>Get-InputFileCSV's Language, KickstartVersion and IconSet filters (each only where the table has the column).</summary>
+    internal static bool IsFor(InputDataRow row, FileChoices choices)
     {
         var language = row["Language"];
         if (language.Length > 0 && !choices.Languages.Contains(language, StringComparer.OrdinalIgnoreCase))
             return false;
-        if (!row["KickstartVersion"].Split(',').Select(v => v.Trim()).Contains(choices.KickstartVersion, StringComparer.OrdinalIgnoreCase))
+        if (row.Has("KickstartVersion") && !Has(row["KickstartVersion"], choices.KickstartVersion))
             return false;
         var iconSet = row["IconSet"];
         return iconSet.Length == 0 || iconSet.Equals("Any", StringComparison.OrdinalIgnoreCase) || string.Equals(iconSet, choices.IconSet, StringComparison.OrdinalIgnoreCase);

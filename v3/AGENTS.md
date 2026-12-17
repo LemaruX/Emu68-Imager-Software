@@ -105,6 +105,11 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
   a download that isn't an archive (genet.device) is copied instead of stopping (issue 19).
   Not yet: the user's Roadshow, Miami and Picasso96 files, and the local archives folder (the
   caller passes `LocalSource`s).
+- **Install media:** `InstallMediaFinder` lists what the chosen Workbench needs (Get-OSSources)
+  and finds it in a folder: ADFs by MD5 (Compare-ADFHashes; lowest Sequence wins), and for 3.9 the
+  CD by its files and the Boing Bags by MD5 (Compare-CDHashes). 3.2.3 is ADFs too. Same results as
+  the original on the user's media for six setups (Get-InstallMediaResults.ps1), except that
+  missing CD media are listed (issue 20). Not yet wired to the OS page (its list is a placeholder).
 - **Downloads:** `Core/Downloads` lists, finds, fetches and checks the files the packages come from
   (PackageSources). "Download Files in Parallel" (RunParallel) means 2 to 10 at once, 4 to start with; the
   number is kept in `AppPreferences`, never in the .e68 file.
