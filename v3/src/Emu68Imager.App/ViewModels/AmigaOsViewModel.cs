@@ -131,8 +131,8 @@ public partial class AmigaOsViewModel : StepViewModel
 
         SelectedEmu68Version = Choice.Pick(Emu68Versions, file.Get("Emu68VersionType"), SelectedEmu68Version);
         InstallOsFiles = file.GetBool("InstallOSFiles") ?? InstallOsFiles;
-        KickstartFolder = TextOr(file, "ROMLocation", KickstartFolder);
-        InstallMediaFolder = TextOr(file, "InstallMediaLocation", InstallMediaFolder);
+        KickstartFolder = TextOr(file, "ROMLocation", _folders.Kickstarts);
+        InstallMediaFolder = TextOr(file, "InstallMediaLocation", _folders.InstallMedia);
     }
 
     public override void SaveSettings(SettingsFile file)
@@ -142,9 +142,13 @@ public partial class AmigaOsViewModel : StepViewModel
         file.Set("OSInstallMediaType", SelectedOs?.InstallMediaType);
         file.Set("Emu68VersionType", SelectedEmu68Version.Value);
         file.SetBool("InstallOSFiles", InstallOsFiles);
-        file.Set("ROMLocation", KickstartFolder);
-        file.Set("InstallMediaLocation", InstallMediaFolder);
+        file.Set("ROMLocation", ChosenOnly(KickstartFolder, _folders.Kickstarts));
+        file.Set("InstallMediaLocation", ChosenOnly(InstallMediaFolder, _folders.InstallMedia));
     }
+
+    // As the current imager: the usual folder is saved as nothing, so a settings file doesn't tie
+    // itself to where this copy of the imager is.
+    private static string ChosenOnly(string folder, string usual) => folder == usual ? "" : folder;
 
     // The current imager saves the version as a System.Version, so "3.2.3" and "3.2.3.0" are the same.
     private static bool SameVersion(string a, string b) =>

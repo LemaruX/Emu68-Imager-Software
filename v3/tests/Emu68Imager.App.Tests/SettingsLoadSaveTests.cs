@@ -31,6 +31,24 @@ public sealed class SettingsLoadSaveTests : IDisposable
     }
 
     [Fact]
+    public void The_usual_folders_are_not_written_into_a_settings_file()
+    {
+        var vm = new MainViewModel(TestDisks.List);
+        var os = Step<AmigaOsViewModel>(vm);
+        var file = SettingsFile.CreateNew();
+
+        os.SaveSettings(file);
+        Assert.Equal("", file.Get("ROMLocation"));
+        Assert.Equal("", file.Get("InstallMediaLocation"));
+
+        // Loading it brings back this copy's own folders, whatever was showing before.
+        os.KickstartFolder = "elsewhere";
+        os.LoadSettings(file, []);
+        Assert.Equal(vm.Folders.Kickstarts, os.KickstartFolder);
+        Assert.Equal(vm.Folders.InstallMedia, os.InstallMediaFolder);
+    }
+
+    [Fact]
     public void A_file_loaded_and_saved_without_changes_comes_out_byte_for_byte()
     {
         var vm = new MainViewModel(TestDisks.List);
