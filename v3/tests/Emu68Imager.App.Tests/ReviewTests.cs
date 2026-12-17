@@ -24,6 +24,21 @@ public sealed class ReviewTests
     }
 
     [AvaloniaFact]
+    public void The_review_lists_the_wifi_and_the_notes_for_the_choices()
+    {
+        var vm = new MainViewModel(TestDisks.List);
+        Disk(vm).SelectedDisk = Disk(vm).Disks[0];
+        vm.Steps.OfType<SoftwareViewModel>().Single().EnableUsbStack = true;
+
+        vm.CurrentStepIndex = vm.Steps.Count - 1;
+
+        var review = Review(vm);
+        Assert.Contains(review.Summary, s => s.Label == "Wi-Fi" && s.Value == "Not configured");
+        Assert.True(review.HasNotes);
+        Assert.Contains(review.Notes, n => n.StartsWith("You have enabled USB"));
+    }
+
+    [AvaloniaFact]
     public async Task Writing_to_a_disk_needs_a_disk_chosen_and_points_to_the_disk_step()
     {
         var vm = new MainViewModel(TestDisks.List);

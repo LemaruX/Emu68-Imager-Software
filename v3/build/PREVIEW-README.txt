@@ -28,18 +28,16 @@ What is done
 - All five pages, with the same choices and rules as the current imager. The choices come
   from a built-in copy of the imager's data sheet.
 - Loading and saving the current imager's settings files (.e68).
-- Disk layout: MBR and GPT, the Amiga partitions inside them, and sizes in any unit. Disks
-  are listed but never written to.
-- Behind the scenes (tested, but not connected to the pages yet):
-  - creating a disk image with its partitions and the PFS3 file system, and copying files
-    onto it;
-  - making config.txt and cmdline.txt. These match the current imager's files byte for byte.
+- Disk layout: MBR and GPT, the Amiga partitions inside them, and sizes in any unit.
+- Review & write: the choices, notes to read before you start, and Write, which downloads
+  what is needed and makes the image file or writes the disk, with a progress bar and a log.
+- Your own Roadshow, Miami and Picasso96 files are used when found (not yet tried with real
+  purchased files).
+- Checking for a newer release at start-up, and the date of the input data at the bottom.
 
 What is still to do
 -------------------
 - Adding USB to the Kickstart (custom Kickstart). Untick it on the Software page for now.
-- The "Input data" date at the bottom is not real yet.
-- Checking for updates.
 - Testing a finished image on a real Amiga and in WinUAE.
 
 Where your files go

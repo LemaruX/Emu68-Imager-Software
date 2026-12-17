@@ -72,13 +72,13 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
   Write-ScreenModes does. Tests compare them with files made by the original's own functions
   (docs/original-imager-tests/New-ScreenModeFixtures.ps1). Two deliberate differences: the RTG
   mode number adds 0x303, not 3 (issue 3), and with RTG the native ScreenMode.prefs has a size and
-  depth (issue 14). Not yet wired to the app.
+  depth (issue 14). Used by the install (`InstallBuilder` calls `ScreenModeInstaller`).
 - **Wi-Fi settings:** `Core/Network/WirelessPrefs` makes wireless.prefs, tested against files from
-  the original (docs/original-imager-tests/New-WirelessPrefsFixtures.ps1). Not yet wired to the app.
+  the original (docs/original-imager-tests/New-WirelessPrefsFixtures.ps1). Used by the install (`WirelessInstaller`).
 - **Packages to install:** `PackageCatalog.ToInstall` gives every listed package with whether it
   is installed, as Get-PackagestoInstall does; tests compare it with lists the original made
   (docs/original-imager-tests/New-PackageFixtures.ps1). Later steps must use only the selected
-  ones (issue 15). Not yet wired to the app.
+  ones (issue 15). Used by the install.
 - **Package files:** `PackageFiles.For` lists each package's files (PackagestoInstall) with the
   user's moves applied; tested against the original (New-PackageFileFixtures.ps1, which needs the
   saved full sheet, as the snapshot doesn't have that table). Unlike the original it never changes
@@ -109,7 +109,7 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
   and finds it in a folder: ADFs by MD5 (Compare-ADFHashes; lowest Sequence wins), and for 3.9 the
   CD by its files and the Boing Bags by MD5 (Compare-CDHashes). 3.2.3 is ADFs too. Same results as
   the original on the user's media for six setups (Get-InstallMediaResults.ps1), except that
-  missing CD media are listed (issue 20). Not yet wired to the OS page (its list is a placeholder).
+  missing CD media are listed (issue 20). The OS page uses it with the real folders.
 - **Installing Workbench:** `OsInstaller.Files` picks the OSFilestoInstall rows and `Install`
   writes them from the found media (Write-OSInstallLines): ADF files (.Z unpacked), CD files in
   one batch at the end, Boing Bag files from the zip inside the .lha; protection bits go into

@@ -81,6 +81,11 @@ public partial class ReviewViewModel : StepViewModel
 
     public bool HasProblems => Problems.Count > 0;
 
+    /// <summary>Things to know before writing, as the current imager's Run window lists them. Advice only.</summary>
+    public ObservableCollection<string> Notes { get; } = [];
+
+    public bool HasNotes => Notes.Count > 0;
+
     [RelayCommand]
     private void FixProblem(Problem problem) => _goToStep(problem.StepIndex);
 
@@ -97,6 +102,10 @@ public partial class ReviewViewModel : StepViewModel
         OnPropertyChanged(nameof(TargetText));
         Summary.Clear();
         var f = _choices().Settings;
+        Notes.Clear();
+        foreach (var note in PreRunInfo.Notes(InputDataStore.Current, f))
+            Notes.Add(note);
+        OnPropertyChanged(nameof(HasNotes));
         bool installOs = f.GetBool("InstallOSFiles") ?? true;
         Summary.Add(new("Workbench", Join(f.Get("KickstartVersiontoUseFriendlyName"), $"Emu68 {f.Get("Emu68VersionType")}",
             installOs ? "Workbench installed" : "Emu68 boot files only")));
@@ -118,6 +127,30 @@ public partial class ReviewViewModel : StepViewModel
         Summary.Add(new("Kickstart folder", InstallSetup.Chosen(f.Get("ROMLocation"), _folders.Kickstarts)));
         if (installOs)
             Summary.Add(new("Install media folder", InstallSetup.Chosen(f.Get("InstallMediaLocation"), _folders.InstallMedia)));
+        // The Picasso96 check needs the complete input data. Normally it is there already; if not, fetch it.
+        var waiting = InputDataStore.Full is null;
+        foreach (var (label, value) in PreRunInfo.Details(InputDataStore.Current, InputDataStore.Full, f, _folders.ExistingApplications,
+                     _sheetFailed ? "can't be checked without an internet connection" : "being checked…"))
+            Summary.Add(new(label, value));
+        if (waiting && FetchSheet is not null && !_sheetFailed && !_fetchingSheet)
+            _ = FetchSheetAsync();
+    }
+
+    /// <summary>Set by the page: gets the complete input data when it isn't there yet. Without it nothing is fetched.</summary>
+    public Func<Task<InputDataSheet?>>? FetchSheet { get; set; }
+
+    private bool _fetchingSheet, _sheetFailed;
+
+    private async Task FetchSheetAsync()
+    {
+        _fetchingSheet = true;
+        try
+        {
+            _sheetFailed = await FetchSheet!() is null;
+        }
+        catch (Exception) { _sheetFailed = true; }
+        finally { _fetchingSheet = false; }
+        await Dispatcher.UIThread.InvokeAsync(Refresh);
     }
 
     private static string Named(string what, string? version) => string.IsNullOrEmpty(version) ? "" : $"{what} {version}";

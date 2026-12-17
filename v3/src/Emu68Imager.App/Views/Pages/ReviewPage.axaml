@@ -29,6 +29,23 @@
             </StackPanel>
         </Border>
 
+        <!-- Notes from the current imager's Run window: advice only, nothing here stops a write -->
+        <Border Classes="card" IsVisible="{Binding HasNotes}">
+            <StackPanel>
+                <TextBlock Text="Before you start" Classes="h2" Margin="0,0,0,12" />
+                <ItemsControl ItemsSource="{Binding Notes}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <Grid ColumnDefinitions="Auto,*" Margin="0,4">
+                                <TextBlock Grid.Column="0" Text="•" Margin="0,0,10,0" />
+                                <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" />
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Border>
+
         <!-- Summary -->
         <Border Classes="card">
             <StackPanel>

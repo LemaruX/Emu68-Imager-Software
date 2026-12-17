@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Net.Http;
 using System.Threading.Tasks;
 using Avalonia;
@@ -33,6 +34,11 @@ public partial class App : Application
             _ = RefreshInputDataAsync(folders.InputDataFile);
             _ = FetchFileSystemsAsync(folders);
             var main = new MainViewModel(null, new AppPreferences(folders.PreferencesFile), folders);
+            main.Steps.OfType<Emu68Imager.App.ViewModels.ReviewViewModel>().Single().FetchSheet = async () =>
+            {
+                using var client = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+                return await InputDataStore.ForInstallAsync(client, folders.InputDataFile);
+            };
             desktop.MainWindow = new MainWindow { DataContext = main };
             _ = main.CheckForUpdateAsync();
             main.StartSearching();

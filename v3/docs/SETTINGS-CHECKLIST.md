@@ -59,7 +59,7 @@ and depth, no separate depth setting), and the RTG rows are the 32bit BGRA modes
 | GPTMBR header and partition details | 4 Disk layout | MBR/GPT disk bar and partition fields. Not shown yet: kept from the loaded file and saved back unchanged |
 | RDB header and partition details (not shown yet, kept as loaded) | 4 Disk layout | Amiga disk bar and partition fields (DosType, Mask, Buffers, MaxTransfer, Priority, Bootable, Mountable, names) |
 | OutputType, OutputPath | 4 Disk layout (shown again in 5) | Select Physical vs Image for Output, Select Media to Use, image location and size |
-| DeleteAllDownloadedFiles | Tool settings (not built yet, kept as loaded) | Delete Existing Downloaded Files |
+| DeleteAllDownloadedFiles | 5 Review & write ("Delete existing downloaded files before starting") | Delete Existing Downloaded Files |
 | RunParallel | 5 Review & write | Download Files in Parallel (how many at once is a preference of this computer, not in the file) |
 
 ## Input data and P96 resolutions
@@ -73,8 +73,12 @@ and depth, no separate depth setting), and the RTG rows are the 32bit BGRA modes
 - The package list follows the Workbench version, Emu68 version, network stack and USB choices
   (`Core/InputData/PackageCatalog.cs`). A new settings file gets a row for every package; a loaded
   file keeps its rows and has the ones shown updated.
-- Not done yet: the Roadshow/Miami "full" versions when the user supplies files, and the
-  Emu68 version's other resets (SCSI/DMA/IRQ, Agnus, SD speed, Unicam device).
+- The Roadshow, Miami and Picasso96 "full" versions are used when the user supplies files
+  (`UserFiles`), and an Emu68 version change resets SCSI/DMA/IRQ, Agnus, SD speed, Unicam and
+  the rest (`DisplayViewModel.ApplyEmu68`, `SoftwareViewModel.RefreshVersionChoices`). Unlike the
+  current imager, a network stack that is still offered is kept when the Emu68 version changes.
+- Review & write shows the notes the current imager's Run window shows (`Core/Install/PreRunInfo.cs`)
+  and its longer list of choices.
 - "Customise P96 resolutions" (RTG only) works like the current imager's P96 Resolution Manager:
   57 presets selected to start, add presets or your own size (320x200 to 8192x8192), the Workbench
   screen mode's resolution can't be removed, at least one must stay. Like the current imager, the
