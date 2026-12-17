@@ -41,6 +41,29 @@ public static class DownloadPlan
             .Select(g => g.Key with { Packages = g.Select(s => s.Row["PackageName"]).Distinct().ToList() })
             .ToList();
 
+    // The current imager's repository, which keeps the archives that come with it (the "Local -
+    // Archive" rows). v3 doesn't keep copies, so it fetches them from there.
+    private const string Repository = "https://raw.githubusercontent.com/mja65/Emu68-Imager-Software/";
+    private const string ShippedFolder = "/Assets/AmigaFiles/LocalAmigaPackages/";
+    // The commit that last changed the folder, for when the main branch has moved it.
+    private const string ShippedCommit = "7261857b96a9211d02ade595b56c3d6da52579e4";
+
+    /// <summary>
+    /// The archives that come with the current imager and are needed (Roadshow-Demo.lha), checked
+    /// against the table's hash. They are kept apart from <see cref="For"/>, as they are installed
+    /// with the local sources, after the downloads.
+    /// </summary>
+    public static IReadOnlyList<Download> Shipped(InputDataSheet sheet, IReadOnlyCollection<string> packages, string kickstartVersion) =>
+        sheet["PackageSources"]
+            .Where(r => packages.Contains(r["PackageName"]))
+            .Where(r => r["KickstartVersion"].Split(',', StringSplitOptions.TrimEntries).Contains(kickstartVersion))
+            .Where(r => r["SourceType"] == "Local - Archive")
+            .GroupBy(r => r["SourceLocation"], StringComparer.OrdinalIgnoreCase)
+            .Select(g => new Download(g.Key, SourceKind.Web, g.Select(r => r["PackageName"]).Distinct().ToList(),
+                Repository + "main" + ShippedFolder + g.Key, Repository + ShippedCommit + ShippedFolder + g.Key,
+                g.Select(r => r["Hash"]).FirstOrDefault(h => h.Length > 0), "", "", ""))
+            .ToList();
+
     private static SourceKind? KindOf(string sourceType) => sourceType switch
     {
         "Web" => SourceKind.Web,

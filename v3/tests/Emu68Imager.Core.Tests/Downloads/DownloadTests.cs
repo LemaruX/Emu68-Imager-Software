@@ -201,4 +201,18 @@ public sealed class DownloadTests : IDisposable
     }
 
     private static CancellationToken Token => CancellationToken.None;
+
+    [Fact]
+    public void The_archives_that_come_with_the_imager_are_fetched_from_its_repository()
+    {
+        var sheet = Emu68Imager.Core.InputData.InputDataSheet.LoadSnapshot();
+        string[] packages = ["Roadshow - Common", "Roadshow - Demo", "AmiTCPNG", "Roadshow - Full"];
+
+        var shipped = Assert.Single(DownloadPlan.Shipped(sheet, packages, "3.2.3"));
+
+        Assert.Equal("Roadshow-Demo.lha", shipped.FileName);
+        Assert.Equal("25471647C76D8EAB98F78D24945B3FC6", shipped.Md5);
+        Assert.Equal("https://raw.githubusercontent.com/mja65/Emu68-Imager-Software/main/Assets/AmigaFiles/LocalAmigaPackages/Roadshow-Demo.lha", shipped.Url);
+        Assert.DoesNotContain(DownloadPlan.For(sheet, packages, "3.2.3"), d => d.FileName == shipped.FileName);
+    }
 }
