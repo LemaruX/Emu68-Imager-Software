@@ -398,6 +398,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 18. Most links in the installed Emu68 Imager documentation are broken
 
+- **Which version:** the link rewriting is the same in the released version (`main`, fb401d1); the unset page path is only in the new code on upstream Development (commit 091f750, 15 December 2026). Not run on the released version.
 - **What happens:** with the current `Emu68Documentation.zip` and input data, 53 of the 55
   relative links and images in the pages installed to `System:PiStorm/Docs` lead nowhere:
   - 30 links go to `.md` pages (`support.md`, `faqs.md` …). Only the `.html` pages are installed.
@@ -426,6 +427,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 19. A download that isn't an archive stops the install (genet.device for Emu68 1.0.7)
 
+- **Which version:** only in the new install code on upstream Development (commit 091f750, 15 December 2026). The released version (`main`, fb401d1) does this step another way and wasn't tested.
 - **What happens:** `Write-PackageInstallLines` opens each download by its extension and only knows
   `.lha`, `.zip` and `.lzx` (and `.card`, which it reads as a plain file). Anything else gets
   `Unexpected file: "…" found` and `exit`. With today's input data, "genet.device - SANA 1.x" is
@@ -450,6 +452,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 20. Missing OS 3.9 install media aren't reported
 
+- **Which version:** also in the released version (`main`, fb401d1): the same line is `Compare-CDHashes.ps1` line 180 there.
 - **What happens:** for Workbench 3.9 (the only version installed from a CD), the install media
   check never lists anything as missing. With an empty folder it finds nothing and reports
   nothing missing; with only the OS 3.9 CD, it finds the CD and doesn't mention Boing Bags 1 and 2,
@@ -469,6 +472,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 21. Workbench 3.1 and 3.2 with the Standard icon set stop while writing OS files
 
+- **Which version:** only in the new install code on upstream Development (commit 091f750, 15 December 2026). The released version (`main`, fb401d1) does this step another way and wasn't tested.
 - **What happens:** with the Standard icon set, the install of Workbench 3.1 or 3.2 (also 3.2.2.1
   and 3.2.3, which use the same row) stops in `Write-OSInstallLines` with
   `Exception calling "ReadIcon" with "1" argument(s): "File is too small to be an Amiga icon."`
@@ -491,9 +495,10 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 22. Icon tool types marked "Modify" are never changed (HDToolBoxPi3, HDToolBoxPi4, DirectoryOpus)
 
+- **Which version:** only in the new install code on upstream Development (commit 091f750, 15 December 2026). The released version (`main`, fb401d1) does this step another way: it exports the tool types with HST Amiga, changes them with `Get-ModifiedToolTypes` and imports them back, which looks right (read, not run). Cards made with released versions aren't affected.
 - **What happens:** `HDToolBoxPi3.info` and `HDToolBoxPi4.info` keep
-  `SCSI_DEVICE_NAME=scsi.device`, so HDToolBox doesn't open the Pi's SD card device
-  (`brcm-sdhc.device` on a Pi 3, `brcm-emmc.device` on a Pi 4), which their
+  `SCSI_DEVICE_NAME=scsi.device` instead of the Pi's SD card device
+  (`brcm-sdhc.device` on a Pi 3, `brcm-emmc.device` on a Pi 4; not tried on an Amiga), which their
   `.info.txt` files in SupportingFiles.zip ask for. `DirectoryOpus.info` should have
   `(FORCEOPENXAD)` turned into `FORCEOPENXAD`; it uses the same code (read, not run).
   The "Replace" rows (Videocore, SD0, SMB0) aren't affected.
@@ -510,6 +515,7 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ## 23. Moving Directory Opus to another drive stops the install
 
+- **Which version:** only in the new install code on upstream Development (commit 091f750, 15 December 2026). The released version (`main`, fb401d1) does this step another way: it finds each icon on its row's DrivetoInstall (read, not run).
 - **What happens:** with Directory Opus moved off the System drive on the packages page (for
   example to `Work:Programs\DOpus`), the install stops in `Update-Infofiles` with
   "You cannot call a method on a null-valued expression." Moving it to another folder on System
