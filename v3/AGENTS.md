@@ -148,6 +148,9 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
   in two (Get-ChangedScripts.ps1). Deliberate differences: every added block gets its own END
   comment (issue 24), kept scripts are read as ISO-8859-1 (issue 25), and rows that sort the same
   keep sheet order (only the order of the User-Startup blocks differs).
+- **Wi-Fi settings:** `WirelessInstaller.Write` (Write-WirelessPrefs) writes `WirelessPrefs.Build`'s
+  file to `System:Prefs/Env-Archive/Sys/wireless.prefs` when the network name and password are
+  both filled in. The bytes are checked against the original in `WirelessPrefsTests`.
 - **Downloads:** `Core/Downloads` lists, finds, fetches and checks the files the packages come from
   (PackageSources). "Download Files in Parallel" (RunParallel) means 2 to 10 at once, 4 to start with; the
   number is kept in `AppPreferences`, never in the .e68 file.
