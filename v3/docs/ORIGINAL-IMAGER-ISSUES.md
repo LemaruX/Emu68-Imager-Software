@@ -1,0 +1,310 @@
+# Issues found in the current imager
+
+Problems found in the current (PowerShell) imager while rebuilding it as v3. Each entry was
+shown to happen by running the imager's own code or by testing on hardware. Anything not
+tested is marked as such. These are gathered here to report to the maintainer together.
+
+Each entry has a suggested fix. The fixes come from reading the code and haven't been run in the
+current imager. The code they refer to is the same on upstream Development at 26c20a0.
+
+The test scripts are in [original-imager-tests](original-imager-tests). Run them with Windows
+PowerShell 5.1.
+
+**Status:** "Not reported" means it hasn't been sent yet. When something is sent, write where
+and when.
+
+---
+
+## How Emu68 1.0.7 and 1.1 take their settings
+
+This was checked against the Emu68 release files themselves (`Test-Emu68Options.ps1`), the
+Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0.43).
+
+- **1.0.7 (Release):** the imager writes `cmdline.txt` and `config.txt` from `configlegacy.txt`.
+  The legacy template has no `[DTOVERLAY_…]` lines, so all Emu68 settings go in `cmdline.txt`.
+  Its Unicam driver (unicam 0.3.0, 28.11.2025) reads `unicam.boot`, `unicam.integer`,
+  `unicam.smooth`, `unicam.b=`, `unicam.c=`, `unicam.aspect=`, `unicam.scaler=`, `unicam.phase=`,
+  `unicam.mode=`, `unicam.size=` and `unicam.offset=` from the command line. It has no scan line
+  option and no C790 option.
+- **1.1 Beta (WIP):** the imager writes only `config.txt`, from `config11.txt`. The 1.1 Beta has no
+  "Emu68 Cmdline" package. Settings are `dtparam=` lines after each `dtoverlay=`. Its Unicam
+  driver (unicam 1.7, 06.05.2026) reads only the device tree; nothing reads `unicam.*` from the
+  command line any more.
+- **1.1 Alphas (Rondoval, Interpreter; hidden):** the imager writes both files.
+
+## 1. Unticking "Enable Scanlines" doesn't turn scan lines off
+
+- **Where:** `Assets/UIActions/EditUnicamSettings/WPF_EditUnicamSettingsWindow_Unicam_EnableScanLines_checkBox.ps1`
+  and `WPF_EditUnicamSettingsWindow_OK_Button.ps1`
+- **What happens:** unticking the box only hides the sliders. The OK button still saves the
+  slider values, and they are still written out.
+- **How it was shown:** `Test-Scanlines.ps1` runs the real Unicam window (its XAML and
+  handlers) without showing it:
+
+  | Case | Saved | cmdline.txt | config.txt |
+  |---|---|---|---|
+  | Sliders 2 and 3, box ticked | 2, 3 | `scanline=2,3` | `sc=2`, `scl=3` |
+  | Sliders 2 and 3, then box unticked | 2, 3 | `scanline=2,3` | `sc=2`, `scl=3` |
+
+- **Effect:** on 1.1 the leftover `dtparam=sc=` and `scl=` lines are read by Emu68, so scan lines
+  stay set. (Emu68 1.1 only sends them to the Framethrower when Unicam starts on boot and the
+  chip is FT: `unicam.resource` `src/init.c`.)
+- **Expected:** unticked means no scan lines: nothing saved and nothing written.
+- **v3:** unticking clears both values.
+- **Suggested fix:** in `WPF_EditUnicamSettingsWindow_OK_Button.ps1`, save the slider values only
+  when `..._Unicam_EnableScanLines_checkBox.IsChecked` is true, and otherwise set both
+  `UnicamScanLinesNonLaced` and `UnicamScanLinesLaced` to `$null`.
+- **Status:** not reported.
+
+## 2. Emu68 1.0.7 doesn't read the `scanline=` the imager writes to cmdline.txt
+
+- **Where:** `Get-CmdlineTxt.ps1` adds `scanline=<non-laced>,<laced>` to the Emu68 line.
+- **What was checked:** nothing the imager installs for 1.0.7 contains the word "scanline":
+  both 1.0.7 kernels (`Emu68-pistorm`, `Emu68-pistorm32lite`, with the built-in Unicam driver
+  unicam 0.3.0), VideoCore.card, or the Emu68-tools package. The 1.0.7 source and the
+  unicam.resource source of that time have no scan line code either. Code to send scan lines
+  to the Framethrower was added to unicam.resource on 2026-05-06, after 1.0.7.
+  `Test-Emu68Options.ps1` reports `scanline=` as not found in 1.0.7. Every other name the imager
+  writes to `cmdline.txt` is found.
+- **How scan lines actually work:** the Framethrower draws them itself (firmware source,
+  PiStorm/Framethrower_Denise at commit d24348b, 2026-01-12, `Firmware/Framethrower_Denise.c`). Its level is held in memory
+  and starts at 4 (none) at power-on. Something on the Amiga has to send it a "set scan lines"
+  command (`CMD_SET_SCANLINE`). In this firmware `CMD_SAVE_SETTING` is defined but not
+  handled, so nothing is kept in flash.
+  - **Emu68 1.1** sends it at boot, from `dtparam=sc=` and `scl=` (when Unicam starts on boot
+    and the chip is FT).
+  - **Emu68 1.0.7** sends nothing.
+  - **The Framethrower's own Amiga tool** sends it: `fttool scanline=2,4` (added 2025-12-28,
+    `Amiga/fttool.c`). It uses the same `scanline=N,L` wording the imager puts in `cmdline.txt`.
+- **So:** scan lines can be used with 1.0.7, by running `fttool`, but the imager's
+  `scanline=` in `cmdline.txt` doesn't reach the Framethrower on 1.0.7.
+- **Source check:** on 1.0.7 the Unicam driver reads its options from
+  `cmdline.txt` with `FindToken` (unicam.resource at 17f1966, 2025-11-08, the last commit before
+  1.0.7: `src/init.c:110` reads `unicam.boot`). That version has no `scanline` anywhere. The
+  first commit that mentions scan lines is c87a848 (2026-05-06), and it reads them from the
+  device tree (Emu68 1.1), not from `cmdline.txt`. Confirmed from the source and the 1.0.7
+  binaries, so no hardware test is needed.
+- **Suggested fix:** Emu68 1.0.7 can't be made to read it, so for the Release version don't offer
+  the scan line settings (and don't write `scanline=`), or say next to them that they have to be
+  set on the Amiga with `fttool scanline=N,L`.
+- **Status:** not reported.
+
+## 2a. The two scan line rules disagree about 0 (minor)
+
+- **Where:** `Get-CmdlineTxt.ps1` tests the values as true or false, so 0 counts as not set.
+  `Get-ConfigTXT.ps1` tests for empty, so 0 counts as set.
+- **What happens:** with both sliders at 0, `cmdline.txt` has no `scanline=`, but `config.txt`
+  gets `dtparam=sc=0` and `dtparam=scl=0` (`Test-Scanlines.ps1`, case C).
+- **Why it matters:** 0 is the strongest scan lines, and 4 is none. The Framethrower firmware's
+  `set_brightness_fast_levels` leaves the line alone at 4, darkens it to about 75% at 3, and so
+  on down to 0; its power-on level is 4. The imager's sliders start at 0, so ticking Enable
+  Scanlines and leaving the sliders alone asks for the strongest scan lines (on 1.1).
+  Emu68's own default is also 4: `src/overlays/unicam.dts` in 1.1 has
+  `scanlines = <4>; // 0..4 == strongest..none`.
+- **v3:** uses Emu68's scale, labelled "0 (strongest)" to "4 (none)", and starts at 4.
+- **Suggested fix:** in `Get-CmdlineTxt.ps1` line 39, test the two values with
+  `[string]::IsNullOrWhiteSpace`, as `Get-ConfigTXT.ps1` does, and give both sliders in
+  `Window_EditUnicamSettings.xaml` `Value="4"`.
+- **Status:** not reported.
+
+## 3. The RTG Workbench screen mode ID doesn't exist
+
+- **Where:** `Write-ScreenModes.ps1` line 53 writes the resolution's DisplayID + 3 to
+  `ScreenMode.prefs`.
+- **What happens:** with the default P96 resolutions, 1280x720 has DisplayID `0x50021000`, so
+  `ScreenMode.prefs` gets `0x50021003`. That mode doesn't exist.
+- **Why:** the last digit, 3, picks BGRA, but only within the 32bit group, which starts at
+  +0x300. BGRA is base **+0x303**.
+- **How it was shown:** `Picasso96Settings` was generated with the imager's own code and put on
+  a real A600 (PiStorm, Emu68). It was checked byte for byte, and the modes were listed. For 1280x720:
+  - `0x50021003`: no such mode (opening a screen on it fails, error 6)
+  - `0x50021000` 8bit; `0x50021100` 16bit PC, `0x50021101` 15bit PC; `0x50021200` 24bit RGB,
+    `0x50021201` 24bit BGR, `0x50021202` 16bit BGR, `0x50021203` 15bit BGR;
+    `0x50021300` to `0x50021303` 32bit ARGB, ABGR, RGBA, **BGRA**
+  - All 57 resolutions in the list have the same offsets from their base ID.
+- **Suggested fix:** line 53, `+ 3` → `+ 0x303`. For 1280x720 that gives `0x50021303`, the
+  32bit BGRA mode.
+- **Depth is fine:** in Picasso96 the depth comes with the mode: one mode per resolution and
+  depth, with no separate depth setting in Workbench (seen on a real Amiga). Every RTG row in the
+  sheet has DefaultDepth 24, and the imager's depth slider is off for RTG, so it always saves
+  depth 24, which is what the 32bit BGRA mode opens at.
+- **Possible later (a choice, not a bug):** offer the 8, 16 or 24 bit mode of the chosen
+  resolution instead of always 32bit BGRA.
+- **Not tested:** booting Workbench with the wrong ID saved, or with the fixed ID saved.
+- **v3:** RTG depth fixed at 24 as in the original; use +0x303 when porting
+  `Write-ScreenModes`.
+- **Status:** reported on 2026-12-16.
+
+## 4. Screen mode colour depths in the sheet are too low
+
+- **Where:** input data sheet, `ScreenModesWB`, columns `MaxDepthOCS` and `MaxDepthECS`.
+- **What happens:** screens were opened at depths 1 to 8 on a real A600 (ECS) and in WinUAE
+  set to OCS (an emulator):
+  - Hires 640x256 and 640x512: real maximum 4 on OCS and ECS. Sheet: OCS 3, ECS 4.
+  - Lores 320x256 and 320x512: real maximum 5 on OCS and ECS. Sheet: OCS 3, ECS 4.
+  - SuperHires 1280 (ECS only): real maximum 2. Sheet: 2 (correct).
+- **Suggested fix:** in the sheet, Hires OCS 3 → 4, Lores OCS 3 → 5, Lores ECS 4 → 5.
+- **Tested on:**
+  - AmigaOS 3.2: the A600 (real ECS, graphics.library 47), and WinUAE set to OCS with the
+    Kickstart 3.2.1 A600 ROM.
+  - Kickstart 3.1 (40.063): WinUAE set to ECS and to OCS, with SetPatch and the PAL monitor
+    loaded (`Test-OcsEcsDepths31.ps1`, `depthtest.c`). Same results as 3.2: lores and lores
+    interlaced 5, hires and hires interlaced 4, on both chipsets; SuperHires 2 on ECS, not
+    available on OCS. Each mode's own MaxDepth in the display database says the same.
+- **Not tested:** AmigaOS 3.9 (no test install; it runs on the 3.1 ROM, but its updates can
+  replace graphics.library), NTSC modes and the double-scan modes. OCS was tested in an emulator only.
+- **Status:** reported on 2026-12-16. v3 waits for the sheet before refreshing its built-in copy.
+
+## 5. Loading a settings file with no languages adds a language called "LanguagesDetails"
+
+- **Where:** `Get-SettingsDataforSave .ps1` writes `LanguagesDetails` (with no `;`) when no
+  languages are chosen. `Read-SettingsFile.ps1` removes `LanguagesDetails;` (with a `;`), so
+  nothing is removed, and the whole word is added as a language.
+- **How it was shown:** `Test-SettingsQuirks.ps1` runs the save and load lines: the saved row
+  is `LanguagesDetails`, and after loading there is 1 language, "LanguagesDetails".
+- **Not tested:** what this does later in an install.
+- **Suggested fix:** in `Read-SettingsFile.ps1`, take everything after the first field, which gives
+  nothing when there are no languages:
+  `$FoundLanguages = @($_.split(';') | Select-Object -Skip 1)`.
+- **Status:** not reported.
+
+## 6. A ";" in a setting, such as the Wi-Fi password, is cut off when loaded
+
+- **Where:** `Get-SettingsDataforSave .ps1` writes values as they are (for example
+  `Setting;WifiPassword;<password>`). `Read-SettingsFile.ps1` reads the line as `;`-separated
+  with three columns.
+- **How it was shown:** `Test-SettingsQuirks.ps1`: the password `abc;def` is saved as
+  `Setting;WifiPassword;abc;def` and loads back as `abc`.
+- **v3:** writes such values in quotes, which the current imager's reader reads back correctly.
+- **Suggested fix:** in `Get-SettingsDataforSave .ps1`, put the SSID and Wi-Fi password in quotes,
+  doubling any quote inside them:
+  `"Setting;WifiPassword;`"$("$($Script:GUIActions.WifiPassword)".Replace('"','""'))`""`.
+  The loader reads the row with `ConvertFrom-Csv`, which understands the quotes.
+- **Status:** not reported.
+
+## 7. The Amiga disk row in a settings file is always blank
+
+- **Where:** `Get-SettingsDataforSave .ps1` reads `$_.PartitionName` and `$_.Partition` from
+  the results of `Get-Variable`, but those objects only have `Name` and `Value`.
+- **What happens:** every Amiga disk is saved as `RDBDetails;;;;;;;`.
+- **How it was shown:** `Test-SettingsQuirks.ps1` writes `RDBDetails;;;;;;;` for a test
+  variable. The sample settings files made by running the real save code show the same row.
+- **Effect, from the code:** `Read-SettingsFile.ps1` reads this row to restore each Amiga disk's
+  `NextPartitionNumber` and `ID76PartitionParent`, matching on the name. With a blank name nothing
+  matches, so neither is restored. What that changes for the user has not been tested.
+- **v3:** writes the same blank row, so files stay identical between the two imagers.
+- **Suggested fix:** use the variable's own properties: `$($_.Name)` for the name and
+  `$($_.Value.DiskType)`, `$($_.Value.DiskSizeBytes)` and so on for the rest. Loading would then
+  restore these values for the first time, so save and load a layout to check it.
+- **Status:** not reported.
+
+## 8. Integer scaling is written as `dtparam=integer`, but Emu68 1.1 calls it `int`
+
+- **Where:** `Get-ConfigTXT.ps1`, Unicam block: `dtparam=integer`.
+- **What happens:** the 1.1 Beta's `unicam.dtbo` has no `integer` parameter; integer scaling is
+  `int`. The imager's own `config11.txt` template also lists it as `int`.
+- **How it was shown:** `Test-Emu68Options.ps1`: `dtparam=integer` is not accepted by
+  `unicam.dtbo`. (On 1.0.7 the `cmdline.txt` name `unicam.integer` is correct.) Checked too against
+  `src/overlays/unicam.dts` at the `v1.1.0-beta.1` tag, and the Pi base device tree files in that
+  release, none of which has an `integer` parameter.
+- **Not tested on hardware:** what the Pi firmware does with a parameter the overlay doesn't
+  have. Integer scaling can't be turned on by it, either way.
+- **Suggested fix:** in `Get-ConfigTXT.ps1` line 93, write `dtparam=int`.
+- **Status:** not reported.
+
+## 9. The SD card speed is written as `dtparam=Speed=`, but Emu68 1.1 calls it `clock`
+
+- **Where:** `Get-ConfigTXT.ps1`, the SDHC and EMMC blocks: `dtparam=Speed=<MHz>`.
+- **What happens:** neither `sdhc.dtbo` nor `emmc.dtbo` has a `Speed` parameter. The speed is
+  `clock` (`hs-clock-mhz`). The imager's own `config11.txt` template also says `clock=num`.
+- **How it was shown:** `Test-Emu68Options.ps1`: `dtparam=Speed` is not accepted by either overlay.
+  Checked too against `sdhc.dts` and `emmc.dts` at the `v1.1.0-beta.1` tag, and the Pi base device
+  tree files in that release, none of which has a `Speed` parameter. The imager only offers the
+  speed setting for the Beta and Alpha versions.
+- **Not tested on hardware:** whether the SD card then runs at the default 50 MHz, which is what
+  the overlays set.
+- **Suggested fix:** in `Get-ConfigTXT.ps1` lines 66 and 76, write `dtparam=clock=<MHz>`.
+- **Status:** not reported.
+
+## 10. DMA and IRQ are written for the Pi 3 SD driver, which doesn't have them
+
+- **Where:** `Get-ConfigTXT.ps1` writes `dtparam=dma` and `dtparam=irq` after both
+  `dtoverlay=sdhc` (Pi 3, Zero 2) and `dtoverlay=emmc` (Pi 4, CM4).
+- **What happens:** in the 1.1 Beta, only `emmc.dtbo` has `dma` and `irq`; `sdhc.dtbo` doesn't.
+  The `config11.txt` template's comments say SDHC has them, so the template is wrong too.
+- **How it was shown:** `Test-Emu68Options.ps1`.
+- **Not tested on hardware.** On a Pi 4 these options do apply.
+- **Suggested fix:** in `Get-ConfigTXT.ps1`, remove the `dtparam=dma` and `dtparam=irq` lines
+  (63-64) from the `[DTOVERLAY_SDHC]` block only, and correct the SDHC comments in `config11.txt`.
+- **Status:** not reported.
+
+## 11. A GPT disk can't be written: the GPT commands are in the MBR form
+
+- **Where:** `Get-DiskStructurestoMBRGPTDiskorImageCommands.ps1` builds the same commands for
+  MBR and GPT: `<type> part add <path> <code> <size> --start-sector <n>` and
+  `<type> part format <path> <number> <volume name>`. Same on upstream Development (091f750).
+- **What happens:** HST Imager's GPT commands take more: `gpt part add <path> <type> <name> <size>`
+  and `gpt part format <path> <number> <type> <name>`. So the first `gpt part add` stops with
+  "Required argument missing for command: 'add'" (exit code 1), and nothing after it runs.
+  The `gpt part format` line is also missing its type (it would read the volume name as the type).
+- **How it was shown:** `Test-GptCommands.ps1`, with hst.imager.exe 2.0.719, the version the
+  imager downloads (zip and exe hashes match the sheet). The GPT default System partition fails at
+  `gpt part add`. The same steps for MBR all work. The commands were built as the code builds them,
+  not by a full imager run.
+- **Also, from the code (matters once the above is fixed):** the GPT System partition's code
+  ("System") matches no PartitionCodeEmu68Imager in the sheet, so its type would be empty in
+  `gpt part add`. And `Get-CopyFilestoDiskCommands.ps1` copies only FAT32 and System partitions,
+  not GPT Data, although `Add-InterimDriveFolders` makes a folder for the Data partition ("Shared")
+  and the sheet's "Shared FAT32 Folders" package puts Install and Kickstarts folders in it. The
+  FAT32 copies also always go to `\MBR\<n>`, even on a GPT disk.
+- **Suggested fix:** for GPT, build `gpt part add <path> <type> <name> <size> --start-sector <n>` and
+  `gpt part format <path> <number> <type> <name>`; give the sheet's GPT System row a
+  PartitionCodeEmu68Imager of `System`; and in `Get-CopyFilestoDiskCommands.ps1` include `Data`
+  partitions and use `\GPT\` when the disk is GPT.
+- **Status:** not reported.
+
+## 12. On MBR, files for a FAT32 partition after the ID 76 partition go to the wrong partition
+
+- **Where:** `Get-CopyFilestoDiskCommands.ps1` copies each FAT32 partition's files to
+  `<path>\MBR\<n>`, where `n` counts only the FAT32 partitions (1, 2, ...), not the partition's
+  number on the disk.
+- **What happens:** with a shared FAT32 partition added after the ID 76 partition (partitions:
+  1 Emu68 boot, 2 ID 76, 3 Shared_1), the shared partition's copy goes to `MBR\2`, the ID 76
+  partition, and stops with "No partition table in path" (exit code 1). It fails even when the
+  shared folder is empty, which is the usual case. A FAT32 partition before the ID 76 partition
+  is numbered correctly.
+- **How it was shown:** `Test-Fat32CopyNumbers.ps1`, with hst.imager.exe 2.0.719: the boot
+  partition's file is copied; the `MBR\2` copy fails, with files and with an empty folder.
+  Commands built as the code builds them, not by a full imager run.
+- **Suggested fix:** in `Get-CopyFilestoDiskCommands.ps1`, go through all the partitions, add one to
+  the number for every partition, and copy only for the FAT32 ones.
+- **Status:** not reported.
+
+## 13. "Enable Buptest" does the opposite in cmdline.txt (Emu68 1.0.7)
+
+- **Where:** `Write-PackageInstallLines.ps1` lines 150-160. `$CmdlineNoBupTest` is made *without*
+  the `-NoBuptest` switch, so it has buptest. When Enable Buptest is ticked, `cmdline.txt` is made
+  *with* `-NoBuptest`, and the version with buptest goes to `cmdline.txt.bak`.
+- **What happens** (Kickstart 3.2 with the OS installed, the only case `Get-CmdlineTXT` adds it):
+  - Ticked: `cmdline.txt` = `sd.unit0=rw emmc.unit0=rw` (no buptest);
+    `cmdline.txt.bak` = `buptest=512 bupiter=1 sd.unit0=rw emmc.unit0=rw`.
+  - Unticked: `cmdline.txt` = `buptest=512 bupiter=1 sd.unit0=rw emmc.unit0=rw`.
+  The run summary calls the option "Bup Test Enabled on First Boot". `config.txt` (1.1) does it
+  the right way round: ticked gives buptest in `config.txt` and none in `config.txt.bak`.
+  `cmdline.txt` is used by the Release (1.0.7) and the hidden WIP versions.
+- **How it was shown:** `Test-BuptestFiles.ps1` runs the imager's own `Get-CmdlineTXT` with the
+  template from SupportingFiles v0.43, wired as those lines are.
+- **Not found:** anything in the imager or SupportingFiles that uses the `.bak` files.
+- **Suggested fix:** in `Write-PackageInstallLines.ps1`, mirror the `config.txt` lines above it:
+  make `$CmdlineNoBupTest` with `-NoBuptest`; when Enable Buptest is ticked, write
+  `Get-CmdlineTXT` without the switch to `cmdline.txt` and `$CmdlineNoBupTest` to
+  `cmdline.txt.bak`; otherwise write `$CmdlineNoBupTest` to `cmdline.txt`.
+- **Status:** not reported.
+
+---
+
+## Questions, not bugs
+
+- **C790 on a version that can't use it:** choosing C790 quietly switches back to FT, with no
+  message (`WPF_EditUnicamSettingsWindow_Unicam_Type_C790_radioButton.ps1`). v3 shows "This
+  Emu68 version doesn't support C790." This is a design choice, not a bug.
