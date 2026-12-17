@@ -4,7 +4,9 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Runtime.InteropServices;
+using System.Threading.Tasks;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -177,10 +179,37 @@ public partial class MainViewModel : ObservableObject
     [RelayCommand]
     private void DismissNotice() => Notice = null;
 
-    // Update banner. Hidden until v3 checks GitHub for a newer release; the layout test shows it.
+    // Update banner. Shown when the project has a newer release than this one (CheckForUpdateAsync).
     [ObservableProperty]
     private bool _updateAvailable;
-    public string UpdateText => "Emu68 Imager 3.0.1 is available.";
+
+    [ObservableProperty]
+    private string _updateText = "";
+
+    /// <summary>The newer release's page, opened by "Download update".</summary>
+    public string? UpdateUrl { get; private set; }
+
+    /// <summary>This imager's version, as GitHub's releases are numbered ("3.0.0").</summary>
+    public static Version CurrentVersion =>
+        typeof(MainViewModel).Assembly.GetName().Version is { } v ? new Version(v.Major, v.Minor, Math.Max(v.Build, 0)) : new Version(3, 0, 0);
+
+    /// <summary>Shows the banner for a newer release, or nothing for null.</summary>
+    public void ShowUpdate(UpdateInfo? update)
+    {
+        if (update is null)
+            return;
+        UpdateUrl = update.PageUrl;
+        UpdateText = $"Emu68 Imager {update.Version} is available.";
+        UpdateAvailable = true;
+    }
+
+    /// <summary>Looks for a newer release at start-up. Quiet when there isn't one or GitHub can't be reached.</summary>
+    public async Task CheckForUpdateAsync()
+    {
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+        var update = await UpdateChecker.CheckAsync(client, CurrentVersion);
+        Dispatcher.UIThread.Post(() => ShowUpdate(update));
+    }
 
     [RelayCommand]
     private void DismissUpdate() => UpdateAvailable = false;

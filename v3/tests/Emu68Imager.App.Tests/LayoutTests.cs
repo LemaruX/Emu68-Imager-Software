@@ -146,7 +146,7 @@ public class LayoutTests
     // Turns on every option that reveals more controls, so they all get checked.
     private static void ShowEverything(MainViewModel vm)
     {
-        vm.UpdateAvailable = true;
+        vm.ShowUpdate(new Emu68Imager.Core.Settings.UpdateInfo("3.0.1", "https://github.com/mja65/Emu68-Imager-Software/releases"));
         vm.Notice = "Loaded the settings from a file with a rather long name.e68. The settings file writes to " +
                     @"\disk9, which isn't connected. Choose the disk again in step 4.";
         foreach (var s in vm.Steps)

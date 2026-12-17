@@ -34,6 +34,7 @@ public partial class App : Application
             _ = FetchFileSystemsAsync(folders);
             var main = new MainViewModel(null, new AppPreferences(folders.PreferencesFile), folders);
             desktop.MainWindow = new MainWindow { DataContext = main };
+            _ = main.CheckForUpdateAsync();
             main.StartSearching();
         }
 

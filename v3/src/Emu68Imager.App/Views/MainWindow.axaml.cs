@@ -1,3 +1,4 @@
+using System;
 using System.ComponentModel;
 using System.Threading.Tasks;
 using Avalonia;
@@ -6,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Emu68Imager.App.ViewModels;
+using Emu68Imager.Core.Settings;
 
 namespace Emu68Imager.App.Views;
 
@@ -41,6 +43,13 @@ public partial class MainWindow : Window
 
     private async Task<IStorageFolder?> SettingsFolder() =>
         ViewModel is { } vm ? await WindowDialogs.StartAt(this, vm.Folders.Settings) : null;
+
+    // Opens the release's page in the browser. Only github.com pages are ever opened.
+    private async void OnDownloadUpdate(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel?.UpdateUrl is { } url && UpdateChecker.IsGitHubPage(url))
+            await Launcher.LaunchUriAsync(new Uri(url));
+    }
 
     private async void OnLoadSettings(object? sender, RoutedEventArgs e)
     {
