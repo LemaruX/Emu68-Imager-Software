@@ -79,6 +79,10 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
   is installed, as Get-PackagestoInstall does; tests compare it with lists the original made
   (docs/original-imager-tests/New-PackageFixtures.ps1). Later steps must use only the selected
   ones (issue 15). Not yet wired to the app.
+- **Package files:** `PackageFiles.For` lists each package's files (PackagestoInstall) with the
+  user's moves applied; tested against the original (New-PackageFileFixtures.ps1, which needs the
+  saved full sheet, as the snapshot doesn't have that table). Unlike the original it never changes
+  the loaded table (issue 16). FoldersToAdd isn't ported yet; it must follow moves (issue 17).
 - **Downloads:** `Core/Downloads` lists, finds, fetches and checks the files the packages come from
   (PackageSources). "Download Files in Parallel" (RunParallel) means 2 to 10 at once, 4 to start with; the
   number is kept in `AppPreferences`, never in the .e68 file.

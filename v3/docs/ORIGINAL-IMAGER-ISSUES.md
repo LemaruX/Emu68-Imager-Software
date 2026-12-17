@@ -342,3 +342,43 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 - **Suggested fix:** in those four filters, use
   `.where({ $ValidPackages[$_.PackageName].PackageSelected })`.
 - **Status:** not reported.
+
+---
+
+## 16. After a package's files are listed once, changing its folder again is ignored
+
+- **Where:** `Get-InputFileCSV.ps1`. `$RowDatatoUse = $RowData` doesn't copy the row, so writing
+  the user's folder into `$RowDatatoUse` changes the loaded table (`$Script:InputCSVs`) itself.
+  The next time the table is read, the row no longer has the usual folder, so the new one isn't
+  applied. The table is only loaded once, when the imager starts.
+- **When it happens:** `Confirm-UserFiles -Picasso96` reads PackagestoInstall when the Run options
+  window opens, if a Picasso96 `.lha` is in the Picasso96 user files folder. Writing the image
+  (`Get-InstallRequirements`) reads it again. So: move a package, press Run, close the Run options
+  window without going ahead, move the package somewhere else (or back), press Run again. The files still go to the
+  first folder. (From reading the code; the steps weren't done in the imager.)
+- **How it was shown:** `Test-PackagePathChanges.ps1`. AmigaAmp moved to `Music\AmigaAMP`, then to
+  `Tools\AmigaAMP`, then back to `Programs\AmigaAMP`: after each change `AmigaAMP.info` is still
+  listed for `System:Music\AmigaAMP\AmigaAMP.info`.
+- **Not tested:** pressing the buttons in the imager itself, and the disk it then writes.
+- **Suggested fix:** in `Get-InputFileCSV.ps1`, copy the row before changing it:
+  `$RowDatatoUse = $RowData.Clone()`.
+- **Status:** not reported.
+
+---
+
+## 17. Moving a package doesn't move its extra folders
+
+- **Where:** `Get-InputFileCSV.ps1`, the FolderstoAdd branch. It checks the row's `DestinationPath`
+  for the package's usual folder, but the FoldersToAdd table has no `DestinationPath` column (it
+  has `LocationtoInstall`). From reading the code: with the column missing the index is -1, so it
+  checks the last cell of the row instead, which never has the folder.
+- **What happens:** with AmigaAmp moved to `Music\AmigaAMP`, FolderstoAdd still lists
+  `System:Programs\AmigaAMP` and `System:Programs\AmigaAMP\Recordings`.
+  From reading `Get-NewInstallPathFolders`: it adds `Music` and `Music\AmigaAMP`, but not
+  `Music\AmigaAMP\Recordings`.
+- **How it was shown:** `Test-PackagePathChanges.ps1` (last two lines of its output).
+- **Not tested:** the disk written, to see the empty folders in the old place.
+- **Suggested fix:** look for the usual folder in `LocationtoInstall` for FolderstoAdd. Set
+  `$PathIndex = if ($CSV -eq "FolderstoAdd") { $IndexLocationtoInstall } else { $IndexDestinationPath }`
+  and use `$RowDatatoUse[$PathIndex]` in the `IndexOf` test and in the FolderstoAdd `replace`.
+- **Status:** not reported.
