@@ -6,6 +6,8 @@ using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Emu68Imager.Core.Disk;
+using Emu68Imager.Core.Downloads;
 using Emu68Imager.Core.InputData;
 using Emu68Imager.Core.Settings;
 using Emu68Imager.App.ViewModels;
@@ -29,6 +31,7 @@ public partial class App : Application
             // so the window never waits on the internet.
             InputDataStore.UseSavedCopy(folders.InputDataFile);
             _ = RefreshInputDataAsync(folders.InputDataFile);
+            _ = FetchFileSystemsAsync(folders);
             desktop.MainWindow = new MainWindow
             {
                 DataContext = new MainViewModel(null, new AppPreferences(folders.PreferencesFile), folders),
@@ -59,5 +62,22 @@ public partial class App : Application
     {
         using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
         await InputDataStore.DownloadAsync(client, savePath);
+    }
+
+    // PFS3, as the current imager fetches it at startup (Get-StartupFiles). Writing a disk will need it.
+    private static async Task FetchFileSystemsAsync(AppFolders folders)
+    {
+        using var client = new HttpClient();
+        var sheet = InputDataStore.Current;
+        var downloader = new Downloader(client, AminetMirror.From(sheet), line => Trace.WriteLine(line));
+        try
+        {
+            await AmigaFileSystems.FetchAsync(sheet, downloader, folders.Downloads, folders.AmigaFileSystems);
+        }
+        // Offline, say. It is tried again at the next start.
+        catch (Exception e) when (e is DownloadFailedException or IOException or UnauthorizedAccessException)
+        {
+            Trace.WriteLine($"Couldn't fetch the Amiga file system: {e.Message}");
+        }
     }
 }
