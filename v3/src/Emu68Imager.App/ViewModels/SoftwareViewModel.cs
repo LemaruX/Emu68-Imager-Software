@@ -152,7 +152,7 @@ public partial class SoftwareViewModel : StepViewModel
 
     /// <summary>What's risky about the Wi-Fi name or password, or "" when nothing is.</summary>
     public string WifiWarning =>
-        WirelessPrefs.RiskyCharacters(Ssid + WifiPassword).Length > 0 ? "Characters such as é, £ or curly quotes may stop Wi-Fi connecting." : "";
+        WirelessPrefs.RiskyCharacters(Ssid + WifiPassword).Length > 0 ? "Some special characters may stop Wi-Fi connecting." : "";
 
     public bool HasWifiWarning => HasNetwork && WifiWarning.Length > 0;
 

@@ -27,6 +27,6 @@ public class WifiWarningTests
         var vm = WithNetwork(ssid, password);
 
         Assert.True(vm.HasWifiWarning);
-        Assert.Equal("Characters such as é, £ or curly quotes may stop Wi-Fi connecting.", vm.WifiWarning);
+        Assert.Equal("Some special characters may stop Wi-Fi connecting.", vm.WifiWarning);
     }
 }
