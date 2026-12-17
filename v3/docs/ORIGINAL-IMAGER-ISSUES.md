@@ -466,3 +466,25 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 - **Suggested fix:** `.where({ $_.SourceLocation -notin $MatchedInstallMedia.ADF_Name })`, and
   `$MatchedInstallMedia.Add(…)` instead of `+=`.
 - **Status:** not reported.
+
+## 21. Workbench 3.1 and 3.2 with the Standard icon set stop while writing OS files
+
+- **What happens:** with the Standard icon set, the install of Workbench 3.1 or 3.2 (also 3.2.2.1
+  and 3.2.3, which use the same row) stops in `Write-OSInstallLines` with
+  `Exception calling "ReadIcon" with "1" argument(s): "File is too small to be an Amiga icon."`
+  No OS files after that point are written. GlowIcons and 3.9 are not affected.
+- **Why:** the OSFilestoInstall rows for the default disk icon (`Install3_1` and `Install3_2`,
+  DefaultIcons TRUE) give the SourcePath as `Update/Disk.info`, with a forward slash.
+  `Write-OSInstallLines` indexes an ADF's files by `RelativeWindowsPathUnSanitised`, which uses
+  backslashes (`Update\Disk.info`). The lookup finds nothing, so the bytes read are empty, and
+  `ReadIcon` throws. Main.ps1 sets `$ErrorActionPreference = "Stop"`, and nothing between
+  `Write-ImageCreation` and `Write-OSInstallLines` catches the error, so the run ends.
+- **How it was shown:** `Get-InstalledOsFiles.ps1` runs the imager's own `Write-OSInstallLines`
+  under `Stop` with the user's ADFs, for 3.1 and 3.2 with Standard icons. Both stop at line 135
+  with the error above (written to `error.txt`). With `/` changed to `\` in those rows, both
+  complete (3.1: 464 files; 3.2: 932 files).
+- **Suggested fix:** in `Write-OSInstallLines`, look the file up with
+  `$ListofFiles[$line.SourcePath.Replace('/', '\')]`. Leave the sheet as it is: the DiskIcons rows
+  also say `Update/Disk.info`, and `Write-FoldersandIcons` line 76 finds the default icon by
+  comparing that text with the SourcePath kept from the OSFilestoInstall row.
+- **Status:** not reported.
