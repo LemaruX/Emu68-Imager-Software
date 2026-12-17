@@ -30,6 +30,16 @@ public static class InputDataStore
     /// <summary>Where <see cref="Current"/> came from, for the user: "built-in copy" or "downloaded 16 Dec 2026".</summary>
     public static string Source { get; private set; } = "built-in copy";
 
+    /// <summary>
+    /// Where the newest complete data came from, which an install uses and the sidebar shows:
+    /// "built-in copy" until a complete sheet has been downloaded, then "downloaded 16 Dec 2026".
+    /// <see cref="Source"/> is about the data the pages loaded, which can be older.
+    /// </summary>
+    public static string LatestSource { get; private set; } = "built-in copy";
+
+    /// <summary>Raised, from any thread, when a download makes <see cref="LatestSource"/> newer.</summary>
+    public static event Action? LatestChanged;
+
     /// <summary>Use the copy saved by an earlier download, if it's there and readable.</summary>
     public static bool UseSavedCopy(string path)
     {
@@ -41,9 +51,12 @@ public static class InputDataStore
             if (!LooksComplete(sheet))
                 return false;
             Current = sheet;
-            if (HasFileTables(sheet))
-                Full = sheet;
             Source = $"downloaded {File.GetLastWriteTime(path):d MMM yyyy}";
+            if (HasFileTables(sheet))
+            {
+                Full = sheet;
+                LatestSource = Source;
+            }
             return true;
         }
         catch (IOException) { return false; }
@@ -69,7 +82,11 @@ public static class InputDataStore
             await File.WriteAllTextAsync(temp, text, new UTF8Encoding(false), cancel).ConfigureAwait(false);
             File.Move(temp, savePath, overwrite: true);
             if (HasFileTables(sheet))
+            {
                 Full = sheet;
+                LatestSource = $"downloaded {DateTime.Now:d MMM yyyy}";
+                LatestChanged?.Invoke();
+            }
             return sheet;
         }
         catch (HttpRequestException) { return null; }
@@ -91,6 +108,7 @@ public static class InputDataStore
         Full = null;
         Current = InputDataSheet.LoadSnapshot();
         Source = "built-in copy";
+        LatestSource = "built-in copy";
     }
 
     /// <summary>Whether a sheet has the tables an install needs. The built-in copy doesn't.</summary>

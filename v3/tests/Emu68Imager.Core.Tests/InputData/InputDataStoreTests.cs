@@ -47,6 +47,37 @@ public class InputDataStoreTests : IDisposable
     }
 
     [Fact]
+    public async Task The_newest_complete_sheets_date_is_kept_for_the_sidebar()
+    {
+        int raised = 0;
+        void Count() => raised++;
+        InputDataStore.LatestChanged += Count;
+        try
+        {
+            // The pages' data alone isn't complete (no file tables), so it isn't "the latest".
+            using (var client = ClientReturning(RealLookingSheet()))
+                await InputDataStore.DownloadAsync(client, SavePath);
+            Assert.Equal("built-in copy", InputDataStore.LatestSource);
+            Assert.Equal(0, raised);
+
+            var complete = RealLookingSheet() + "\n#START_OSFilestoInstall\nA\nx\n#START_PackagestoInstall\nA\nx\n#START_InstallMediaHashes\nA\nx\n";
+            using (var client = ClientReturning(complete))
+                await InputDataStore.DownloadAsync(client, SavePath);
+            Assert.Equal($"downloaded {DateTime.Now:d MMM yyyy}", InputDataStore.LatestSource);
+            Assert.Equal(1, raised);
+
+            // A later start picks the saved copy up again.
+            InputDataStore.UseBuiltIn();
+            Assert.True(InputDataStore.UseSavedCopy(SavePath));
+            Assert.StartsWith("downloaded ", InputDataStore.LatestSource);
+        }
+        finally
+        {
+            InputDataStore.LatestChanged -= Count;
+        }
+    }
+
+    [Fact]
     public async Task A_failed_download_changes_nothing()
     {
         using var client = ClientReturning("", HttpStatusCode.ServiceUnavailable);

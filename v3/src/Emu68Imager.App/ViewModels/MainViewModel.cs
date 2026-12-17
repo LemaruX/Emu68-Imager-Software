@@ -5,9 +5,11 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Runtime.InteropServices;
+using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Emu68Imager.Core.Disk;
+using Emu68Imager.Core.InputData;
 using Emu68Imager.Core.Settings;
 
 namespace Emu68Imager.App.ViewModels;
@@ -46,6 +48,19 @@ public partial class MainViewModel : ObservableObject
                 () => new PageChoices(CurrentSettings(), display.P96.Included, display.SelectedUnicamDevice.Value),
                 index => Steps[index].NavTitle),
         ];
+
+        // The start-up download can finish after the window is up. A weak link, so the many view
+        // models the tests make aren't kept alive by the store.
+        var self = new WeakReference<MainViewModel>(this);
+        Action? refresh = null;
+        refresh = () =>
+        {
+            if (self.TryGetTarget(out var vm))
+                Dispatcher.UIThread.Post(() => vm.OnPropertyChanged(nameof(InputDataText)));
+            else
+                InputDataStore.LatestChanged -= refresh;
+        };
+        InputDataStore.LatestChanged += refresh;
     }
 
     [ObservableProperty]
@@ -172,8 +187,8 @@ public partial class MainViewModel : ObservableObject
 
     public string VersionText => $"v3.0 preview · {OperatingSystemName}";
 
-    // Dummy: later this is the date of the downloaded spreadsheet data.
-    public string InputDataText => $"Input data: updated today, {DateTime.Now:HH:mm}";
+    /// <summary>Where the data an install uses came from: the built-in copy, or the date it was downloaded.</summary>
+    public string InputDataText => $"Input data: {InputDataStore.LatestSource}";
 
     private static string OperatingSystemName =>
         OperatingSystem.IsWindows() ? "Windows" :
