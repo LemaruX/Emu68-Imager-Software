@@ -55,11 +55,14 @@
                     <TextBox Grid.Column="0" Text="{Binding KickstartFolder}" ToolTip.Tip="{Binding KickstartFolder}" />
                     <Button Grid.Column="1" Classes="secondary" Content="Browse..." Margin="12,0,0,0" Command="{Binding ChooseKickstartFolderCommand}" />
                 </Grid>
-                <WrapPanel Orientation="Horizontal" ItemSpacing="8" LineSpacing="4" Margin="0,10,0,24">
-                    <TextBlock Text="✔" Foreground="{StaticResource GoodBrush}" FontWeight="Bold" />
-                    <TextBlock Text="{Binding KickstartStatus}" />
-                    <Button Classes="link" Content="View ROM report" Foreground="{StaticResource PrimaryBrush}" Padding="0" />
-                </WrapPanel>
+                <Grid ColumnDefinitions="Auto,*" Margin="0,10,0,24"
+                      IsVisible="{Binding KickstartStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                    <TextBlock Grid.Column="0" Text="✔" Foreground="{StaticResource GoodBrush}" FontWeight="Bold" Margin="0,0,8,0"
+                               IsVisible="{Binding KickstartFound}" />
+                    <TextBlock Grid.Column="0" Text="✖" Foreground="{StaticResource BadBrush}" FontWeight="Bold" Margin="0,0,8,0"
+                               IsVisible="{Binding !KickstartFound}" />
+                    <TextBlock Grid.Column="1" Text="{Binding KickstartStatus}" TextWrapping="Wrap" />
+                </Grid>
 
                 <TextBlock Text="Install media folder" Classes="label" IsVisible="{Binding InstallOsFiles}" />
                 <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding InstallOsFiles}">
@@ -76,12 +79,14 @@
                             <TextBlock Grid.Column="1" Text="Status" Classes="muted" FontWeight="SemiBold" Margin="16,10" />
                             <TextBlock Grid.Column="2" Text="Matched file" Classes="muted" FontWeight="SemiBold" Margin="16,10" />
                         </Grid>
+                        <TextBlock Text="{Binding MediaStatus}" TextWrapping="Wrap" Margin="16,10"
+                                   IsVisible="{Binding MediaStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                         <ItemsControl ItemsSource="{Binding InstallDisks}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:InstallDisk">
                                     <Border BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="0,1,0,0">
                                         <Grid ColumnDefinitions="2*,*,2*">
-                                            <TextBlock Grid.Column="0" Text="{Binding Disk}" Margin="16,10" />
+                                            <TextBlock Grid.Column="0" Text="{Binding Disk}" Margin="16,10" TextWrapping="Wrap" />
                                             <TextBlock Grid.Column="1" Text="{Binding Status}" FontWeight="SemiBold" Margin="16,10"
                                                        Foreground="{StaticResource GoodBrush}" IsVisible="{Binding Found}" />
                                             <TextBlock Grid.Column="1" Text="{Binding Status}" FontWeight="SemiBold" Margin="16,10"

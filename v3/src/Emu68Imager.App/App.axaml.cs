@@ -32,10 +32,9 @@ public partial class App : Application
             InputDataStore.UseSavedCopy(folders.InputDataFile);
             _ = RefreshInputDataAsync(folders.InputDataFile);
             _ = FetchFileSystemsAsync(folders);
-            desktop.MainWindow = new MainWindow
-            {
-                DataContext = new MainViewModel(null, new AppPreferences(folders.PreferencesFile), folders),
-            };
+            var main = new MainViewModel(null, new AppPreferences(folders.PreferencesFile), folders);
+            desktop.MainWindow = new MainWindow { DataContext = main };
+            main.StartSearching();
         }
 
         base.OnFrameworkInitializationCompleted();

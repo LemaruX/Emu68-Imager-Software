@@ -3,6 +3,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -57,7 +58,14 @@ public partial class MainViewModel : ObservableObject
     {
         if (Steps[value] is ReviewViewModel review)
             review.Refresh();
+        // The Software and Disk pages decide some of the media needed (languages, icons, disk type).
+        if (Steps[value] is AmigaOsViewModel os)
+            os.RescanCommand.Execute(null);
     }
+
+    /// <summary>Starts searching the Kickstart and install media folders. The app calls this; tests don't.</summary>
+    public void StartSearching() =>
+        Steps.OfType<AmigaOsViewModel>().Single().SearchWith(() => new FolderSearch(CurrentSettings(), Folders));
 
     /// <summary>Every page's choices in a new settings file, as Save would write them.</summary>
     public SettingsFile CurrentSettings()

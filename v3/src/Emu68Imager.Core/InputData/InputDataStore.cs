@@ -21,6 +21,12 @@ public static class InputDataStore
     /// <summary>The data the pages use. Starts as the built-in copy.</summary>
     public static InputDataSheet Current { get; private set; } = InputDataSheet.LoadSnapshot();
 
+    /// <summary>
+    /// The newest complete data (an earlier download, or this start's), for searching the user's
+    /// folders and for installing. Null until there is one.
+    /// </summary>
+    public static InputDataSheet? Full { get; private set; }
+
     /// <summary>Where <see cref="Current"/> came from, for the user: "built-in copy" or "downloaded 16 Dec 2026".</summary>
     public static string Source { get; private set; } = "built-in copy";
 
@@ -35,6 +41,8 @@ public static class InputDataStore
             if (!LooksComplete(sheet))
                 return false;
             Current = sheet;
+            if (HasFileTables(sheet))
+                Full = sheet;
             Source = $"downloaded {File.GetLastWriteTime(path):d MMM yyyy}";
             return true;
         }
@@ -60,6 +68,8 @@ public static class InputDataStore
             var temp = savePath + ".saving";
             await File.WriteAllTextAsync(temp, text, new UTF8Encoding(false), cancel).ConfigureAwait(false);
             File.Move(temp, savePath, overwrite: true);
+            if (HasFileTables(sheet))
+                Full = sheet;
             return sheet;
         }
         catch (HttpRequestException) { return null; }
@@ -78,6 +88,7 @@ public static class InputDataStore
     /// <summary>Back to the built-in copy. For tests.</summary>
     public static void UseBuiltIn()
     {
+        Full = null;
         Current = InputDataSheet.LoadSnapshot();
         Source = "built-in copy";
     }
@@ -88,7 +99,7 @@ public static class InputDataStore
 
     /// <summary>The data for an install: the one in use when it is complete, otherwise a new download. Null if that fails.</summary>
     public static async Task<InputDataSheet?> ForInstallAsync(HttpClient client, string savePath, CancellationToken cancel = default) =>
-        HasFileTables(Current) ? Current : await DownloadAsync(client, savePath, cancel).ConfigureAwait(false);
+        Full ?? await DownloadAsync(client, savePath, cancel).ConfigureAwait(false);
 
     // Enough of the tables the pages rely on to be sure it's the real sheet.
     private static bool LooksComplete(InputDataSheet sheet) =>

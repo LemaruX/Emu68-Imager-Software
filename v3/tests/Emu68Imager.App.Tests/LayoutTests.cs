@@ -151,6 +151,10 @@ public class LayoutTests
                     // A path can be longer than any box (it scrolls), and the real ones depend on the machine.
                     os.KickstartFolder = "/Emu68/UserFiles/Kickstarts";
                     os.InstallMediaFolder = "/Emu68/UserFiles/InstallMedia";
+                    os.KickstartStatus = "Emu68 Imager does not support encrypted AmigaForever ROMs. You will need to either " +
+                                         "find an unencrypted version or decrypt the ROM. The file found was: /Emu68/UserFiles/Kickstarts/amiga-os-310-a1200.rom";
+                    os.InstallDisks.Add(new InstallDisk("Workbench 3.1 (Cloanto Amiga Forever 2016)", true, "amiga-os-310-workbench.adf"));
+                    os.InstallDisks.Add(new InstallDisk("Extras 3.1", false, "Add it to the folder and press Rescan"));
                     break;
                 case SoftwareViewModel software:
                     software.SelectedNetworkStack = software.NetworkStacks.Last();

@@ -28,9 +28,8 @@ public static class InstallSetup
                      ?? throw new InvalidOperationException("No disk has been set up.");
         var diskType = layout.Type == DiskType.Gpt ? "GPT" : "MBR";
 
-        var languages = file.Languages.Prepend("English").Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-        var iconSet = file.Get("SelectedIconSet") ?? "";
-        var choices = new FileChoices(version, languages, iconSet);
+        var choices = Choices(file, sheet);
+        var (languages, iconSet) = (choices.Languages, choices.IconSet);
 
         // Only looked for with the Workbench install, and Roadshow and Miami only for their demo choice.
         var userFiles = new Dictionary<string, string>();
@@ -61,15 +60,8 @@ public static class InstallSetup
         var locations = rows.Select(r => new PackageLocation(r["PackageName"] ?? "", r["PackageDefaultDrive"] ?? "",
             r["PackageDefaultPath"] ?? "", r["PackageUserDrive"] ?? "", r["PackageUserPath"] ?? "")).ToList();
 
-        var needed = installOs ? InstallMediaFinder.Needed(sheet, choices, diskType) : [];
-        var mediaFolder = Chosen(file.Get("InstallMediaLocation"), folders.InstallMedia);
-        var media = !installOs ? []
-            : !Directory.Exists(mediaFolder) ? needed.Select(n => new FoundMedia(n.Name, n.FriendlyName, null, "", "", "")).ToList()
-            : version == "3.9" ? InstallMediaFinder.FindCdMedia(sheet, needed, version, mediaFolder)
-            : InstallMediaFinder.FindAdfs(sheet, needed, mediaFolder);
-
-        // A folder that isn't there (saved on another computer, say) is searched as an empty one.
-        var romFolder = Chosen(file.Get("ROMLocation"), folders.Kickstarts);
+        var (needed, media) = installOs ? FindMedia(sheet, choices, diskType, Chosen(file.Get("InstallMediaLocation"), folders.InstallMedia))
+            : ([], []);
 
         var rtg = file.Get("ScreenModeType") == "RTG";
         var screenMode = ScreenModes.FromSheet(sheet).WorkbenchModes
@@ -82,7 +74,7 @@ public static class InstallSetup
             Packages = PackageCatalog.ToInstall(sheet, context, ticked),
             Layout = layout,
             Boot = Boot(file, version, installOs, imagerVersion, now) with { UnicamDeviceType = unicamDeviceType },
-            Kickstarts = Directory.Exists(romFolder) ? KickstartFinder.Find(romFolder, sheet, version) : new([], [], KickstartSearchLimit.None),
+            Kickstarts = FindKickstarts(sheet, version, Chosen(file.Get("ROMLocation"), folders.Kickstarts)),
             DownloadsFolder = folders.Downloads,
             WorkFolder = folders.InterimAmigaDrives,
             BusTest = file.GetBool("EnableBupTest") ?? false,
@@ -130,6 +122,30 @@ public static class InstallSetup
         CustomInterlace = f.Get("CustomScreenMode_Interlace") ?? "",
         CustomBlanking = f.Get("CustomScreenMode_RB") ?? "",
     };
+
+    // A folder that isn't there (saved on another computer, say) is searched as an empty one.
+
+    /// <summary>The Kickstart ROMs in a folder (Compare-KickstartHashes).</summary>
+    public static KickstartSearch FindKickstarts(InputDataSheet sheet, string kickstartVersion, string folder) =>
+        Directory.Exists(folder) ? KickstartFinder.Find(folder, sheet, kickstartVersion) : new([], [], KickstartSearchLimit.None);
+
+    /// <summary>The install media the choices need, and what was found of them in a folder.</summary>
+    /// <param name="diskType">"MBR" or "GPT".</param>
+    public static (IReadOnlyList<InstallMediaNeeded> Needed, IReadOnlyList<FoundMedia> Found) FindMedia(
+        InputDataSheet sheet, FileChoices choices, string diskType, string folder)
+    {
+        var needed = InstallMediaFinder.Needed(sheet, choices, diskType);
+        var found = !Directory.Exists(folder) ? needed.Select(n => new FoundMedia(n.Name, n.FriendlyName, null, "", "", "")).ToList()
+            : choices.KickstartVersion == "3.9" ? InstallMediaFinder.FindCdMedia(sheet, needed, choices.KickstartVersion, folder)
+            : InstallMediaFinder.FindAdfs(sheet, needed, folder);
+        return (needed, found);
+    }
+
+    /// <summary>The version and file choices a settings file holds, as an install uses them.</summary>
+    public static FileChoices Choices(SettingsFile file, InputDataSheet sheet) => new(
+        Version(sheet, file.Get("KickstartVersiontoUse") ?? ""),
+        file.Languages.Prepend("English").Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
+        file.Get("SelectedIconSet") ?? "");
 
     /// <summary>A blank folder in a settings file means the imager's own one.</summary>
     public static string Chosen(string? folder, string usual) => string.IsNullOrWhiteSpace(folder) ? usual : folder;

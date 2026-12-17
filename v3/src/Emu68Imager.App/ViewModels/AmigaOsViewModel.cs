@@ -1,14 +1,17 @@
 // Step 1: Workbench version, Emu68 version, and the Kickstart and install media folders.
 // The Workbench and Emu68 versions come from the input data (OSVersionstoInstall and
-// Emu68Versions); the folder checks are still dummy data until they really scan the folders.
+// Emu68Versions). The folders are searched as the current imager's Check buttons do, whenever
+// they or the Workbench version change, and again when the page is shown.
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Emu68Imager.Core.InputData;
+using Emu68Imager.Core.Install;
 using Emu68Imager.Core.Settings;
 
 namespace Emu68Imager.App.ViewModels;
@@ -22,6 +25,9 @@ public record InstallDisk(string Disk, bool Found, string MatchedFile)
 {
     public string Status => Found ? "Found" : "Missing";
 }
+
+/// <summary>What the folder searches are given: the pages' choices and the imager's folders.</summary>
+public sealed record FolderSearch(SettingsFile Settings, AppFolders Folders);
 
 public partial class AmigaOsViewModel : StepViewModel
 {
@@ -97,20 +103,109 @@ public partial class AmigaOsViewModel : StepViewModel
             InstallMediaFolder = path;
     }
 
-    public string KickstartStatus => "Found Kickstart 3.2.3 (47.115) for A1200 · 3 WHDLoad ROMs";
+    [ObservableProperty]
+    private string _kickstartStatus = "";
 
-    public IReadOnlyList<InstallDisk> InstallDisks { get; } =
-    [
-        new("Install3.2", true, "Install3.2.adf"),
-        new("Workbench3.2", true, "wb32.adf"),
-        new("Extras3.2", true, "Extras3.2.adf"),
-        new("Classes3.2", false, "Add it to the folder and press Rescan"),
-    ];
+    [ObservableProperty]
+    private bool _kickstartFound;
+
+    public ObservableCollection<InstallDisk> InstallDisks { get; } = [];
+
+    /// <summary>Shown instead of the list when it can't be made, or while searching.</summary>
+    [ObservableProperty]
+    private string _mediaStatus = "";
+
+    // Set by the main view model once the window is up. Until then nothing is searched, so tests
+    // and the designer don't read the disk.
+    private Func<FolderSearch>? _search;
+    private CancellationTokenSource? _searching;
+
+    /// <summary>Starts searching the folders, now and whenever they change.</summary>
+    public void SearchWith(Func<FolderSearch> search)
+    {
+        _search = search;
+        Rescan();
+    }
+
+    partial void OnKickstartFolderChanged(string value) => Rescan();
+    partial void OnInstallMediaFolderChanged(string value) => Rescan();
+    partial void OnSelectedOsChanged(OsChoice? value) => Rescan();
+    partial void OnInstallOsFilesChanged(bool value) => Rescan();
 
     [RelayCommand]
     private void Rescan()
     {
-        // Later: scan the folders again.
+        if (_search is null)
+            return;
+        _searching?.Cancel();
+        var cancel = (_searching = new CancellationTokenSource()).Token;
+        var search = _search();
+        KickstartStatus = "Searching…";
+        KickstartFound = false;
+        MediaStatus = InstallOsFiles ? "Searching…" : "";
+        _ = SearchAsync(search, cancel);
+    }
+
+    private async Task SearchAsync(FolderSearch search, CancellationToken cancel)
+    {
+        try
+        {
+            // A short wait, so typing a folder name doesn't search after every letter.
+            await Task.Delay(400, cancel);
+            var file = search.Settings;
+            var sheet = InputDataStore.Full ?? InputDataStore.Current;
+            var choices = InstallSetup.Choices(file, sheet);
+            var roms = await Task.Run(() => InstallSetup.FindKickstarts(sheet, choices.KickstartVersion,
+                InstallSetup.Chosen(file.Get("ROMLocation"), search.Folders.Kickstarts)), cancel);
+            if (cancel.IsCancellationRequested)
+                return;
+            (KickstartStatus, KickstartFound) = Describe(roms, choices.KickstartVersion);
+
+            InstallDisks.Clear();
+            if (!(file.GetBool("InstallOSFiles") ?? true))
+                return;
+            if (!InputDataStore.HasFileTables(sheet))
+            {
+                MediaStatus = "The list of install media shows once the imager's data has downloaded. Press Rescan then.";
+                return;
+            }
+            var (_, found) = await Task.Run(() => InstallSetup.FindMedia(sheet, choices, file.Get("DiskType") ?? "MBR",
+                InstallSetup.Chosen(file.Get("InstallMediaLocation"), search.Folders.InstallMedia)), cancel);
+            if (cancel.IsCancellationRequested)
+                return;
+            foreach (var m in found)
+                InstallDisks.Add(new InstallDisk(m.FriendlyName.Length > 0 ? m.FriendlyName : m.Name, m.IsFound,
+                    m.Path is { } path ? System.IO.Path.GetFileName(path) : "Add it to the folder and press Rescan"));
+            MediaStatus = found.Count == 0 ? "No install media is needed." : "";
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        // A folder that can't be read: say so on the page.
+        catch (Exception e) when (e is System.IO.IOException or UnauthorizedAccessException)
+        {
+            KickstartStatus = $"The folders couldn't be searched: {e.Message}";
+            MediaStatus = "";
+        }
+    }
+
+    private static (string, bool) Describe(KickstartSearch roms, string version)
+    {
+        var whd = roms.Found.Count(r => r.WhdLoadName.Length > 0);
+        var whdText = whd == 0 ? "" : $" · {whd} {(whd == 1 ? "ROM" : "ROMs")} for WHDLoad";
+        var limit = roms.Limit switch
+        {
+            KickstartSearchLimit.TooManyFiles => "The folder has too many ROM-sized files to search.",
+            KickstartSearchLimit.SubfoldersIgnored => " (Its subfolders weren't searched: they have too many files.)",
+            _ => "",
+        };
+        if (roms.Limit == KickstartSearchLimit.TooManyFiles)
+            return (limit, false);
+        if (roms.Main is { } main)
+            return ($"Found {main.FriendlyName}{whdText}{limit}", true);
+        if (roms.Found.FirstOrDefault(r => r.ExcludeMessage.Length > 0) is { } refused)
+            return ($"{refused.ExcludeMessage} {refused.Path}", false);
+        return ($"No Kickstart ROM for Workbench {version} was found{whdText}.{limit}", false);
     }
 
     public override void LoadSettings(SettingsFile file, ICollection<string> warnings)
