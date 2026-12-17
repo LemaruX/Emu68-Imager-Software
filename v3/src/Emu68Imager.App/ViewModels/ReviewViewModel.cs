@@ -5,6 +5,9 @@ using System;
 using System.Collections.Generic;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using Emu68Imager.Core.Downloads;
+using Emu68Imager.Core.Settings;
+using System.Linq;
 
 namespace Emu68Imager.App.ViewModels;
 
@@ -17,13 +20,15 @@ public partial class ReviewViewModel : StepViewModel
 {
     private readonly Action<int> _goToStep;
     private readonly DiskLayoutViewModel _disk;
+    private readonly AppPreferences _preferences;
 
     // The disk or image is chosen on the Disk layout step, as the partition sizes depend on it.
-    public ReviewViewModel(Action<int> goToStep, DiskLayoutViewModel disk) : base(5, "Review & write", "Review and write",
+    public ReviewViewModel(Action<int> goToStep, DiskLayoutViewModel disk, AppPreferences preferences) : base(5, "Review & write", "Review and write",
         "Check everything, then write the disk or image file.")
     {
         _goToStep = goToStep;
         _disk = disk;
+        _preferences = preferences;
     }
 
     public IReadOnlyList<SummaryItem> Summary { get; } =
@@ -53,6 +58,29 @@ public partial class ReviewViewModel : StepViewModel
 
     [ObservableProperty]
     private string _writeStatus = "";
+
+    // Setting: RunParallel. On for a new set-up, as in the current imager.
+    [ObservableProperty]
+    private bool _downloadInParallel = true;
+
+    public IReadOnlyList<int> AtOnceChoices { get; } =
+        Enumerable.Range(Downloader.FewestAtOnce, Downloader.MostAtOnce - Downloader.FewestAtOnce + 1).ToList();
+
+    /// <summary>How many at once when downloading in parallel; remembered on this computer.</summary>
+    public int DownloadsAtOnce
+    {
+        get => _preferences.DownloadsAtOnce;
+        set
+        {
+            _preferences.DownloadsAtOnce = value;
+            OnPropertyChanged();
+        }
+    }
+
+    public override void LoadSettings(SettingsFile file, ICollection<string> warnings) =>
+        DownloadInParallel = file.GetBool("RunParallel") ?? DownloadInParallel;
+
+    public override void SaveSettings(SettingsFile file) => file.SetBool("RunParallel", DownloadInParallel);
 
     [RelayCommand]
     private void Write()

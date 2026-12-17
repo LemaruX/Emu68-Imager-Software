@@ -76,7 +76,8 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
 - **Wi-Fi settings:** `Core/Network/WirelessPrefs` makes wireless.prefs, tested against files from
   the original (docs/original-imager-tests/New-WirelessPrefsFixtures.ps1). Not yet wired to the app.
 - **Downloads:** `Core/Downloads` lists, finds, fetches and checks the files the packages come from
-  (PackageSources). "Download Files in Parallel" (RunParallel) means 4 at once. Choosing which
+  (PackageSources). "Download Files in Parallel" (RunParallel) means 2 to 10 at once, 4 to start with; the
+  number is kept in `AppPreferences`, never in the .e68 file. Choosing which
   packages a setup needs is not ported yet. Tests use a pretend web server.
   A failed file doesn't stop the rest; DownloadFailedException lists them all. The run screen (not
   built) should show one message: what failed and why, that nothing has been written to the card,

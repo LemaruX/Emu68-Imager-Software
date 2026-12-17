@@ -38,20 +38,20 @@ public sealed class Downloader(
     // Why one file couldn't be fetched.
     private sealed class FileProblem(string reason) : Exception(reason);
 
-    /// <summary>How many files are downloaded at once when downloading in parallel.</summary>
-    public const int ParallelDownloads = 4;
+    /// <summary>The choices for how many files to download at once in parallel.</summary>
+    public const int FewestAtOnce = 2, DefaultAtOnce = 4, MostAtOnce = 10;
 
     /// <summary>Make sure every file of the plan is in the folder, and return their paths by file name.</summary>
-    /// <param name="parallel">
-    /// The "Download Files in Parallel" choice (RunParallel). The log may then be called from
-    /// several threads at once.
+    /// <param name="atOnce">
+    /// How many files to download at the same time: 1, or more when "Download Files in Parallel"
+    /// (RunParallel) is chosen. The log may then be called from several threads at once.
     /// </param>
     /// <exception cref="DownloadFailedException">
     /// Thrown after everything has been tried, listing every file that failed. To try again, pass
     /// just those downloads back in.
     /// </exception>
     public async Task<IReadOnlyDictionary<string, string>> FetchAsync(
-        IEnumerable<Download> plan, string folder, bool parallel = false, CancellationToken cancel = default)
+        IEnumerable<Download> plan, string folder, int atOnce = 1, CancellationToken cancel = default)
     {
         Directory.CreateDirectory(folder);
         var downloads = plan.ToList();
@@ -61,7 +61,7 @@ public sealed class Downloader(
 
         var paths = new ConcurrentDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var failures = new ConcurrentBag<DownloadFailure>();
-        var options = new ParallelOptions { MaxDegreeOfParallelism = parallel ? ParallelDownloads : 1, CancellationToken = cancel };
+        var options = new ParallelOptions { MaxDegreeOfParallelism = atOnce, CancellationToken = cancel };
         // Two rows may save to the same name; those take turns.
         await Parallel.ForEachAsync(downloads.GroupBy(d => d.FileName, StringComparer.OrdinalIgnoreCase), options, async (sameName, stop) =>
         {

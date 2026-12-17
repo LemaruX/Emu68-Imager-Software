@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
 using Emu68Imager.Core.InputData;
+using Emu68Imager.Core.Settings;
 using Emu68Imager.App.ViewModels;
 using Emu68Imager.App.Views;
 
@@ -25,7 +26,7 @@ public partial class App : Application
             // so the window never waits on the internet.
             InputDataStore.UseSavedCopy();
             _ = RefreshInputDataAsync();
-            desktop.MainWindow = new MainWindow { DataContext = new MainViewModel() };
+            desktop.MainWindow = new MainWindow { DataContext = new MainViewModel(null, new AppPreferences(AppPreferences.DefaultPath)) };
         }
 
         base.OnFrameworkInitializationCompleted();

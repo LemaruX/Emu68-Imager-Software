@@ -55,22 +55,22 @@ public sealed class DownloadTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false)]
-    [InlineData(true)]
-    public async Task Every_file_is_tried_and_the_failures_can_be_tried_again(bool parallel)
+    [InlineData(1)]
+    [InlineData(4)]
+    public async Task Every_file_is_tried_and_the_failures_can_be_tried_again(int atOnce)
     {
         var up = false;
         var downloader = Downloader(url => url.Contains("good") || up ? Lha : null);
         Download[] plan = [Web("bad1.lha", "http://main/bad1.lha"), Web("good.lha", "http://main/good.lha"), Web("bad2.lha", "http://main/bad2.lha")];
 
-        var error = await Assert.ThrowsAsync<DownloadFailedException>(() => downloader.FetchAsync(plan, _folder, parallel, Token));
+        var error = await Assert.ThrowsAsync<DownloadFailedException>(() => downloader.FetchAsync(plan, _folder, atOnce, Token));
 
         Assert.Equal(["bad1.lha", "bad2.lha"], error.Failures.Select(f => f.Download.FileName));
         Assert.All(error.Failures, f => Assert.Equal("the server answered 404 Not Found.", f.Reason));
         Assert.Equal(["good.lha"], error.Downloaded.Keys);
 
         up = true;
-        var again = await downloader.FetchAsync(error.Failures.Select(f => f.Download), _folder, parallel, Token);
+        var again = await downloader.FetchAsync(error.Failures.Select(f => f.Download), _folder, atOnce, Token);
 
         Assert.Equal(2, again.Count);
     }
@@ -124,17 +124,18 @@ public sealed class DownloadTests : IDisposable
     }
 
     [Theory]
-    [InlineData(false, 1)]
-    [InlineData(true, 4)]
-    public async Task Downloading_in_parallel_is_a_choice(bool parallel, int atOnce)
+    [InlineData(1)]
+    [InlineData(4)]
+    [InlineData(10)]
+    public async Task No_more_files_are_asked_for_at_once_than_chosen(int atOnce)
     {
         var server = new SlowServer();
         var downloader = new Downloader(new HttpClient(server), []);
-        var plan = Enumerable.Range(1, 10).Select(i => Web($"{i}.lha", $"http://main/{i}.lha")).ToList();
+        var plan = Enumerable.Range(1, 30).Select(i => Web($"{i}.lha", $"http://main/{i}.lha")).ToList();
 
-        var paths = await downloader.FetchAsync(plan, _folder, parallel, Token);
+        var paths = await downloader.FetchAsync(plan, _folder, atOnce, Token);
 
-        Assert.Equal(10, paths.Count);
+        Assert.Equal(30, paths.Count);
         Assert.Equal(atOnce, server.Most);
     }
 

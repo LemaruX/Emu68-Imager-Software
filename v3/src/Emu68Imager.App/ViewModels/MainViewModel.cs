@@ -20,7 +20,8 @@ public partial class MainViewModel : ObservableObject
     }
 
     /// <param name="listDisks">Lists the disks that may be written to; tests give their own.</param>
-    public MainViewModel(Func<IReadOnlyList<TargetDisk>>? listDisks)
+    /// <param name="preferences">This computer's choices; without one, nothing is remembered.</param>
+    public MainViewModel(Func<IReadOnlyList<TargetDisk>>? listDisks, AppPreferences? preferences = null)
     {
         var disk = new DiskLayoutViewModel(listDisks);
         var os = new AmigaOsViewModel();
@@ -35,7 +36,7 @@ public partial class MainViewModel : ObservableObject
             software,
             display,
             disk,
-            new ReviewViewModel(index => CurrentStepIndex = index, disk),
+            new ReviewViewModel(index => CurrentStepIndex = index, disk, preferences ?? new AppPreferences()),
         ];
     }
 

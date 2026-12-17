@@ -60,7 +60,7 @@ and depth, no separate depth setting), and the RTG rows are the 32bit BGRA modes
 | RDB header and partition details (not shown yet, kept as loaded) | 4 Disk layout | Amiga disk bar and partition fields (DosType, Mask, Buffers, MaxTransfer, Priority, Bootable, Mountable, names) |
 | OutputType, OutputPath | 4 Disk layout (shown again in 5) | Select Physical vs Image for Output, Select Media to Use, image location and size |
 | DeleteAllDownloadedFiles | Tool settings (not built yet, kept as loaded) | Delete Existing Downloaded Files |
-| RunParallel | Tool settings (not built yet, kept as loaded) | Download Files in Parallel |
+| RunParallel | 5 Review & write | Download Files in Parallel (how many at once is a preference of this computer, not in the file) |
 
 ## Input data and P96 resolutions
 
