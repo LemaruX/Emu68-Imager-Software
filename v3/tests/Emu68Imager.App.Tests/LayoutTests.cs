@@ -104,6 +104,38 @@ public class LayoutTests
         Assert.True(problems.Count == 0, $"At width {width}:\n" + string.Join("\n", problems));
     }
 
+    [AvaloniaTheory]
+    [InlineData(900)]
+    [InlineData(1200)]
+    [InlineData(1900)]
+    public void Choosing_a_workbench_version_moves_nothing(int width)
+    {
+        var vm = new MainViewModel { CurrentStepIndex = 0 };
+        var window = new MainWindow { DataContext = vm, Width = width, Height = 820 };
+        window.Show();
+        var os = (AmigaOsViewModel)vm.Steps[0];
+
+        var seen = new List<string>();
+        foreach (var choice in os.OsChoices)
+        {
+            os.SelectedOs = choice;
+            for (int i = 0; i < 3; i++)
+            {
+                Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+                window.UpdateLayout();
+            }
+
+            var cards = window.GetVisualDescendants().OfType<ListBoxItem>()
+                .Where(c => c.DataContext is OsChoice).ToList();
+            var section = cards[0].GetVisualAncestors().OfType<Border>().First(b => b.Classes.Contains("card"));
+            seen.Add($"section {section.Bounds}; choices " + string.Join(" ", cards.Select(c => c.Bounds.ToString())));
+        }
+        window.Close();
+
+        Assert.True(seen.Distinct().Count() == 1,
+            $"At width {width} the layout changes with the selection:\n" + string.Join("\n", seen.Distinct()));
+    }
+
     // Turns on every option that reveals more controls, so they all get checked.
     private static void ShowEverything(MainViewModel vm)
     {

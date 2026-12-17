@@ -169,5 +169,7 @@
         <Setter Property="Background" Value="{StaticResource PrimaryLightBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource PrimaryBrush}" />
         <Setter Property="BorderThickness" Value="2" />
+        <!-- 1 less than the padding above, so the thicker border doesn't make the card bigger. -->
+        <Setter Property="Padding" Value="17,15" />
     </Style>
 </Styles>
