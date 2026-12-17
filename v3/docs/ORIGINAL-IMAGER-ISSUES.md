@@ -608,3 +608,33 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 - **Suggested fix:** in those two lines use
   `[System.Text.Encoding]::GetEncoding('iso-8859-1').GetString($UncompressedFileBytes)`.
 - **Status:** not reported.
+
+---
+
+## 26. A misspelt folder in the icon tidying script (minor)
+
+- **Which version:** released (`origin/main`, `Write-AmigaFilestoInterimDrive.ps1` line 821) and
+  upstream Development (`Write-IconCleanScript.ps1` line 16).
+- **What happens:** `S/OneTimeRunWB/IconClean` has `C:iconclean SYS:WBSstartup/Disabled ...`, with
+  an extra `s`. The folder doesn't exist, so the line does nothing. The script carries on, and the
+  icons in `WBStartup/Disabled` are still tidied, by the earlier line for the whole system drive.
+- **Why:** a typing mistake.
+- **How it was shown:** `Test-IconCleanPath.ps1` in WinUAE (Kickstart 3.1 40.063, IconLib 46.4):
+  IconClean returns 0 for the misspelt folder and the line after it runs; without `QUIET`, cleaning
+  `SYS:` with `-r` reports `Cleaning: ...WBStartup/Disabled`.
+- **Suggested fix:** write `SYS:WBStartup/Disabled`, or drop the line.
+- **Status:** not reported. v3 spells it right.
+
+---
+
+## 27. The one-time Workbench scripts don't get their FailAt 21 (minor)
+
+- **Which version:** `AmigaFiles/System/WBStartup/OnetimeRunWB` in the `SupportingFiles.zip` that
+  the imager downloads. The zip isn't tied to one imager version.
+- **What happens:** `FailAt 21` is written to `T:RunTimeScript`, but the list of scripts is written
+  to and run from `T:RunTimeScriptWB`, so the scripts run at the default FailAt 10. A script that
+  returns 10 or more would stop the ones after it.
+- **Why:** the two names differ. `S/Startup-Sequence_OneTimeRun` uses `T:RunTimeScript` for both.
+- **How it was shown:** by reading the file. It has not been run.
+- **Suggested fix:** use `T:RunTimeScriptWB` in the `ECHO >T:RunTimeScript "FAILAT 21"` line.
+- **Status:** not reported.

@@ -151,6 +151,8 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
 - **Wi-Fi settings:** `WirelessInstaller.Write` (Write-WirelessPrefs) writes `WirelessPrefs.Build`'s
   file to `System:Prefs/Env-Archive/Sys/wireless.prefs` when the network name and password are
   both filled in. The bytes are checked against the original in `WirelessPrefsTests`.
+- **Icon tidying:** `IconCleanInstaller.Write` (Write-IconCleanScript) writes the script that runs
+  IconClean on the Amiga's first start, from the Amiga partitions' volume names.
 - **Downloads:** `Core/Downloads` lists, finds, fetches and checks the files the packages come from
   (PackageSources). "Download Files in Parallel" (RunParallel) means 2 to 10 at once, 4 to start with; the
   number is kept in `AppPreferences`, never in the .e68 file.
