@@ -75,6 +75,11 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
   depth (issue 14). Not yet wired to the app.
 - **Wi-Fi settings:** `Core/Network/WirelessPrefs` makes wireless.prefs, tested against files from
   the original (docs/original-imager-tests/New-WirelessPrefsFixtures.ps1). Not yet wired to the app.
+- **Downloads:** `Core/Downloads` lists, finds, fetches and checks the files the packages come from
+  (PackageSources). "Download Files in Parallel" (RunParallel) means 4 at once. Choosing which
+  packages a setup needs is not ported yet. Tests use a pretend web server.
+- **Test files:** the root .gitignore matches `*.user`; v3/.gitignore lets the fixtures through.
+  After pushing, check the GitHub build: tests run on Linux there.
 - **Layout test:** when you add controls to a page, show them in `LayoutTests.ShowEverything` so
   the overflow check covers them.
 - **Writing:** comments and UI text in plain English, in full sentences, with no jargon a user

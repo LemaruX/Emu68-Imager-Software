@@ -1,0 +1,202 @@
+// Fetches the files of a DownloadPlan into a folder and checks each one, as the current imager's
+// Get-PackagesfromInternet and Get-AmigaFileWeb do: Aminet files from its mirrors one after
+// another, other files with three attempts and then the backup address.
+// Differences: a file is downloaded beside its final name and only takes that name once it has
+// passed its check; and a file already there is kept only when a hash proves it is right.
+using System.Collections.Concurrent;
+using Emu68Imager.Core.InputData;
+
+namespace Emu68Imager.Core.Downloads;
+
+public sealed class DownloadFailedException(string message) : Exception(message);
+
+public sealed record AminetMirror(string Address, bool Preferred)
+{
+    public static IReadOnlyList<AminetMirror> From(InputDataSheet sheet) => sheet["AminetMirrors"]
+        .Select(r => new AminetMirror($"{r["Type"]}://{r["MirrorURL"]}", r.GetBool("FirstServer")))
+        .ToList();
+}
+
+public sealed class Downloader(
+    HttpClient client, IReadOnlyList<AminetMirror> mirrors, Action<string>? log = null, Func<TimeSpan, CancellationToken, Task>? wait = null)
+{
+    private static readonly TimeSpan IdleTimeout = TimeSpan.FromSeconds(30);
+    private readonly Func<TimeSpan, CancellationToken, Task> _wait = wait ?? Task.Delay;
+    private IReadOnlyDictionary<string, GithubFile>? _releases;
+
+    /// <summary>How many files are downloaded at once when downloading in parallel.</summary>
+    public const int ParallelDownloads = 4;
+
+    /// <summary>Make sure every file of the plan is in the folder, and return their paths by file name.</summary>
+    /// <param name="parallel">
+    /// The "Download Files in Parallel" choice (RunParallel). The log may then be called from
+    /// several threads at once.
+    /// </param>
+    public async Task<IReadOnlyDictionary<string, string>> FetchAsync(
+        IEnumerable<Download> plan, string folder, bool parallel = false, CancellationToken cancel = default)
+    {
+        Directory.CreateDirectory(folder);
+        var downloads = plan.ToList();
+        if (downloads.Any(d => d.Kind == SourceKind.Github))
+            _releases ??= SourceLookups.ParseGithubReleases(
+                await PageAsync(SourceLookups.GithubReleaseListUrl, cancel).ConfigureAwait(false)
+                ?? throw new DownloadFailedException("The list of GitHub releases couldn't be downloaded."));
+
+        var paths = new ConcurrentDictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var options = new ParallelOptions { MaxDegreeOfParallelism = parallel ? ParallelDownloads : 1, CancellationToken = cancel };
+        // Two rows may save to the same name; those take turns.
+        await Parallel.ForEachAsync(downloads.GroupBy(d => d.FileName, StringComparer.OrdinalIgnoreCase), options, async (sameName, stop) =>
+        {
+            foreach (var download in sameName)
+                paths[download.FileName] = await FetchOneAsync(download, folder, stop).ConfigureAwait(false);
+        }).ConfigureAwait(false);
+        return paths;
+    }
+
+    private async Task<string> FetchOneAsync(Download download, string folder, CancellationToken cancel)
+    {
+        // The name comes from the spreadsheet; it must not lead outside the folder.
+        // Both kinds of slash are refused on every system.
+        if (download.FileName.Length == 0 || download.FileName.IndexOfAny(['/', '\\']) >= 0 || download.FileName is "." or "..")
+            throw new DownloadFailedException($"The input data has a bad file name: \"{download.FileName}\".");
+        var path = Path.Combine(folder, download.FileName);
+
+        GithubFile? release = null;
+        if (download.Kind == SourceKind.Github)
+            release = _releases!.GetValueOrDefault(download.FileName)
+                ?? throw new DownloadFailedException($"The list of GitHub releases has no entry for {download.FileName}.");
+
+        if (File.Exists(path)
+            && (release?.Sha256 is { } sha && FileChecks.Sha256Matches(path, sha)
+                || download.Md5 is { } md5 && FileChecks.Md5Matches(path, md5)))
+        {
+            log?.Invoke($"{download.FileName}: already downloaded.");
+            return path;
+        }
+
+        var part = path + ".part";
+        try
+        {
+            foreach (var (url, attempts) in await AddressesAsync(download, release, cancel).ConfigureAwait(false))
+            {
+                for (int attempt = 1; attempt <= attempts; attempt++)
+                {
+                    if (attempt > 1)
+                        await _wait(TimeSpan.FromSeconds(5 * (attempt - 1)), cancel).ConfigureAwait(false);
+                    log?.Invoke($"{download.FileName}: downloading from {url}");
+
+                    var problem = await SaveAsync(url, part, cancel).ConfigureAwait(false) ?? Check(download, release, part);
+                    if (problem is null)
+                    {
+                        File.Move(part, path, overwrite: true);
+                        return path;
+                    }
+                    log?.Invoke($"{download.FileName}: {problem}");
+                }
+            }
+            throw new DownloadFailedException($"{download.FileName} couldn't be downloaded (needed for {string.Join(", ", download.Packages)}).");
+        }
+        finally
+        {
+            File.Delete(part);
+        }
+    }
+
+    private static string? Check(Download download, GithubFile? release, string part)
+    {
+        if (release?.Sha256 is { } sha)
+            return FileChecks.Sha256Matches(part, sha) ? null : "the file doesn't match its SHA-256 hash.";
+        if (download.Md5 is { } md5)
+            return FileChecks.Md5Matches(part, md5) ? null : "the file doesn't match its MD5 hash.";
+        return FileChecks.LooksRight(part, download.FileName) ? null : "what arrived isn't that kind of file.";
+    }
+
+    private async Task<IReadOnlyList<(string Url, int Attempts)>> AddressesAsync(
+        Download download, GithubFile? release, CancellationToken cancel)
+    {
+        var url = download.Kind switch
+        {
+            SourceKind.Github => release!.Url,
+            SourceKind.AminetSearch => await SearchAminetAsync(download, cancel).ConfigureAwait(false),
+            SourceKind.WhdLoadWrapper => SourceLookups.WhdLoadWrapperResult(
+                await PageAsync(SourceLookups.WhdLoadWrapperSearchUrl, cancel).ConfigureAwait(false) ?? "") ?? download.BackupUrl,
+            _ => download.Url,
+        };
+        if (url.Length == 0)
+            throw new DownloadFailedException($"No address could be found for {download.FileName}.");
+
+        var uri = new Uri(url);
+        if (uri.Host.Equals("aminet.net", StringComparison.OrdinalIgnoreCase))
+            return InOrder().Select(m => (m.Address + uri.PathAndQuery, 1)).ToList();
+
+        var addresses = new List<(string, int)> { (url, 3) };
+        if (download.BackupUrl.Length > 0 && download.BackupUrl != url)
+            addresses.Add((download.BackupUrl, 3));
+        return addresses;
+    }
+
+    // The preferred mirror first, then the rest in a random order, to share the load.
+    private IEnumerable<AminetMirror> InOrder() =>
+        mirrors.OrderByDescending(m => m.Preferred).ThenBy(_ => Random.Shared.Next());
+
+    private async Task<string> SearchAminetAsync(Download download, CancellationToken cancel)
+    {
+        var path = SourceLookups.AminetSearchPath(download.SearchTerm, download.SearchMinimumDate);
+        foreach (var mirror in InOrder())
+            if (await PageAsync(mirror.Address + path, cancel).ConfigureAwait(false) is { } page)
+                return SourceLookups.AminetResult(page, download.SearchExclusion)
+                    ?? throw new DownloadFailedException($"Aminet has no file matching \"{download.SearchTerm}\".");
+        throw new DownloadFailedException("Aminet couldn't be reached to search it.");
+    }
+
+    private async Task<string?> PageAsync(string url, CancellationToken cancel)
+    {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+        timeout.CancelAfter(IdleTimeout);
+        try
+        {
+            using var response = await client.SendAsync(Request(url), timeout.Token).ConfigureAwait(false);
+            return response.IsSuccessStatusCode
+                ? await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false)
+                : null;
+        }
+        catch (HttpRequestException) { return null; }
+        catch (OperationCanceledException) when (!cancel.IsCancellationRequested) { return null; }
+    }
+
+    /// <summary>Save an address to a file. Returns what went wrong, or null.</summary>
+    private async Task<string?> SaveAsync(string url, string path, CancellationToken cancel)
+    {
+        using var idle = CancellationTokenSource.CreateLinkedTokenSource(cancel);
+        idle.CancelAfter(IdleTimeout);
+        try
+        {
+            using var response = await client.SendAsync(Request(url), HttpCompletionOption.ResponseHeadersRead, idle.Token).ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode)
+                return $"the server answered {(int)response.StatusCode} {response.ReasonPhrase}.";
+
+            await using var from = await response.Content.ReadAsStreamAsync(idle.Token).ConfigureAwait(false);
+            await using var to = File.Create(path);
+            var buffer = new byte[65536];
+            int read;
+            while ((read = await from.ReadAsync(buffer, idle.Token).ConfigureAwait(false)) > 0)
+            {
+                await to.WriteAsync(buffer.AsMemory(0, read), cancel).ConfigureAwait(false);
+                idle.CancelAfter(IdleTimeout);    // only silence counts, not a slow download
+            }
+            return null;
+        }
+        catch (HttpRequestException e) { return e.Message; }
+        catch (IOException e) { return e.Message; }
+        catch (OperationCanceledException) when (!cancel.IsCancellationRequested) { return "the server stopped answering."; }
+    }
+
+    // ftp2.grandis.nu only answers an Amiga.
+    private static HttpRequestMessage Request(string url)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, url);
+        request.Headers.UserAgent.ParseAdd(
+            request.RequestUri!.Host.EndsWith("grandis.nu", StringComparison.OrdinalIgnoreCase) ? "AmigaHttpClient" : "Emu68Imager");
+        return request;
+    }
+}

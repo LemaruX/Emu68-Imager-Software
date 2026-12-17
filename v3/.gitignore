@@ -1,0 +1,2 @@
+# The root .gitignore leaves out *.user, which also matches the Amiga files ScreenMode.prefs.User.
+!tests/Emu68Imager.Core.Tests/Display/Fixtures/*.User
