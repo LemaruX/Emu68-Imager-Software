@@ -137,6 +137,10 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
   the Pi's SD device, Directory Opus FORCEOPENXAD), and icons are found on their row's drive, so
   moving Directory Opus off System works (issue 23). The caller passes the Workbench icons first,
   then the packages', as the original lists them.
+- **Screen modes:** `ScreenModeInstaller.Write` (Write-ScreenModes) puts `ScreenModeFiles.Build`'s
+  files on the System drive, after the Workbench and package files, replacing any copies they
+  brought. The bytes are checked against the original in `ScreenModeFilesTests` (with issues 3
+  and 14 fixed).
 - **Downloads:** `Core/Downloads` lists, finds, fetches and checks the files the packages come from
   (PackageSources). "Download Files in Parallel" (RunParallel) means 2 to 10 at once, 4 to start with; the
   number is kept in `AppPreferences`, never in the .e68 file.
