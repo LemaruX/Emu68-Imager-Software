@@ -68,6 +68,11 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
   made (docs/original-imager-tests/New-BootFileFixtures.ps1); rerun that script if a template or
   the sheet changes. When Enable Buptest is ticked, both config.txt and cmdline.txt get the bus
   test and the .bak copies don't; the original gets cmdline.txt the wrong way round (issue 13).
+- **Screen mode files:** `Core/Display/ScreenModeFiles` and `P96SettingsFile` make the files
+  Write-ScreenModes does. Tests compare them with files made by the original's own functions
+  (docs/original-imager-tests/New-ScreenModeFixtures.ps1). Two deliberate differences: the RTG
+  mode number adds 0x303, not 3 (issue 3), and with RTG the native ScreenMode.prefs has a size and
+  depth (issue 14). Not yet wired to the app.
 - **Layout test:** when you add controls to a page, show them in `LayoutTests.ShowEverything` so
   the overflow check covers them.
 - **Writing:** comments and UI text in plain English, in full sentences, with no jargon a user

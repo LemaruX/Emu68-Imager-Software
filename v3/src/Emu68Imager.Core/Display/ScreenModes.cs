@@ -32,6 +32,12 @@ public sealed record WorkbenchScreenMode(
     string FriendlyName, bool IsRtg, string Type, bool IsDefault, int Width, int Height,
     int? MaxDepthOcs, int? MaxDepthEcs, int? MaxDepthAga, int DefaultDepth, bool CanChangeDepth)
 {
+    /// <summary>The Amiga screen mode number (display ID). Null when the table has none.</summary>
+    public uint? ModeId { get; init; }
+
+    /// <summary>The same for the UAE emulator's RTG board; only RTG modes have one.</summary>
+    public uint? UaeModeId { get; init; }
+
     /// <summary>The colour depths (in bits) this mode can be set to.</summary>
     public IReadOnlyList<int> Depths
     {
@@ -89,7 +95,11 @@ public sealed class ScreenModes
                 r["FriendlyName"], r.GetBool("RTG"), r["Type"], r.GetBool("DefaultMode"),
                 r.GetInt("Width") ?? 0, r.GetInt("Height") ?? 0,
                 r.GetInt("MaxDepthOCS"), r.GetInt("MaxDepthECS"), r.GetInt("MaxDepthAGA"),
-                r.GetInt("DefaultDepth") ?? 8, r.GetBool("CanOverrideDefaultDepth")))
+                r.GetInt("DefaultDepth") ?? 8, r.GetBool("CanOverrideDefaultDepth"))
+            {
+                ModeId = ParseModeId(r["ModeID"]),
+                UaeModeId = ParseModeId(r["UAERTGMode"]),
+            })
             .ToList();
         return new ScreenModes(pi, workbench);
     }
@@ -126,6 +136,10 @@ public sealed class ScreenModes
             ? (Math.Truncate(colours / 100_000.0) / 10).ToString("0.#", CultureInfo.InvariantCulture) + " million"
             : colours.ToString("N0", CultureInfo.InvariantCulture);
     }
+
+    private static uint? ParseModeId(string text) =>
+        // The table writes these in Amiga hex, e.g. "$00029000".
+        uint.TryParse(text.Trim().TrimStart('$'), NumberStyles.HexNumber, CultureInfo.InvariantCulture, out var id) ? id : null;
 
     public static string DescribeChipsets(IReadOnlyList<Chipset> chipsets) => chipsets.Count switch
     {

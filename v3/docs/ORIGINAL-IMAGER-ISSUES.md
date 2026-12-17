@@ -300,3 +300,22 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
   `Get-CmdlineTXT` without the switch to `cmdline.txt` and `$CmdlineNoBupTest` to
   `cmdline.txt.bak`; otherwise write `$CmdlineNoBupTest` to `cmdline.txt`.
 - **Status:** not reported.
+
+---
+
+## 14. With RTG, `ScreenMode.prefs` gets no screen size or colour depth
+
+- **Where:** `Write-ScreenModes.ps1` line 65. It reads `$ScreenModeNativeDefault`, which doesn't
+  exist; the variable set on line 49 is `$ScreenModeDetailsNativeDefault`.
+- **What happens:** with RTG chosen, `Prefs/Env-Archive/Sys/ScreenMode.prefs` has the PAL High Res
+  mode number (`$00029000`) with width 0, height 0 and depth 0. The `.User` and `.UAE` files are
+  not affected by this.
+- **How it was shown:** `New-ScreenModeFixtures.ps1` runs the imager's own `Write-ScreenModes`
+  into a temporary folder.
+- **Not tested:** what the Amiga does with that file. The script that uses it isn't in this
+  repository.
+- **Suggested fix:** pass `-Width $ScreenModeDetailsNativeDefault.Width`, `-Height
+  $ScreenModeDetailsNativeDefault.Height` and `-Depth
+  $ScreenModeDetailsNativeDefault.DefaultDepth`. Use `DefaultDepth` (3), not `Depth`: that column
+  says 8, more than OCS or ECS can show in this mode.
+- **Status:** not reported.
