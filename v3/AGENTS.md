@@ -86,6 +86,12 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
   the levels of moved packages' new folders), only for installed packages (issue 15) and moving
   with the package (issue 17); tested against the original where they agree
   (New-PackageFolderFixtures.ps1).
+- **Archives:** `Core/Archives/Original` holds the current imager's LHA, LZX and ZIP readers, copied
+  unchanged from its `Assets/Functions/CSharp/*.ps1` (MIT, mja65; licence beside them). Don't edit
+  them; `PackageArchive` wraps them and turns the input data's "\" paths into "/" on macOS and
+  Linux. On Windows both gave identical names and bytes for all 102 package archives
+  (docs/original-imager-tests/Get-ArchiveListing.ps1). If the current imager changes a reader, copy
+  it again.
 - **Downloads:** `Core/Downloads` lists, finds, fetches and checks the files the packages come from
   (PackageSources). "Download Files in Parallel" (RunParallel) means 2 to 10 at once, 4 to start with; the
   number is kept in `AppPreferences`, never in the .e68 file.
