@@ -2,12 +2,27 @@
 // imager runs them. Each step's CommandText is the hst.imager command line it matches, so the log
 // reads like the current imager's and tests can compare the two.
 using System.Globalization;
+using System.Text.Json.Serialization;
 
 namespace Emu68Imager.Core.Disk.Writing;
 
+// Steps are saved to a file for the elevated disk writer (DiskJob), so each kind has a name there.
+[JsonPolymorphic(TypeDiscriminatorPropertyName = "Step")]
+[JsonDerivedType(typeof(CreateImageStep), "CreateImage")]
+[JsonDerivedType(typeof(WriteImageStep), "WriteImage")]
+[JsonDerivedType(typeof(InitPartitionTableStep), "InitPartitionTable")]
+[JsonDerivedType(typeof(AddTablePartitionStep), "AddTablePartition")]
+[JsonDerivedType(typeof(FormatFat32Step), "FormatFat32")]
+[JsonDerivedType(typeof(RdbInitStep), "RdbInit")]
+[JsonDerivedType(typeof(RdbAddFileSystemStep), "RdbAddFileSystem")]
+[JsonDerivedType(typeof(RdbAddPartitionStep), "RdbAddPartition")]
+[JsonDerivedType(typeof(RdbFormatStep), "RdbFormat")]
+[JsonDerivedType(typeof(MakeDirectoryStep), "MakeDirectory")]
+[JsonDerivedType(typeof(CopyFilesStep), "CopyFiles")]
 public abstract record DiskStep
 {
     /// <summary>The hst.imager command line this step matches, for the log.</summary>
+    [JsonIgnore]
     public abstract string CommandText { get; }
 
     public override string ToString() => CommandText;
@@ -21,6 +36,16 @@ public abstract record DiskStep
 public sealed record CreateImageStep(string ImagePath, long SizeBytes) : DiskStep
 {
     public override string CommandText => $"create disk {Q(ImagePath)} {N(SizeBytes)}";
+}
+
+/// <summary>
+/// Write an image file to the start of a disk, every sector of it. The current imager writes a
+/// blank 5 MiB file to a physical disk first, to wipe the old partition table and anything
+/// at the start of the disk.
+/// </summary>
+public sealed record WriteImageStep(string SourcePath, string DiskPath) : DiskStep
+{
+    public override string CommandText => $"write {Q(SourcePath)} {DiskPath} --skip-unused-sectors FALSE";
 }
 
 /// <summary>Write an empty MBR or GPT partition table.</summary>

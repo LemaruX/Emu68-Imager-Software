@@ -4,9 +4,11 @@ Emu68 Imager v3 - test preview
 This is an early test build of the new Emu68 Imager. It is a rewrite of the current imager
 that runs on Windows, macOS and Linux.
 
-It can now make an image file (.img or .vhd), but it can't write to an SD card or USB disk
-yet. Please use the current imager for a real card. Images made by this preview have only
-been tried in WinUAE so far.
+It can make an image file (.img or .vhd) or write straight to an SD card or USB disk.
+Writing to a disk erases everything on it. The imager asks you to agree first, then asks for
+administrator rights (on Windows the usual "allow this app to make changes" prompt; on Linux
+and macOS your password). Writing to a real card is new and untested: please try it only with
+a card that holds nothing you need. Images made by this preview have been tried in WinUAE.
 
 What we would like you to try
 -----------------------------
@@ -35,13 +37,8 @@ What is done
 
 What is still to do
 -------------------
-- Preparing the files that go on the card: screen mode and RTG settings, Wi-Fi settings,
-  downloading packages and Emu68, Amiga OS files from your ADFs, icons and scripts, and
-  Kickstart ROMs.
-- Writing to a real SD card or USB disk (this will need administrator rights).
-- The Review page: it shows sample information for now, not your settings.
-- Downloading the latest data sheet. A built-in copy is used for now, and the "Input data"
-  date at the bottom is not real.
+- Adding USB to the Kickstart (custom Kickstart). Untick it on the Software page for now.
+- The "Input data" date at the bottom is not real yet.
 - Checking for updates.
 - Testing a finished image on a real Amiga and in WinUAE.
 

@@ -1,6 +1,6 @@
 // Turns a disk layout into the steps that set the disk up, as the current imager does in
 // Get-NewDiskorImageCommands, Initialize-GPTMBRDisk and Get-DiskStructurestoMBRGPTDiskorImageCommands:
-//   1. make the image file;
+//   1. make the image file, or, for a physical disk, wipe its first 5 MiB;
 //   2. write the MBR or GPT table;
 //   3. add each partition, left to right (start sector = start / 512 + FirstPartitionStartSector),
 //      and format the FAT32 ones;
@@ -61,6 +61,30 @@ public sealed class DiskWritePlan
         var plan = new DiskWritePlan(steps, problems);
         AddStructure(plan, steps, problems, layout, imagePath, fileSystems);
         if (files is not null) AddFileCopies(steps, layout, imagePath, files);
+        return plan;
+    }
+
+    /// <summary>The size of the blank file written to the start of a disk to wipe it ("blank Clean.vhd 5mb").</summary>
+    public const long WipeBytes = 5L * 1024 * 1024;
+
+    /// <summary>
+    /// The steps to write <paramref name="layout"/> to a physical disk, as the current imager does:
+    /// make a blank 5 MiB file, write it to the start of the disk, then set the disk up.
+    /// </summary>
+    /// <param name="diskPath">The disk as HST Imager names it: \disk2 on Windows, /dev/sdb elsewhere.</param>
+    /// <param name="wipeFile">Where to make the blank file (Temp\Clean.vhd in the current imager).</param>
+    public static DiskWritePlan ForDisk(DiskLayout layout, string diskPath, string wipeFile,
+        IReadOnlyDictionary<string, string> fileSystems, InterimFiles? files = null)
+    {
+        var steps = new List<DiskStep>
+        {
+            new CreateImageStep(wipeFile, WipeBytes),
+            new WriteImageStep(wipeFile, diskPath),
+        };
+        var problems = new List<string>();
+        var plan = new DiskWritePlan(steps, problems);
+        AddStructure(plan, steps, problems, layout, diskPath, fileSystems);
+        if (files is not null) AddFileCopies(steps, layout, diskPath, files);
         return plan;
     }
 

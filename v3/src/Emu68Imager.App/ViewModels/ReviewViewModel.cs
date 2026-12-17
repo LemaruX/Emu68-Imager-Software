@@ -1,6 +1,8 @@
 // Step 5: a summary of every choice, then Write. Write checks the choices as the current imager does
 // when Run is pressed (the folders are searched then), lists anything to put right, and otherwise
-// downloads, prepares and writes the image file, showing what it is doing.
+// downloads, prepares and writes the image file or the disk, showing what it is doing. A disk is
+// only written after the user agrees to it being erased, and with administrator rights: if the
+// imager doesn't have them, a copy of it is started with them for the writing alone.
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
@@ -12,6 +14,7 @@ using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Emu68Imager.Core.Disk;
+using Emu68Imager.Core.Disk.Writing;
 using Emu68Imager.Core.Downloads;
 using Emu68Imager.Core.InputData;
 using Emu68Imager.Core.Install;
@@ -51,7 +54,25 @@ public partial class ReviewViewModel : StepViewModel
         _folders = folders;
         _choices = choices;
         _stepName = stepName;
+        DiskJobRunner = DefaultDiskJobRunner;
     }
+
+    /// <summary>Set by the page. Without it a disk isn't written, as nobody can agree to it being erased.</summary>
+    public IUserDialogs? Dialogs { get; set; }
+
+    /// <summary>The disks the imager may write to now; checked again before writing.</summary>
+    public Func<IReadOnlyList<TargetDisk>> ListDisks { get; set; } = TargetDisks.List;
+
+    /// <summary>
+    /// Runs the disk steps: here when the imager has administrator rights, otherwise in a copy of
+    /// the imager started with them. Null when neither can be done.
+    /// </summary>
+    public Func<DiskJobRunner?> DiskJobRunner { get; set; }
+
+    private DiskJobRunner? DefaultDiskJobRunner() =>
+        Environment.IsPrivilegedProcess ? DiskJob.RunHere
+        : Environment.ProcessPath is { } exe ? ElevatedDiskJob.Runner(exe, System.IO.Path.Combine(_folders.Temp, "DiskJob"))
+        : null;
 
     public ObservableCollection<SummaryItem> Summary { get; } = [];
 
@@ -180,7 +201,10 @@ public partial class ReviewViewModel : StepViewModel
         if (_disk.Layout is null)
             AddProblem("No disk has been set up.", InstallPage.Disk);
         else if (_disk.WriteToDisk)
-            AddProblem("Writing straight to a disk isn't ready yet. Choose an image file for now.", InstallPage.Disk);
+        {
+            if (_disk.SelectedDisk is null)
+                AddProblem("Choose the SD card or USB disk to write to.", InstallPage.Disk);
+        }
         else if (string.IsNullOrWhiteSpace(_disk.ImagePath))
             AddProblem("Choose where to save the image file.", InstallPage.Disk);
         if (file.GetBool("CreateCustomKickstart") == true)
@@ -203,6 +227,7 @@ public partial class ReviewViewModel : StepViewModel
         using var stop = _stop = new CancellationTokenSource();
         var cancel = stop.Token;
         var imagePath = _disk.ImagePath;
+        var disk = _disk.WriteToDisk ? _disk.SelectedDisk : null;
         try
         {
             using var client = new HttpClient();
@@ -224,6 +249,26 @@ public partial class ReviewViewModel : StepViewModel
                 WriteStatus = "";
                 return;
             }
+            DiskJobRunner? runJob = null;
+            if (disk is not null)
+            {
+                runJob = DiskJobRunner();
+                if (runJob is null)
+                {
+                    WriteStatus = "The imager can't get administrator rights to write to the disk. Start it as administrator and try again.";
+                    return;
+                }
+                WriteStatus = "";
+                if (Dialogs is null || !await Dialogs.ConfirmAsync("Erase the disk?",
+                        $"Everything on {disk.FriendlyName} ({disk.OutputPath}) will be erased. If this isn't the disk " +
+                        "you want to set up, choose Cancel." +
+                        (Environment.IsPrivilegedProcess ? "" : " The imager will ask for administrator rights to write to it.")))
+                {
+                    WriteStatus = "Nothing was written.";
+                    return;
+                }
+            }
+
             AddLog($"Kickstart: {request.Kickstarts.Main!.FriendlyName} ({request.Kickstarts.Main.Path})");
             foreach (var medium in request.Media)
                 AddLog($"Install media: {medium.FriendlyName} ({medium.Path})");
@@ -231,24 +276,34 @@ public partial class ReviewViewModel : StepViewModel
                 AddLog($"Your files for {package}: {path}");
 
             var downloader = new Downloader(client, AminetMirror.From(sheet), AddLog);
-            await InstallRunner.WriteImageAsync(request, imagePath, _folders, downloader,
-                DownloadInParallel ? DownloadsAtOnce : 1, stage => SetStatus(stage + "…"), AddLog, cancel);
-            SetStatus($"Finished. The image is {imagePath}");
+            int atOnce = DownloadInParallel ? DownloadsAtOnce : 1;
+            if (disk is not null)
+            {
+                await InstallRunner.WriteDiskAsync(request, disk, _folders, downloader, atOnce, stage => SetStatus(stage + "…"),
+                    AddLog, runJob!, ListDisks, cancel);
+                SetStatus($"Finished. {disk.FriendlyName} is set up.");
+            }
+            else
+            {
+                await InstallRunner.WriteImageAsync(request, imagePath, _folders, downloader, atOnce,
+                    stage => SetStatus(stage + "…"), AddLog, cancel);
+                SetStatus($"Finished. The image is {imagePath}");
+            }
         }
         catch (OperationCanceledException)
         {
-            SetStatus("Stopped.");
+            SetStatus("Stopped." + PartlyWritten(disk));
         }
         catch (InstallFailedException e)
         {
             AddLog(e.Message);
-            SetStatus("It couldn't be finished. The last lines below say why.");
+            SetStatus("It couldn't be finished. The last lines below say why." + PartlyWritten(disk));
         }
         // A file in use, a full disk or a bug: say so rather than closing the imager.
         catch (Exception e)
         {
             AddLog($"{e.GetType().Name}: {e.Message}");
-            SetStatus("Something went wrong. The last lines below say what.");
+            SetStatus("Something went wrong. The last lines below say what." + PartlyWritten(disk));
         }
         finally
         {
@@ -256,6 +311,9 @@ public partial class ReviewViewModel : StepViewModel
             _stop = null;
         }
     }
+
+    private static string PartlyWritten(TargetDisk? disk) => disk is null ? "" :
+        " If writing to the disk had started, it is only partly set up: write it again before using it.";
 
     /// <summary>Written into config.txt and the scripts the imager changes, as the current imager writes its own.</summary>
     public static string ImagerVersion

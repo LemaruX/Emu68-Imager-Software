@@ -161,7 +161,15 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
   current imager does when Run is pressed. `InstallBuilder.Checks` gives the problems with the page
   to fix them on. `InstallRunner.WriteImageAsync` then fetches PFS3, downloads, prepares and writes
   the image. The Picasso96 resolutions and the Unicam device aren't in settings files, so the page
-  passes them in. Writing to a physical disk and the custom Kickstart are refused for now.
+  passes them in. The custom Kickstart is refused for now.
+- **Physical disks:** `DiskWritePlan.ForDisk` adds the original's wipe (a blank 5 MiB Clean.vhd
+  written to the start of the disk) before the same steps as an image. Only those steps need
+  administrator rights, so `InstallRunner.WriteDiskAsync` prepares everything as the user and hands
+  a `DiskJob` (the steps and the disk) to a runner: `DiskJob.RunHere` when the app is elevated,
+  otherwise `ElevatedDiskJob`, which starts the app again elevated as `--disk-job <folder>`
+  (runas / pkexec / osascript, as HST Imager's own app does) and talks to it through files in
+  Temp/DiskJob (`DiskJobWorker`). The disk is checked against `TargetDisks.List` (same path, model
+  and size) before preparing and again just before writing. The user agrees to the erase first.
 - **Folders:** `AppFolders` keeps the current imager's layout (UserFiles, Settings, Temp, Logs)
   beside the program, or in Documents/Emu68 Imager where the program's folder can't be written to
   or is inside a macOS app. Downloads go in Temp/WebPackagesDownload and are kept; the partition

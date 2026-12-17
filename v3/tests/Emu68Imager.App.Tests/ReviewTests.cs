@@ -24,18 +24,35 @@ public sealed class ReviewTests
     }
 
     [AvaloniaFact]
-    public async Task Writing_to_a_disk_is_refused_for_now_and_points_to_the_disk_step()
+    public async Task Writing_to_a_disk_needs_a_disk_chosen_and_points_to_the_disk_step()
     {
         var vm = new MainViewModel(TestDisks.List);
-        Disk(vm).SelectedDisk = Disk(vm).Disks[0];
+        var disk = Disk(vm);
+        disk.SelectedDisk = disk.Disks[0];
+        disk.SelectedDisk = null;   // e.g. the card was taken out and the list refreshed
         var review = Review(vm);
 
         await review.WriteCommand.ExecuteAsync(null);
 
         var problem = Assert.Single(review.Problems);
-        Assert.Contains("isn't ready yet", problem.Message);
+        Assert.Equal("Choose the SD card or USB disk to write to.", problem.Message);
         Assert.Equal(3, problem.StepIndex);
         Assert.False(review.IsWriting);
+    }
+
+    [AvaloniaFact]
+    public async Task A_chosen_disk_needs_no_image_file()
+    {
+        var vm = new MainViewModel(TestDisks.List);
+        Disk(vm).SelectedDisk = Disk(vm).Disks[0];
+        // A problem on another page, so Write stops before searching or downloading anything.
+        vm.Steps.OfType<SoftwareViewModel>().Single().AddUsbToKickstart = true;
+        var review = Review(vm);
+
+        await review.WriteCommand.ExecuteAsync(null);
+
+        var problem = Assert.Single(review.Problems);
+        Assert.Contains("Kickstart", problem.Message);
     }
 
     [AvaloniaFact]

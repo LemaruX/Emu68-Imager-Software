@@ -1,5 +1,5 @@
-// Makes an image file from an install request, in the current imager's order (Write-ImageCreation):
-// the file system, the downloads, the files for each partition, then the disk itself.
+// Makes an image file, or sets up a physical disk, from an install request, in the current imager's
+// order (Write-ImageCreation): the file system, the downloads, the files for each partition, then the disk itself.
 using Emu68Imager.Core.Disk;
 using Emu68Imager.Core.Disk.Writing;
 using Emu68Imager.Core.Downloads;
@@ -19,6 +19,46 @@ public static class InstallRunner
     public static async Task WriteImageAsync(InstallRequest request, string imagePath, AppFolders folders,
         Downloader downloader, int atOnce, Action<string> stage, Action<string> log, CancellationToken cancel = default)
     {
+        var plan = await PrepareAsync(request, folders, downloader, atOnce, stage, log,
+            (fileSystems, files) => DiskWritePlan.ForImage(request.Layout, imagePath, fileSystems, files), cancel);
+
+        stage("Writing the image");
+        var writer = new HstDiskWriter();
+        writer.Message += (_, line) => log(line);
+        if (await writer.Run(plan.Steps, cancel).ConfigureAwait(false) is { } error)
+            throw new InstallFailedException(error);
+    }
+
+    /// <summary>
+    /// Prepares everything as for an image file, then wipes <paramref name="disk"/> and writes it with
+    /// <paramref name="runJob"/>, which needs administrator rights (DiskJob.RunHere, or ElevatedDiskJob).
+    /// The disk is checked before anything is prepared, and again just before it is written.
+    /// </summary>
+    /// <param name="listDisks">The disks the imager may write to now (TargetDisks.List).</param>
+    public static async Task WriteDiskAsync(InstallRequest request, TargetDisk disk, AppFolders folders,
+        Downloader downloader, int atOnce, Action<string> stage, Action<string> log, DiskJobRunner runJob,
+        Func<IReadOnlyList<TargetDisk>> listDisks, CancellationToken cancel = default)
+    {
+        if (request.Layout.DiskSizeBytes > disk.SizeBytes)
+            throw new InstallFailedException($"The partitions don't fit on {disk.FriendlyName}. Set them up again in step 4.");
+        if (DiskJob.CheckDisk(disk, listDisks()) is { } changed)
+            throw new InstallFailedException(changed);
+
+        string wipeFile = Path.Combine(folders.Temp, "Clean.vhd");
+        var plan = await PrepareAsync(request, folders, downloader, atOnce, stage, log,
+            (fileSystems, files) => DiskWritePlan.ForDisk(request.Layout, disk.OutputPath, wipeFile, fileSystems, files), cancel);
+
+        stage($"Writing to {disk.FriendlyName}");
+        if (await runJob(new DiskJob(disk, plan.Steps), log, cancel).ConfigureAwait(false) is { } error)
+            throw new InstallFailedException(error);
+    }
+
+    // The current imager's order: the file system, the downloads, the files for each partition,
+    // then the steps that write the disk.
+    private static async Task<DiskWritePlan> PrepareAsync(InstallRequest request,
+        AppFolders folders, Downloader downloader, int atOnce, Action<string> stage, Action<string> log,
+        Func<IReadOnlyDictionary<string, string>, InterimFiles, DiskWritePlan> makePlan, CancellationToken cancel)
+    {
         var problems = InstallBuilder.Problems(request);
         if (problems.Count > 0)
             throw new InstallFailedException(string.Join(Environment.NewLine, problems));
@@ -34,19 +74,14 @@ public static class InstallRunner
         stage("Preparing the files");
         var files = await Task.Run(() => InstallBuilder.Build(request, log, cancel), cancel).ConfigureAwait(false);
 
-        stage("Writing the image");
         // The user's own file systems are used before the ones the imager fetches.
         var fileSystems = AmigaFileSystems.Find(sheet, folders.FileSystems, folders.AmigaFileSystems);
-        var plan = DiskWritePlan.ForImage(request.Layout, imagePath, fileSystems, files);
+        var plan = makePlan(fileSystems, files);
         foreach (var note in plan.Notes)
             log(note);
         if (plan.Problems.Count > 0)
             throw new InstallFailedException(string.Join(Environment.NewLine, plan.Problems));
-
-        var writer = new HstDiskWriter();
-        writer.Message += (_, line) => log(line);
-        if (await writer.Run(plan.Steps, cancel).ConfigureAwait(false) is { } error)
-            throw new InstallFailedException(error);
+        return plan;
     }
 
     private static async Task Downloading(Func<Task> fetch)
