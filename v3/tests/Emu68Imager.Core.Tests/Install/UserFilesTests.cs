@@ -25,9 +25,10 @@ public sealed class UserFilesTests : IDisposable
 
     private static readonly InputDataSheet Sheet = InputDataSheet.Parse(string.Join('\n',
         "#START_PackagestoInstall",
-        "PackageName;SourceType;SourcePath",
-        @"Picasso96 - Full;UserFiles - Local - Archive;Picasso96Install\Libs\rtg.library",
-        @"Picasso96 - Full;UserFiles - Local - Archive;Picasso96Install\Libs\Picasso96API.library",
+        "KickstartVersion;Language;PackageName;SourceType;SourcePath",
+        @"3.2,3.2.3;;Picasso96 - Full;UserFiles - Local - Archive;Picasso96Install\Libs\rtg.library",
+        @"3.2,3.2.3;;Picasso96 - Full;UserFiles - Local - Archive;Picasso96Install\Libs\Picasso96API.library",
+        @"3.2,3.2.3;German;Picasso96 - Full;UserFiles - Local - Archive;Picasso96Install\Locale\German.catalog",
         "#START_PackageSources",
         "PackageName;SourceType;SourceLocation",
         "Miami - Full;UserFiles - Local - Files;",
@@ -47,14 +48,20 @@ public sealed class UserFilesTests : IDisposable
         Assert.Equal(full, UserFiles.FindRoadshow(_dir.FullName));
     }
 
+    private static FileChoices For(string version, params string[] languages) =>
+        new(version, ["English", .. languages], "Standard");
+
     [Fact]
     public void Picasso96_needs_every_file_of_the_full_version()
     {
         Put("Picasso96-old.lha", Lha("Picasso96Install/Libs/rtg.library"));
-        Assert.Null(UserFiles.FindPicasso96(_dir.FullName, Sheet));
+        Assert.Null(UserFiles.FindPicasso96(_dir.FullName, Sheet, For("3.2.3")));
 
         var full = Put("MyPicasso.lha", Lha("Picasso96Install/Libs/rtg.library", "Picasso96Install/Libs/Picasso96API.library"));
-        Assert.Equal(full, UserFiles.FindPicasso96(_dir.FullName, Sheet));
+        Assert.Equal(full, UserFiles.FindPicasso96(_dir.FullName, Sheet, For("3.2.3")));
+        // A chosen language's files are wanted too, and 3.1 has no full Picasso96.
+        Assert.Null(UserFiles.FindPicasso96(_dir.FullName, Sheet, For("3.2.3", "German")));
+        Assert.Null(UserFiles.FindPicasso96(_dir.FullName, Sheet, For("3.1")));
     }
 
     [Fact]
@@ -75,7 +82,7 @@ public sealed class UserFilesTests : IDisposable
         var missing = Path.Combine(_dir.FullName, "no");
 
         Assert.Null(UserFiles.FindRoadshow(missing));
-        Assert.Null(UserFiles.FindPicasso96(missing, Sheet));
+        Assert.Null(UserFiles.FindPicasso96(missing, Sheet, For("3.2.3")));
         Assert.Null(UserFiles.FindMiami(missing));
     }
 

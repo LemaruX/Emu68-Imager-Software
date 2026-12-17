@@ -674,17 +674,18 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
 
 ---
 
-## 30. The shareware Picasso96 archive is accepted as the full version (minor)
+## 30. With Workbench 3.1 and 3.9, any archive named "Picasso" is taken as the full Picasso96
 
 - **Which version:** only in upstream Development (`Confirm-UserFiles.ps1`). The released version
-  looks for `Picasso96-3.` in the file name, so it doesn't take `Picasso96.lha`.
-- **What happens:** with the Aminet shareware `Picasso96.lha` in `UserFiles/ExistingApplications`,
-  it is taken as the user's full Picasso96. The install would then use the "Picasso96 - Full"
-  choices, such as the full version's settings file format.
-- **Why:** an archive counts if its name contains "Picasso" and it holds every file the
-  "Picasso96 - Full" rows name, and the shareware archive holds them all.
-- **How it was shown:** `Get-FoundUserFiles.ps1` on a folder holding the shareware archive finds it.
-  The install and its effect on the Amiga have not been tried.
-- **Suggested fix:** also require something only the full version has (its version number in
-  `rtg.library`, or `Picasso96-3.` in the name as before).
-- **Status:** not reported. v3 behaves the same for now.
+  looks for `Picasso96-3.` in the file name.
+- **What happens:** with 3.1 or 3.9 chosen, any `.lha` in `UserFiles/ExistingApplications` with
+  "Picasso" in its name is accepted as the user's full Picasso96, including the shareware
+  `Picasso96.lha` and an unrelated archive renamed to `Picasso.lha`. From reading the code, the
+  install would then write the full version's screen mode settings, while 3.1 and 3.9 get the
+  shareware Picasso96.
+- **Why:** the "Picasso96 - Full" rows are only for 3.2.x, so `Get-InputFileCSV` returns none, and
+  the loop that looks for missing files has nothing to miss.
+- **How it was shown:** `Get-FoundUserFiles.ps1` with `-Kickstart 3.1` and `3.9`; the shareware archive is rejected with
+  3.2.3, and the renamed one with 3.2. The install and its effect on the Amiga have not been tried.
+- **Suggested fix:** return nothing from `Confirm-UserFiles -Picasso96` when `$P96UserFiles` is empty.
+- **Status:** not reported. v3 doesn't accept a full Picasso96 where there are no rows for it.

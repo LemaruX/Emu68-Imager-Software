@@ -21,15 +21,19 @@ public static partial class UserFiles
             .FirstOrDefault(path => Names(path).Any(RoadshowLibrary().IsMatch));
 
     /// <summary>
-    /// An archive with "Picasso" in its name that holds every file the full Picasso96 rows name, or
-    /// null. The shareware archive holds them all too, so it counts if it's there (issue 30).
+    /// An archive with "Picasso" in its name that holds every file the full Picasso96 rows name for
+    /// these choices, or null. There are no such rows for Workbench 3.1 and 3.9, so there is no full
+    /// Picasso96 for them; the current imager takes any archive then (issue 30).
     /// </summary>
-    public static string? FindPicasso96(string folder, InputDataSheet sheet)
+    public static string? FindPicasso96(string folder, InputDataSheet sheet, FileChoices choices)
     {
         var wanted = sheet["PackagestoInstall"]
-            .Where(r => r["PackageName"] == "Picasso96 - Full" && r["SourceType"] == "UserFiles - Local - Archive")
+            .Where(r => r["PackageName"] == "Picasso96 - Full" && r["SourceType"] == "UserFiles - Local - Archive"
+                && PackageFiles.IsFor(r, choices))
             .Select(r => r["SourcePath"].Replace('/', '\\'))
             .ToList();
+        if (wanted.Count == 0)
+            return null;
         return Archives(folder, name => name.Contains("Picasso", StringComparison.OrdinalIgnoreCase))
             .FirstOrDefault(path =>
             {
