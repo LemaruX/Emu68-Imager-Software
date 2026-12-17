@@ -13,7 +13,8 @@ using Emu68Imager.Core.Disk;
 
 namespace Emu68Imager.App.ViewModels;
 
-public partial class AmigaPartitionViewModel(Partition partition, PartitionArea area, Func<IUserDialogs> dialogs) : ObservableObject
+public partial class AmigaPartitionViewModel(Partition partition, PartitionArea area, Func<IUserDialogs> dialogs,
+    string importFolder) : ObservableObject
 {
     private AmigaSettings S => partition.Amiga!;
 
@@ -68,7 +69,7 @@ public partial class AmigaPartitionViewModel(Partition partition, PartitionArea 
     private async Task ChooseImportFolder()
     {
         ImportMessage = "";
-        var folder = await dialogs().PickFolderAsync("Select path to files to import");
+        var folder = await dialogs().PickFolderAsync("Select path to files to import", importFolder);
         if (folder is null) return;
 
         IsMeasuring = true;

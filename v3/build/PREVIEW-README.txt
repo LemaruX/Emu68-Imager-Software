@@ -45,6 +45,13 @@ What is still to do
 - Checking for updates.
 - Testing a finished image on a real Amiga and in WinUAE.
 
+Where your files go
+-------------------
+On first start it makes the same folders as the current imager, next to the program:
+UserFiles (Kickstarts, InstallMedia, ExistingApplications for Roadshow and Miami,
+ImportFiles, SavedOutputImages, FileSystems), Settings, Temp and Logs. If it can't write
+there, they are made in "Emu68 Imager" inside your Documents folder.
+
 Notes
 -----
 - Windows: unzip it and run Emu68Imager.exe. The build is not signed, so Windows may show a

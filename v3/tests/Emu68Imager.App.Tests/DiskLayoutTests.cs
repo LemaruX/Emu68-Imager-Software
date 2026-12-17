@@ -19,8 +19,8 @@ public class DiskLayoutTests
             return Task.FromResult(Ok);
         }
 
-        public Task<string?> PickFolderAsync(string title) => Task.FromResult<string?>(null);
-        public Task<string?> PickImageFileAsync() => Task.FromResult<string?>(null);
+        public Task<string?> PickFolderAsync(string title, string startFolder) => Task.FromResult<string?>(null);
+        public Task<string?> PickImageFileAsync(string startFolder) => Task.FromResult<string?>(null);
     }
 
     private static (MainViewModel Main, DiskLayoutViewModel Disk, AmigaOsViewModel Os, Answers Answers) NewPage(bool ok = true)

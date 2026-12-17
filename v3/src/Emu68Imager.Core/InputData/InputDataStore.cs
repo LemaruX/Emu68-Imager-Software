@@ -24,13 +24,9 @@ public static class InputDataStore
     /// <summary>Where <see cref="Current"/> came from, for the user: "built-in copy" or "downloaded 16 Dec 2026".</summary>
     public static string Source { get; private set; } = "built-in copy";
 
-    public static string DefaultSavedCopyPath { get; } = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Emu68 Imager", "input-data.tsv");
-
     /// <summary>Use the copy saved by an earlier download, if it's there and readable.</summary>
-    public static bool UseSavedCopy(string? path = null)
+    public static bool UseSavedCopy(string path)
     {
-        path ??= DefaultSavedCopyPath;
         try
         {
             if (!File.Exists(path))
@@ -50,10 +46,9 @@ public static class InputDataStore
     /// Download the spreadsheet and save it. Returns the new data, or null if the download failed
     /// or wasn't a real input data sheet (a Google sign-in page, say); the saved copy is left alone then.
     /// </summary>
-    public static async Task<InputDataSheet?> DownloadAsync(HttpClient client, string? savePath = null,
+    public static async Task<InputDataSheet?> DownloadAsync(HttpClient client, string savePath,
         CancellationToken cancel = default)
     {
-        savePath ??= DefaultSavedCopyPath;
         try
         {
             var text = await client.GetStringAsync(DownloadUrl, cancel).ConfigureAwait(false);

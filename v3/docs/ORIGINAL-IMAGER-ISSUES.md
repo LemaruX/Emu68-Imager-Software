@@ -689,3 +689,17 @@ Emu68 and unicam.resource source, and the imager's templates (SupportingFiles v0
   3.2.3, and the renamed one with 3.2. The install and its effect on the Amiga have not been tried.
 - **Suggested fix:** return nothing from `Confirm-UserFiles -Picasso96` when `$P96UserFiles` is empty.
 - **Status:** not reported. v3 doesn't accept a full Picasso96 where there are no rows for it.
+
+---
+
+## 31. "Import files" opens the install media folder, not the import folder
+
+- **Which version:** released and upstream Development.
+- **What happens:** from reading `WPF_DP_Button_ImportFiles.ps1`, the folder chooser for importing
+  files to a partition starts in `UserFiles/InstallMedia`. The imager also makes
+  `UserFiles/ImportFiles`, and nothing opens it.
+- **Why:** the script passes `DefaultInstallMediaLocation` to `Get-FolderPath`; nothing uses
+  `DefaultImportLocation` except the script that makes the folders.
+- **How it was shown:** read only, not run.
+- **Suggested fix:** pass `$Script:Settings.DefaultImportLocation` instead.
+- **Status:** not reported. v3 starts in `UserFiles/ImportFiles`.

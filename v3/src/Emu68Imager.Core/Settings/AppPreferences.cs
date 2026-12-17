@@ -30,9 +30,6 @@ public sealed class AppPreferences
         }
     }
 
-    public static string DefaultPath => Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Emu68 Imager", "preferences.txt");
-
     /// <summary>How many files to download at once when downloading in parallel.</summary>
     public int DownloadsAtOnce
     {

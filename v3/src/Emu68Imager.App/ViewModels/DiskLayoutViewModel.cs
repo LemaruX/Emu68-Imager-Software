@@ -28,15 +28,18 @@ public partial class DiskLayoutViewModel : StepViewModel
 {
     private readonly Func<IReadOnlyList<TargetDisk>> _listDisks;
     private AmigaOsViewModel? _os;
+    private readonly AppFolders _folders;
 
     // True while the page changes its own values (loading, or putting back a choice the user
     // cancelled), so those changes don't ask questions or reset the disk.
     private bool _quiet;
 
-    public DiskLayoutViewModel(Func<IReadOnlyList<TargetDisk>>? listDisks = null) : base(4, "Disk layout", "Set up the disk",
+    public DiskLayoutViewModel(Func<IReadOnlyList<TargetDisk>>? listDisks = null, AppFolders? folders = null)
+        : base(4, "Disk layout", "Set up the disk",
         "Choose where to write, then size the partitions. Drag the edges in a bar, or type exact sizes in the table.")
     {
         _listDisks = listDisks ?? TargetDisks.List;
+        _folders = folders ?? new AppFolders(AppContext.BaseDirectory);
         DiskTypes = DiskSetup.DiskTypes(InputDataStore.Current).Select(t => new DiskTypeChoice(t.Type, t.FriendlyName)).ToList();
         _selectedDiskType = DiskTypes.FirstOrDefault(t => DiskSetup.DiskTypes(InputDataStore.Current)
                                 .Any(d => d.Type == t.Type && d.IsDefault))
@@ -164,7 +167,7 @@ public partial class DiskLayoutViewModel : StepViewModel
     [RelayCommand]
     private async Task ChooseImagePath()
     {
-        if (await Dialogs.PickImageFileAsync() is { } path) ImagePath = path;
+        if (await Dialogs.PickImageFileAsync(_folders.SavedOutputImages) is { } path) ImagePath = path;
     }
 
     [RelayCommand]
@@ -329,7 +332,7 @@ public partial class DiskLayoutViewModel : StepViewModel
     {
         if (Amiga?.SelectedRow?.Partition is { Amiga: not null } p)
         {
-            if (AmigaDetails?.Partition != p) AmigaDetails = new AmigaPartitionViewModel(p, Amiga.Area, () => Dialogs);
+            if (AmigaDetails?.Partition != p) AmigaDetails = new AmigaPartitionViewModel(p, Amiga.Area, () => Dialogs, _folders.ImportFiles);
         }
         else AmigaDetails = null;
     }

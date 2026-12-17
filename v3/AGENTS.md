@@ -156,6 +156,11 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
 - **Kickstart ROMs:** `KickstartFinder.Find` (Compare-KickstartHashes) finds them by checksum;
   don't run an install unless `KickstartSearch.Main` is set. `KickstartInstaller.Write`
   (Write-KickstartRoms) copies them. The custom Kickstart (Capitoline) isn't made yet.
+- **Folders:** `AppFolders` keeps the current imager's layout (UserFiles, Settings, Temp, Logs)
+  beside the program, or in Documents/Emu68 Imager where the program's folder can't be written to
+  or is inside a macOS app. Downloads go in Temp/WebPackagesDownload and are kept; the partition
+  folders (`InstallBuilder`'s WorkFolder) go in Temp/InterimAmigaDrives. Startup makes missing
+  folders and clears temporary files. preferences.txt and the downloaded spreadsheet live there too.
 - **The user's own files:** `UserFiles.Find…` (Confirm-UserFiles) look for full Roadshow, Picasso96
   and Miami; `UserFiles.LocalSources` (Get-PackageLocalList) lists what isn't downloaded. The
   Roadshow-Demo.lha is built in (`Shipped/`); `ShippedArchives.WriteTo` writes it out for them.

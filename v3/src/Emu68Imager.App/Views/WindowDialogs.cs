@@ -1,4 +1,5 @@
 // The real dialogs: an OK/Cancel window, and the system's folder and save pickers.
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Avalonia;
@@ -52,14 +53,18 @@ public sealed class WindowDialogs(Control owner) : IUserDialogs
         return await dialog.ShowDialog<bool>(window);
     }
 
-    public async Task<string?> PickFolderAsync(string title)
+    public async Task<string?> PickFolderAsync(string title, string startFolder)
     {
         if (Owner is not { } window) return null;
-        var folders = await window.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = title });
+        var folders = await window.StorageProvider.OpenFolderPickerAsync(new FolderPickerOpenOptions
+        {
+            Title = title,
+            SuggestedStartLocation = await StartAt(window, startFolder),
+        });
         return folders.FirstOrDefault()?.TryGetLocalPath();
     }
 
-    public async Task<string?> PickImageFileAsync()
+    public async Task<string?> PickImageFileAsync(string startFolder)
     {
         if (Owner is not { } window) return null;
         var file = await window.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
@@ -72,8 +77,13 @@ public sealed class WindowDialogs(Control owner) : IUserDialogs
             ],
             DefaultExtension = "vhd",
             SuggestedFileName = "Emu68.vhd",
+            SuggestedStartLocation = await StartAt(window, startFolder),
             ShowOverwritePrompt = true,
         });
         return file?.TryGetLocalPath();
     }
+
+    /// <summary>A folder for a picker to open in, or null (the system's choice) if it isn't there.</summary>
+    public static async Task<IStorageFolder?> StartAt(TopLevel window, string folder) =>
+        Directory.Exists(folder) ? await window.StorageProvider.TryGetFolderFromPathAsync(folder) : null;
 }

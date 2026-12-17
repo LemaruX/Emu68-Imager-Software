@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
@@ -38,6 +39,9 @@ public partial class MainWindow : Window
 
     private void ScrollToTop() => PageScroller.Offset = default;
 
+    private async Task<IStorageFolder?> SettingsFolder() =>
+        ViewModel is { } vm ? await WindowDialogs.StartAt(this, vm.Folders.Settings) : null;
+
     private async void OnLoadSettings(object? sender, RoutedEventArgs e)
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
@@ -45,6 +49,7 @@ public partial class MainWindow : Window
             Title = "Load settings",
             FileTypeFilter = [SettingsFileType, FilePickerFileTypes.All],
             AllowMultiple = false,
+            SuggestedStartLocation = await SettingsFolder(),
         });
         if (files.Count == 1 && files[0].TryGetLocalPath() is { } path)
         {
@@ -62,6 +67,7 @@ public partial class MainWindow : Window
             DefaultExtension = "e68",
             SuggestedFileName = "Emu68 settings.e68",
             ShowOverwritePrompt = true,
+            SuggestedStartLocation = await SettingsFolder(),
         });
         if (file?.TryGetLocalPath() is { } path)
         {

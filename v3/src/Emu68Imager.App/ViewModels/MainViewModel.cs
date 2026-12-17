@@ -15,16 +15,21 @@ public partial class MainViewModel : ObservableObject
 {
     public IReadOnlyList<StepViewModel> Steps { get; }
 
+    public AppFolders Folders { get; }
+
     public MainViewModel() : this(null)
     {
     }
 
     /// <param name="listDisks">Lists the disks that may be written to; tests give their own.</param>
     /// <param name="preferences">This computer's choices; without one, nothing is remembered.</param>
-    public MainViewModel(Func<IReadOnlyList<TargetDisk>>? listDisks, AppPreferences? preferences = null)
+    /// <param name="folders">Where the imager's files go; nothing is created here.</param>
+    public MainViewModel(Func<IReadOnlyList<TargetDisk>>? listDisks, AppPreferences? preferences = null,
+        AppFolders? folders = null)
     {
-        var disk = new DiskLayoutViewModel(listDisks);
-        var os = new AmigaOsViewModel();
+        Folders = folders ?? new AppFolders(AppContext.BaseDirectory);
+        var disk = new DiskLayoutViewModel(listDisks, Folders);
+        var os = new AmigaOsViewModel(Folders);
         disk.Follow(os);
         var software = new SoftwareViewModel();
         software.Follow(os);

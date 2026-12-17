@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Threading.Tasks;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Emu68Imager.Core.InputData;
@@ -24,10 +25,14 @@ public record InstallDisk(string Disk, bool Found, string MatchedFile)
 
 public partial class AmigaOsViewModel : StepViewModel
 {
-    public AmigaOsViewModel() : base(1, "Amiga OS", "Choose your Amiga OS",
+    public AmigaOsViewModel(AppFolders? folders = null) : base(1, "Amiga OS", "Choose your Amiga OS",
         "Pick the Workbench version and point the imager at your Kickstart ROM and install media. " +
         "Files are matched by checksum, so names don't matter.")
     {
+        _folders = folders ?? new AppFolders(AppContext.BaseDirectory);
+        _kickstartFolder = _folders.Kickstarts;
+        _installMediaFolder = _folders.InstallMedia;
+
         var sheet = InputDataStore.Current;
         foreach (var row in sheet["OSVersionstoInstall"])
         {
@@ -68,10 +73,29 @@ public partial class AmigaOsViewModel : StepViewModel
 
     // Settings: ROMLocation, InstallMediaLocation
     [ObservableProperty]
-    private string _kickstartFolder = "~/Amiga/Kickstarts";
+    private string _kickstartFolder;
 
     [ObservableProperty]
-    private string _installMediaFolder = "~/Amiga/OS32";
+    private string _installMediaFolder;
+
+    private readonly AppFolders _folders;
+
+    /// <summary>Set by the page: the folder pickers.</summary>
+    public IUserDialogs Dialogs { get; set; } = new NoDialogs();
+
+    [RelayCommand]
+    private async Task ChooseKickstartFolder()
+    {
+        if (await Dialogs.PickFolderAsync("Select path to Kickstart", _folders.Kickstarts) is { } path)
+            KickstartFolder = path;
+    }
+
+    [RelayCommand]
+    private async Task ChooseInstallMediaFolder()
+    {
+        if (await Dialogs.PickFolderAsync("Select path to installation files", _folders.InstallMedia) is { } path)
+            InstallMediaFolder = path;
+    }
 
     public string KickstartStatus => "Found Kickstart 3.2.3 (47.115) for A1200 · 3 WHDLoad ROMs";
 

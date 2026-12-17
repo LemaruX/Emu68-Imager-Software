@@ -10,6 +10,7 @@ using Emu68Imager.Core.Display;
 using Emu68Imager.Core.Downloads;
 using Emu68Imager.Core.InputData;
 using Emu68Imager.Core.Network;
+using Emu68Imager.Core.Settings;
 
 namespace Emu68Imager.Core.Install;
 
@@ -178,13 +179,7 @@ public static class InstallBuilder
         foreach (var name in names)
         {
             var folder = Path.Combine(drives.Root, name);
-            if (Directory.Exists(folder))
-            {
-                // Copies of read-only media files are read-only themselves, which stops the delete.
-                foreach (var file in Directory.EnumerateFiles(folder, "*", SearchOption.AllDirectories))
-                    File.SetAttributes(file, FileAttributes.Normal);
-                Directory.Delete(folder, recursive: true);
-            }
+            AppFolders.DeleteFolder(folder);
             drives.CreateFolder(folder);
         }
     }

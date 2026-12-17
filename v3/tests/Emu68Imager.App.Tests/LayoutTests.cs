@@ -148,6 +148,9 @@ public class LayoutTests
             {
                 case AmigaOsViewModel os:
                     os.SelectedEmu68Version = os.Emu68Versions.First(v => v.Value != "Release");   // shows the test version warning
+                    // A path can be longer than any box (it scrolls), and the real ones depend on the machine.
+                    os.KickstartFolder = "/Emu68/UserFiles/Kickstarts";
+                    os.InstallMediaFolder = "/Emu68/UserFiles/InstallMedia";
                     break;
                 case SoftwareViewModel software:
                     software.SelectedNetworkStack = software.NetworkStacks.Last();
