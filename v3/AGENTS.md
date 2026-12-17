@@ -73,6 +73,8 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
   (docs/original-imager-tests/New-ScreenModeFixtures.ps1). Two deliberate differences: the RTG
   mode number adds 0x303, not 3 (issue 3), and with RTG the native ScreenMode.prefs has a size and
   depth (issue 14). Not yet wired to the app.
+- **Wi-Fi settings:** `Core/Network/WirelessPrefs` makes wireless.prefs, tested against files from
+  the original (docs/original-imager-tests/New-WirelessPrefsFixtures.ps1). Not yet wired to the app.
 - **Layout test:** when you add controls to a page, show them in `LayoutTests.ShowEverything` so
   the overflow check covers them.
 - **Writing:** comments and UI text in plain English, in full sentences, with no jargon a user

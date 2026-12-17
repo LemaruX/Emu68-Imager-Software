@@ -4,3 +4,4 @@
 # Boot file fixtures are compared byte for byte; git must not change them.
 tests/Emu68Imager.Core.Tests/Boot/Fixtures/** binary
 tests/Emu68Imager.Core.Tests/Display/Fixtures/** binary
+tests/Emu68Imager.Core.Tests/Network/Fixtures/** binary
