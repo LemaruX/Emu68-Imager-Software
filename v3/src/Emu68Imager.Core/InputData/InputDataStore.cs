@@ -82,6 +82,14 @@ public static class InputDataStore
         Source = "built-in copy";
     }
 
+    /// <summary>Whether a sheet has the tables an install needs. The built-in copy doesn't.</summary>
+    public static bool HasFileTables(InputDataSheet sheet) =>
+        sheet["OSFilestoInstall"].Count > 0 && sheet["PackagestoInstall"].Count > 0 && sheet["InstallMediaHashes"].Count > 0;
+
+    /// <summary>The data for an install: the one in use when it is complete, otherwise a new download. Null if that fails.</summary>
+    public static async Task<InputDataSheet?> ForInstallAsync(HttpClient client, string savePath, CancellationToken cancel = default) =>
+        HasFileTables(Current) ? Current : await DownloadAsync(client, savePath, cancel).ConfigureAwait(false);
+
     // Enough of the tables the pages rely on to be sure it's the real sheet.
     private static bool LooksComplete(InputDataSheet sheet) =>
         sheet["ScreenModesWB"].Count > 0 && sheet["ScreenModes"].Count > 0 && sheet["OSVersionstoInstall"].Count > 0;

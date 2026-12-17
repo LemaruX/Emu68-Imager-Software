@@ -59,6 +59,10 @@ public sealed record InstallRequest
     public bool WorkbenchBackdrop { get; init; }
 }
 
+public enum InstallPage { AmigaOs, Software, Display, Disk }
+
+public sealed record InstallProblem(string Message, InstallPage Page);
+
 public static class InstallBuilder
 {
     private const string SupportingFiles = "SupportingFiles.zip";
@@ -69,18 +73,21 @@ public static class InstallBuilder
         DownloadPlan.For(sheet, Selected(packages), kickstartVersion);
 
     /// <summary>Why the install can't be prepared, in words for the user. Empty when it can.</summary>
-    public static IReadOnlyList<string> Problems(InstallRequest r)
+    public static IReadOnlyList<string> Problems(InstallRequest r) => Checks(r).Select(p => p.Message).ToList();
+
+    /// <summary><see cref="Problems"/>, each with the page where it is put right.</summary>
+    public static IReadOnlyList<InstallProblem> Checks(InstallRequest r)
     {
-        var problems = new List<string>();
+        var problems = new List<InstallProblem>();
         if (r.Kickstarts.Main is null)
-            problems.Add($"No Kickstart ROM for Workbench {r.Context.KickstartVersion} was found.");
+            problems.Add(new($"No Kickstart ROM for Workbench {r.Context.KickstartVersion} was found.", InstallPage.AmigaOs));
         if (r.Context.InstallOsFiles)
         {
             if (r.ScreenMode is null)
-                problems.Add("No Workbench screen mode is chosen.");
+                problems.Add(new("No Workbench screen mode is chosen.", InstallPage.Display));
             var found = r.Media.Where(m => m.IsFound).Select(m => m.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
             foreach (var needed in r.MediaNeeded.Where(n => !found.Contains(n.Name)))
-                problems.Add($"The install media {needed.FriendlyName} wasn't found.");
+                problems.Add(new($"The install media {needed.FriendlyName} wasn't found.", InstallPage.AmigaOs));
         }
         return problems;
     }

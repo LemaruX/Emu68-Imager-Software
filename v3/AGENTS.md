@@ -156,6 +156,12 @@ dotnet publish src/Emu68Imager.App -c Release -r win-x64 --self-contained -p:Pub
 - **Kickstart ROMs:** `KickstartFinder.Find` (Compare-KickstartHashes) finds them by checksum;
   don't run an install unless `KickstartSearch.Main` is set. `KickstartInstaller.Write`
   (Write-KickstartRoms) copies them. The custom Kickstart (Capitoline) isn't made yet.
+- **Writing (Review page):** the pages save into a new settings file (`MainViewModel.CurrentSettings`),
+  and `InstallSetup.FromSettings` turns that into an `InstallRequest`, searching the folders as the
+  current imager does when Run is pressed. `InstallBuilder.Checks` gives the problems with the page
+  to fix them on. `InstallRunner.WriteImageAsync` then fetches PFS3, downloads, prepares and writes
+  the image. The Picasso96 resolutions and the Unicam device aren't in settings files, so the page
+  passes them in. Writing to a physical disk and the custom Kickstart are refused for now.
 - **Folders:** `AppFolders` keeps the current imager's layout (UserFiles, Settings, Temp, Logs)
   beside the program, or in Documents/Emu68 Imager where the program's folder can't be written to
   or is inside a macOS app. Downloads go in Temp/WebPackagesDownload and are kept; the partition

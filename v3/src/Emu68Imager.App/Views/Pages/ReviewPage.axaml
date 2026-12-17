@@ -61,10 +61,25 @@
                               IsEnabled="{Binding DownloadInParallel}" MinWidth="80" />
                     <TextBlock Text="at once" VerticalAlignment="Center" />
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" Spacing="16" Margin="0,8,0,0">
-                    <Button Classes="primary" Content="Write" Command="{Binding WriteCommand}" />
-                    <TextBlock Text="{Binding WriteStatus}" Classes="muted" VerticalAlignment="Center" />
-                </StackPanel>
+                <Grid ColumnDefinitions="Auto,Auto,*" Margin="0,8,0,0">
+                    <Button Grid.Column="0" Classes="primary" Content="Write" Command="{Binding WriteCommand}" />
+                    <Button Grid.Column="1" Classes="secondary" Content="Stop" Margin="12,0,0,0"
+                            Command="{Binding StopCommand}" IsVisible="{Binding IsWriting}" />
+                    <TextBlock Grid.Column="2" Text="{Binding WriteStatus}" Classes="muted" VerticalAlignment="Center"
+                               TextWrapping="Wrap" Margin="16,0,0,0" />
+                </Grid>
+                <Border BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="8"
+                        IsVisible="{Binding HasLog}" ClipToBounds="True">
+                    <ScrollViewer x:Name="LogScroller" MaxHeight="280" HorizontalScrollBarVisibility="Disabled">
+                        <ItemsControl ItemsSource="{Binding Log}" Margin="12,8">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <TextBlock Text="{Binding}" TextWrapping="Wrap" FontSize="12" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
             </StackPanel>
         </Border>
     </StackPanel>

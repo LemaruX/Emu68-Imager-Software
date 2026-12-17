@@ -41,7 +41,9 @@ public partial class MainViewModel : ObservableObject
             software,
             display,
             disk,
-            new ReviewViewModel(index => CurrentStepIndex = index, disk, preferences ?? new AppPreferences()),
+            new ReviewViewModel(index => CurrentStepIndex = index, disk, preferences ?? new AppPreferences(), Folders,
+                () => new PageChoices(CurrentSettings(), display.P96.Included, display.SelectedUnicamDevice.Value),
+                index => Steps[index].NavTitle),
         ];
     }
 
@@ -50,6 +52,21 @@ public partial class MainViewModel : ObservableObject
     private int _currentStepIndex;
 
     public StepViewModel CurrentStep => Steps[CurrentStepIndex];
+
+    partial void OnCurrentStepIndexChanged(int value)
+    {
+        if (Steps[value] is ReviewViewModel review)
+            review.Refresh();
+    }
+
+    /// <summary>Every page's choices in a new settings file, as Save would write them.</summary>
+    public SettingsFile CurrentSettings()
+    {
+        var file = SettingsFile.CreateNew();
+        foreach (var step in Steps)
+            step.SaveSettings(file);
+        return file;
+    }
     public string StepText => $"Step {CurrentStepIndex + 1} of {Steps.Count}";
     public bool CanGoBack => CurrentStepIndex > 0;
     public bool CanGoNext => CurrentStepIndex < Steps.Count - 1;

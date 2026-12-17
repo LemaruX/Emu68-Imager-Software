@@ -4,9 +4,9 @@ Emu68 Imager v3 - test preview
 This is an early test build of the new Emu68 Imager. It is a rewrite of the current imager
 that runs on Windows, macOS and Linux.
 
-IT DOES NOT WRITE ANYTHING YET. The "Write" button on the last page does nothing, so it is
-safe to click around. Please don't use it to prepare a real SD card. Use the current imager
-for that.
+It can now make an image file (.img or .vhd), but it can't write to an SD card or USB disk
+yet. Please use the current imager for a real card. Images made by this preview have only
+been tried in WinUAE so far.
 
 What we would like you to try
 -----------------------------
