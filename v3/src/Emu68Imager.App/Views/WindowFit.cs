@@ -44,9 +44,11 @@ public static class WindowFit
             bool selfSized = double.IsNaN(window.Height);
             var (w, h, minW, minH) = Limit(double.IsNaN(window.Width) ? window.Bounds.Width : window.Width,
                 selfSized ? window.Bounds.Height : window.Height, window.MinWidth, window.MinHeight, usableWidth, usableHeight);
-            window.MinWidth = minW;
-            window.MinHeight = minH;
-            window.MaxHeight = Math.Max(Smallest, usableHeight - FrameAllowance);
+            // A window that sizes itself to its contents is given a limit, so the contents scroll rather than
+            // run off the screen. Other windows are only made smaller to start with; their minimum is set in
+            // their XAML, low enough for any screen, as changing it once the window is open isn't reliable.
+            if (selfSized)
+                window.MaxHeight = Math.Max(Smallest, usableHeight - FrameAllowance);
             if (!double.IsNaN(window.Width) && w < window.Width)
                 window.Width = w;
             if (!selfSized && h < window.Height)

@@ -6,7 +6,7 @@
         x:DataType="vm:P96ResolutionsViewModel"
         Title="P96 resolutions"
         Icon="/Assets/emu68imager.ico"
-        Width="780" Height="620" MinWidth="620" MinHeight="520"
+        Width="780" Height="620" MinWidth="600" MinHeight="440"
         WindowStartupLocation="CenterOwner"
         Background="{StaticResource PageBrush}">
     <Grid RowDefinitions="Auto,*,Auto,Auto,Auto,Auto" Margin="24">
