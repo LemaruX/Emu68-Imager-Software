@@ -4,6 +4,9 @@
 # and Linux programs need.)
 # - macOS: the program is put in "Emu68 Imager.app" so it has an icon and opens without a
 #   Terminal window. It is not signed.
+# - Windows and Linux: the UserFiles folders the imager looks in by default come with it, as they
+#   do with the current imager, so they can be filled before the first start. (On macOS the
+#   imager makes them in Documents, as the program is inside the app.)
 # - Linux: the icon and a script that adds the program to the application menu go beside it.
 # Usage: package.sh <folder> <name>
 set -e
@@ -12,6 +15,9 @@ folder="$1"
 cp "$here/PREVIEW-README.txt" "$folder/README.txt"
 # Debug symbols for the native libraries: large, and testers don't need them.
 rm -f "$folder"/*.pdb
+if [ "$RUNNER_OS" != "macOS" ]; then
+  cp -R "$here/UserFiles" "$folder/UserFiles"
+fi
 mkdir -p packages
 
 if [ "$RUNNER_OS" = "macOS" ]; then

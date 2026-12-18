@@ -66,8 +66,13 @@ What is still to do
 
 Where your files go
 -------------------
-On first start it makes the same folders as the current imager, next to the program:
-UserFiles (Kickstarts, InstallMedia, ExistingApplications for Roadshow and Miami,
-ImportFiles, SavedOutputImages, FileSystems), Settings, Temp and Logs. If it can't write
-there (or on macOS, where the program is inside the app), they are made in "Emu68 Imager"
-inside your Documents folder.
+- Windows and Linux: the download comes with the UserFiles folders the imager looks in. Put
+  your Kickstart ROMs in UserFiles/Kickstarts, your Workbench install disks in
+  UserFiles/InstallMedia, and your own Roadshow, Miami and Picasso96 files in
+  UserFiles/ExistingApplications. The Browse buttons in the imager can point somewhere else.
+- On first start the imager makes any other folder it needs, next to the program, as the
+  current imager does: ImportFiles, SavedOutputImages and FileSystems (inside UserFiles),
+  Settings, Temp and Logs.
+- macOS: the program is inside the app, so the imager makes all of these in "Emu68 Imager"
+  inside your Documents folder on first start. The same happens on any system where the
+  program's own folder can't be written to.
