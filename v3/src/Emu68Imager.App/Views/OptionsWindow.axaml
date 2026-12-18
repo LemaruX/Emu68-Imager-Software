@@ -6,18 +6,18 @@
         x:DataType="vm:OptionsViewModel"
         Title="Options"
         Icon="/Assets/emu68imager.ico"
-        Width="560" SizeToContent="Height" CanResize="False"
+        Width="500" SizeToContent="Height" CanResize="False"
         WindowStartupLocation="CenterOwner"
         Background="{StaticResource PageBrush}">
-    <StackPanel Margin="24" Spacing="16">
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="20" Spacing="10">
         <TextBlock Text="Options" Classes="h2" />
 
-        <Border Classes="card">
-            <StackPanel Spacing="10">
+        <Border Classes="card" Padding="16" Margin="0">
+            <StackPanel Spacing="8">
                 <TextBlock Text="Logs" FontWeight="SemiBold" />
                 <TextBlock Classes="muted" TextWrapping="Wrap"
-                           Text="Every write saves a log in the Logs folder. Attach it when you report a problem." />
-                <Button Classes="secondary" Content="Open logs folder" Command="{Binding OpenLogsCommand}" HorizontalAlignment="Left" />
+                           Text="Every write saves a log. Attach it when you report a problem." />
                 <CheckBox IsChecked="{Binding DetailedLog}" Content="Detailed log"
                           ToolTip.Tip="Also saves what the disk-writing library reports, in a second file beside the log. Attach it to a bug report." />
                 <StackPanel Orientation="Horizontal" Spacing="12">
@@ -30,17 +30,26 @@
             </StackPanel>
         </Border>
 
-        <Border Classes="card">
-            <StackPanel Spacing="10">
+        <Border Classes="card" Padding="16" Margin="0">
+            <StackPanel Spacing="8">
                 <TextBlock Text="Folders" FontWeight="SemiBold" />
-                <StackPanel Orientation="Horizontal" Spacing="12">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button Classes="secondary" Content="Open logs" Command="{Binding OpenLogsCommand}" />
                     <Button Classes="secondary" Content="Open UserFiles" Command="{Binding OpenUserFilesCommand}" />
                     <Button Classes="secondary" Content="Open Settings" Command="{Binding OpenSettingsFolderCommand}" />
                 </StackPanel>
+                <Grid ColumnDefinitions="70,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
+                    <TextBlock Classes="muted" FontSize="12" Text="Logs" />
+                    <TextBlock Grid.Column="1" Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding LogsPath}" />
+                    <TextBlock Grid.Row="1" Classes="muted" FontSize="12" Text="UserFiles" />
+                    <TextBlock Grid.Row="1" Grid.Column="1" Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding UserFilesPath}" />
+                    <TextBlock Grid.Row="2" Classes="muted" FontSize="12" Text="Settings" />
+                    <TextBlock Grid.Row="2" Grid.Column="1" Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding SettingsPath}" />
+                </Grid>
             </StackPanel>
         </Border>
 
-        <Border Classes="card">
+        <Border Classes="card" Padding="16" Margin="0">
             <StackPanel Spacing="10">
                 <TextBlock Text="Updates" FontWeight="SemiBold" />
                 <StackPanel Orientation="Horizontal" Spacing="12">
@@ -51,8 +60,9 @@
             </StackPanel>
         </Border>
 
-        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" IsVisible="{Binding HasMessage}" />
+        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" MinHeight="40" />
 
         <Button Classes="primary" Content="Close" HorizontalAlignment="Right" IsDefault="True" IsCancel="True" Click="OnClose" />
     </StackPanel>
+    </ScrollViewer>
 </Window>

@@ -55,6 +55,7 @@ public sealed class WindowDialogs(Control owner) : IUserDialogs
                 },
             },
         };
+        WindowFit.Apply(dialog);
         ok.Click += (_, _) => dialog.Close(true);
         cancel.Click += (_, _) => dialog.Close(false);
         return await dialog.ShowDialog<bool>(window);

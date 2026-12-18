@@ -10,6 +10,7 @@ public partial class P96ResolutionsWindow : Window
     public P96ResolutionsWindow()
     {
         InitializeComponent();
+        WindowFit.Apply(this);
     }
 
     private P96ResolutionsViewModel ViewModel => (P96ResolutionsViewModel)DataContext!;

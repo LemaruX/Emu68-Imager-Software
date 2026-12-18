@@ -8,6 +8,7 @@ public partial class OptionsWindow : Window
     public OptionsWindow()
     {
         InitializeComponent();
+        WindowFit.Apply(this);
     }
 
     private void OnClose(object? sender, RoutedEventArgs e) => Close();

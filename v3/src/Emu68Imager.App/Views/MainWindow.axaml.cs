@@ -21,6 +21,7 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        WindowFit.Apply(this);
     }
 
     private MainViewModel? ViewModel => DataContext as MainViewModel;

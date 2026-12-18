@@ -65,6 +65,14 @@ public partial class OptionsViewModel : ObservableObject
     public decimal LogsToKeepMinimum => AppPreferences.FewestLogsToKeep;
     public decimal LogsToKeepMaximum => AppPreferences.MostLogsToKeep;
 
+    // Shown with a break allowed after each "\" or "/", so a long path wraps between folders, not in the middle of a name.
+    public string LogsPath => Wrappable(_folders.Logs);
+    public string UserFilesPath => Wrappable(_folders.UserFiles);
+    public string SettingsPath => Wrappable(_folders.Settings);
+
+    internal static string Wrappable(string path) =>
+        path.Replace("\\", "\\\u200B", StringComparison.Ordinal).Replace("/", "/\u200B", StringComparison.Ordinal);
+
     /// <summary>Where the input data in use came from.</summary>
     public string InputDataText => $"Input data: {Core.InputData.InputDataStore.LatestSource}";
 
