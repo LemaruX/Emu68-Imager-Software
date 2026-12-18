@@ -22,6 +22,9 @@ public partial class MainViewModel : ObservableObject
 
     public AppFolders Folders { get; }
 
+    /// <summary>This computer's choices (the Options window).</summary>
+    public AppPreferences Preferences { get; }
+
     public MainViewModel() : this(null)
     {
     }
@@ -33,6 +36,7 @@ public partial class MainViewModel : ObservableObject
         AppFolders? folders = null)
     {
         Folders = folders ?? new AppFolders(AppContext.BaseDirectory);
+        Preferences = preferences ?? new AppPreferences();
         var disk = new DiskLayoutViewModel(listDisks, Folders);
         var os = new AmigaOsViewModel(Folders);
         disk.Follow(os);
@@ -46,7 +50,7 @@ public partial class MainViewModel : ObservableObject
             software,
             display,
             disk,
-            new ReviewViewModel(index => CurrentStepIndex = index, disk, preferences ?? new AppPreferences(), Folders,
+            new ReviewViewModel(index => CurrentStepIndex = index, disk, Preferences, Folders,
                 () => new PageChoices(CurrentSettings(), display.P96.Included, display.SelectedUnicamDevice.Value),
                 index => Steps[index].NavTitle),
         ];
@@ -209,6 +213,27 @@ public partial class MainViewModel : ObservableObject
         using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
         var update = await UpdateChecker.CheckAsync(client, CurrentVersion);
         Dispatcher.UIThread.Post(() => ShowUpdate(update));
+    }
+
+    /// <summary>The Options window's "Check for updates": shows the banner for a newer release and says what it found.</summary>
+    public async Task<string> CheckForUpdateNowAsync()
+    {
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(15) };
+        var (reached, update) = await UpdateChecker.CheckWithStatusAsync(client, CurrentVersion);
+        if (!reached)
+            return "Couldn't check. GitHub couldn't be reached; check the internet connection and try again.";
+        ShowUpdate(update);
+        return update is null ? "You have the newest version." : $"Version {update.Version} is available. See the banner at the top.";
+    }
+
+    /// <summary>The Options window's "Update input data now": downloads the sheet again and says what happened.</summary>
+    public async Task<string> UpdateInputDataNowAsync()
+    {
+        using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
+        var sheet = await InputDataStore.DownloadAsync(client, Folders.InputDataFile);
+        if (sheet is null)
+            return "Couldn't update. The data couldn't be downloaded; check the internet connection and try again.";
+        return "Updated. A write uses the newest data straight away; the pages pick it up the next time the imager starts.";
     }
 
     [RelayCommand]

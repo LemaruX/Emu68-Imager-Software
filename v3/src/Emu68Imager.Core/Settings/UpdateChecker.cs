@@ -19,7 +19,15 @@ public static class UpdateChecker
 
     /// <summary>The newer release, or null when this is the newest or the check couldn't be made.</summary>
     public static async Task<UpdateInfo?> CheckAsync(HttpClient client, Version current, string releasesUrl = ReleasesUrl,
-        CancellationToken cancel = default)
+        CancellationToken cancel = default) =>
+        (await CheckWithStatusAsync(client, current, releasesUrl, cancel).ConfigureAwait(false)).Update;
+
+    /// <summary>
+    /// As <see cref="CheckAsync"/>, but also says whether GitHub could be asked at all, so the Options window can
+    /// tell "you have the newest version" from "couldn't check".
+    /// </summary>
+    public static async Task<(bool Reached, UpdateInfo? Update)> CheckWithStatusAsync(HttpClient client, Version current,
+        string releasesUrl = ReleasesUrl, CancellationToken cancel = default)
     {
         try
         {
@@ -29,13 +37,13 @@ public static class UpdateChecker
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
             using var response = await client.SendAsync(request, cancel).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode)
-                return null;
-            return Newest(await response.Content.ReadAsStringAsync(cancel).ConfigureAwait(false), current);
+                return (false, null);
+            return (true, Newest(await response.Content.ReadAsStringAsync(cancel).ConfigureAwait(false), current));
         }
         catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or InvalidOperationException)
         {
             if (cancel.IsCancellationRequested) throw;
-            return null;
+            return (false, null);
         }
     }
 

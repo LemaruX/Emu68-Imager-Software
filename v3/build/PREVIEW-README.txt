@@ -60,7 +60,7 @@ What is still to do
   - your own purchased Roadshow, Miami and Picasso96 files (found and installed by tested code,
     but not tried with the real files);
   - everything on macOS and Linux, including the administrator prompt and the app icons.
-- "Tool settings", "Documentation" and "Report an issue" at the bottom left do nothing yet.
+- "Options" (logging, folders, updates) now works. "Documentation" and "Report an issue" at the bottom left do nothing yet.
 - The bar while writing moves but does not show a percentage.
 - Amiga partitions are always PFS3, as in the current imager.
 

@@ -15,16 +15,22 @@ public static class ElevatedDiskJob
     private const int Cancelled = 1223;
 
     /// <summary>A runner that runs jobs in a copy of <paramref name="exePath"/>, using <paramref name="folder"/> for its files.</summary>
-    public static DiskJobRunner Runner(string exePath, string folder) =>
-        (job, log, cancel) => RunAsync(job, exePath, folder, log, cancel);
+    /// <param name="detailedLogPath">
+    /// Where to put what the disk-writing library says, or null to leave it out. The copy with administrator
+    /// rights writes it in the job folder, and it is added to this file when that copy has finished.
+    /// </param>
+    public static DiskJobRunner Runner(string exePath, string folder, string? detailedLogPath = null) =>
+        (job, log, cancel) => RunAsync(job, exePath, folder, log, cancel, detailedLogPath);
 
     public static async Task<string?> RunAsync(DiskJob job, string exePath, string folder, Action<string> log,
-        CancellationToken cancel)
+        CancellationToken cancel, string? detailedLogPath = null)
     {
         cancel.ThrowIfCancellationRequested();
         if (Directory.Exists(folder)) AppFolders.DeleteFolder(folder);
         Directory.CreateDirectory(folder);
         await File.WriteAllTextAsync(Path.Combine(folder, DiskJobWorker.JobFile), job.ToJson(), cancel).ConfigureAwait(false);
+        if (detailedLogPath is not null)
+            await File.WriteAllTextAsync(Path.Combine(folder, DiskJobWorker.DetailedMarker), "", cancel).ConfigureAwait(false);
 
         log("Asking for administrator rights to write to the disk…");
         Process? process;
@@ -59,6 +65,8 @@ public static class ElevatedDiskJob
                 await Task.WhenAny(exited, Task.Delay(250, CancellationToken.None)).ConfigureAwait(false);
             }
             PassOn(logPath, read, log);
+            if (detailedLogPath is not null)
+                AddDetail(Path.Combine(folder, DiskJobWorker.DetailFile), detailedLogPath);
 
             string resultPath = Path.Combine(folder, DiskJobWorker.ResultFile);
             string? result = File.Exists(resultPath) ? (await File.ReadAllTextAsync(resultPath, CancellationToken.None)
@@ -71,6 +79,24 @@ public static class ElevatedDiskJob
             string said = errors is null ? "" : (await errors.ConfigureAwait(false)).Trim();
             return "Administrator rights weren't given, or the disk writer couldn't start, so nothing was written " +
                    $"to the disk (exit code {process.ExitCode}{(said.Length > 0 ? ": " + said : "")}).";
+        }
+    }
+
+    // The detailed log is the user's to keep, so it is copied from the job folder rather than written there by
+    // a copy with administrator rights. A missing or locked file only means no detailed log.
+    private static void AddDetail(string from, string to)
+    {
+        try
+        {
+            if (!File.Exists(from))
+                return;
+            using var source = new FileStream(from, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(to))!);
+            using var target = new FileStream(to, FileMode.Append, FileAccess.Write, FileShare.ReadWrite | FileShare.Delete);
+            source.CopyTo(target);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
         }
     }
 

@@ -10,13 +10,14 @@ using System.Globalization;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using Emu68Imager.Core.Install;
 using Hst.Imager.Core;
 using Hst.Imager.Core.Commands;
 using Hst.Imager.Core.Commands.FsCommands;
 using Hst.Imager.Core.Commands.GptCommands;
 using Hst.Imager.Core.Models;
 using Hst.Imager.Core.UaeMetadatas;
-using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging;
 
 namespace Emu68Imager.Core.Disk.Writing;
 
@@ -47,7 +48,7 @@ public sealed class HstDiskWriter
             List<IPhysicalDrive> drives = _physicalDrives ? await ListDrives().ConfigureAwait(false) : [];
             try
             {
-                using var helper = new CommandHelper(NullLogger<ICommandHelper>.Instance, isAdministrator: _physicalDrives,
+                using var helper = new CommandHelper(Log<ICommandHelper>(), isAdministrator: _physicalDrives,
                     createSparseFiles: true, useCache: step is CopyFilesStep or MakeDirectoryStep, cacheType: CacheType.Disk);
                 if (await RunOne(step, helper, drives, token).ConfigureAwait(false)
                     is { } error)
@@ -64,7 +65,7 @@ public sealed class HstDiskWriter
 
     // Removable disks only, as the console app lists them unless told to list every disk.
     private static async Task<List<IPhysicalDrive>> ListDrives() =>
-        (await new PhysicalDriveManagerFactory(NullLoggerFactory.Instance).Create()
+        (await new PhysicalDriveManagerFactory(HstLogging.Factory).Create()
             .GetPhysicalDrives(all: false).ConfigureAwait(false)).ToList();
 
     private async Task<string?> RunOne(DiskStep step, ICommandHelper helper, IEnumerable<IPhysicalDrive> drives,
@@ -77,6 +78,9 @@ public sealed class HstDiskWriter
         var result = await command.Execute(token).ConfigureAwait(false);
         return result.IsFaulted ? $"{result.Error}" : null;
     }
+
+    // The detailed log, when it is on (HstLogging); otherwise the library's messages are dropped.
+    private static ILogger<T> Log<T>() => HstLogging.Factory.CreateLogger<T>();
 
     private static Size Bytes(long value) => new(value, Unit.Bytes);
 
@@ -96,44 +100,44 @@ public sealed class HstDiskWriter
     // options the current imager leaves out (e.g. --block-size 512, --rdb-block-lo 0).
     private static CommandBase Create(DiskStep step, ICommandHelper helper, IEnumerable<IPhysicalDrive> drives) => step switch
     {
-        CreateImageStep s => new CreateDiskCommand(NullLogger<CreateDiskCommand>.Instance, helper, s.ImagePath,
+        CreateImageStep s => new CreateDiskCommand(Log<CreateDiskCommand>(), helper, s.ImagePath,
             Bytes(s.SizeBytes), compatibleSize: false),
 
         // The console app's defaults: the whole source, 5 retries, no verify, no force.
-        WriteImageStep s => new WriteCommand(NullLogger<WriteCommand>.Instance, helper, drives, s.SourcePath, s.DiskPath,
+        WriteImageStep s => new WriteCommand(Log<WriteCommand>(), helper, drives, s.SourcePath, s.DiskPath,
             new Size(), retries: 5, verify: false, force: false, skipZeroFilled: false, start: null),
 
-        InitPartitionTableStep { Type: DiskType.Gpt } s => new GptInitCommand(NullLogger<GptInitCommand>.Instance, helper,
+        InitPartitionTableStep { Type: DiskType.Gpt } s => new GptInitCommand(Log<GptInitCommand>(), helper,
             drives, s.DiskPath),
-        InitPartitionTableStep s => new MbrInitCommand(NullLogger<MbrInitCommand>.Instance, helper, drives, s.DiskPath),
+        InitPartitionTableStep s => new MbrInitCommand(Log<MbrInitCommand>(), helper, drives, s.DiskPath),
 
-        AddTablePartitionStep { Type: DiskType.Gpt } s => new GptPartAddCommand(NullLogger<GptPartAddCommand>.Instance, helper,
+        AddTablePartitionStep { Type: DiskType.Gpt } s => new GptPartAddCommand(Log<GptPartAddCommand>(), helper,
             drives, s.DiskPath, s.TableCode, s.Name, Bytes(s.SizeBytes), s.StartSector, endSector: null),
-        AddTablePartitionStep s => new MbrPartAddCommand(NullLogger<MbrPartAddCommand>.Instance, helper, drives,
+        AddTablePartitionStep s => new MbrPartAddCommand(Log<MbrPartAddCommand>(), helper, drives,
             s.DiskPath, s.TableCode, Bytes(s.SizeBytes), s.StartSector, endSector: null, active: false),
 
-        FormatFat32Step { Type: DiskType.Gpt } s => new GptPartFormatCommand(NullLogger<GptPartFormatCommand>.Instance, helper,
+        FormatFat32Step { Type: DiskType.Gpt } s => new GptPartFormatCommand(Log<GptPartFormatCommand>(), helper,
             drives, s.DiskPath, s.PartitionNumber, GptPartType.Fat32, s.VolumeName),
-        FormatFat32Step s => new MbrPartFormatCommand(NullLogger<MbrPartFormatCommand>.Instance, helper, drives,
+        FormatFat32Step s => new MbrPartFormatCommand(Log<MbrPartFormatCommand>(), helper, drives,
             s.DiskPath, s.PartitionNumber, s.VolumeName, fileSystem: null),
 
-        RdbInitStep s => new RdbInitCommand(NullLogger<RdbInitCommand>.Instance, helper, drives, s.HostPath,
+        RdbInitStep s => new RdbInitCommand(Log<RdbInitCommand>(), helper, drives, s.HostPath,
             name: null, new Size(), chs: null, rdbBlockLo: 0),
 
-        RdbAddFileSystemStep s => new RdbFsAddCommand(NullLogger<RdbFsAddCommand>.Instance, helper, drives,
+        RdbAddFileSystemStep s => new RdbFsAddCommand(Log<RdbFsAddCommand>(), helper, drives,
             s.HostPath, s.FileSystemPath, s.DosType, fileSystemName: null, version: null, revision: null),
 
-        RdbAddPartitionStep s => new RdbPartAddCommand(NullLogger<RdbPartAddCommand>.Instance, helper, drives,
+        RdbAddPartitionStep s => new RdbPartAddCommand(Log<RdbPartAddCommand>(), helper, drives,
             s.HostPath, s.DeviceName, s.DosType, Bytes(s.SizeBytes), reserved: null, preAlloc: null, Number(s.Buffers),
             Number(s.MaxTransfer), Number(s.Mask), s.NoMount, s.Bootable, Priority(s.Priority), fileSystemBlockSize: 512,
             useExperimental: false, startCylinder: null),
 
-        RdbFormatStep s => new RdbPartFormatCommand(NullLogger<RdbPartFormatCommand>.Instance, helper, drives,
+        RdbFormatStep s => new RdbPartFormatCommand(Log<RdbPartFormatCommand>(), helper, drives,
             s.HostPath, s.PartitionNumber, s.VolumeName, nonRdb: false, chs: null, dosType: null),
 
         MakeDirectoryStep s => new FsMkDirCommand(helper, drives, s.Path),
 
-        CopyFilesStep s => new FsCopyCommand(NullLogger<FsCopyCommand>.Instance, helper, drives,
+        CopyFilesStep s => new FsCopyCommand(Log<FsCopyCommand>(), helper, drives,
             System.IO.Path.Combine(s.SourceFolder, "*"), s.Destination, recursive: true, skipAttributes: false, quiet: false,
             makeDirectory: true, forceOverwrite: true, uaeMetadata: s.UaeFsDb ? UaeMetadata.UaeFsDb : UaeMetadata.Auto),
 

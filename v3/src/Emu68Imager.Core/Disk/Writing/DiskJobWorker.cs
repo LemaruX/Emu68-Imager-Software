@@ -14,6 +14,9 @@ public static class DiskJobWorker
     public const string LogFile = "log.txt";
     public const string StopFile = "stop";
     public const string ResultFile = "result.txt";
+    /// <summary>Made by the imager when the detailed log is on; the worker then writes <see cref="DetailFile"/>.</summary>
+    public const string DetailedMarker = "detailed";
+    public const string DetailFile = "detail.txt";
     public const string Worked = "OK";
     public const string Stopped = "STOPPED";
 
@@ -31,6 +34,8 @@ public static class DiskJobWorker
                 lock (gate) logFile.WriteLine(line);
             }
 
+            using var detail = File.Exists(Path.Combine(folder, DetailedMarker))
+                ? Install.HstLogging.WriteTo(Path.Combine(folder, DetailFile)) : null;
             using var stop = new CancellationTokenSource();
             string stopPath = Path.Combine(folder, StopFile);
             await using var watch = new Timer(_ =>

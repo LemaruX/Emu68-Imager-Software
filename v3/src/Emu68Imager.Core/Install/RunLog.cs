@@ -22,6 +22,10 @@ public sealed class RunLog : IDisposable
     /// <summary>Where the log is.</summary>
     public string Path { get; }
 
+    /// <summary>Where this write's detailed log goes if it is on: beside the log, with the same time in its name.</summary>
+    public string DetailedPath => System.IO.Path.Combine(System.IO.Path.GetDirectoryName(Path)!,
+        System.IO.Path.GetFileName(Path).Replace("_Emu68ImagerLog.txt", "_Emu68ImagerHSTLog.txt", StringComparison.Ordinal));
+
     /// <summary>
     /// Starts a log in <paramref name="folder"/>. Returns null, and the write goes on without one, when
     /// the file can't be made (a full or read-only disk): a missing log mustn't stop an install.

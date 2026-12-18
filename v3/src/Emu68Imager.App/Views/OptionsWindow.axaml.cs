@@ -1,0 +1,14 @@
+using Avalonia.Controls;
+using Avalonia.Interactivity;
+
+namespace Emu68Imager.App.Views;
+
+public partial class OptionsWindow : Window
+{
+    public OptionsWindow()
+    {
+        InitializeComponent();
+    }
+
+    private void OnClose(object? sender, RoutedEventArgs e) => Close();
+}

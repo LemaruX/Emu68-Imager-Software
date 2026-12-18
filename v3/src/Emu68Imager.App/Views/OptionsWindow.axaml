@@ -1,0 +1,58 @@
+<!-- Choices about the imager itself on this computer: logging, finding its folders, and updates. -->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Emu68Imager.App.ViewModels"
+        x:Class="Emu68Imager.App.Views.OptionsWindow"
+        x:DataType="vm:OptionsViewModel"
+        Title="Options"
+        Icon="/Assets/emu68imager.ico"
+        Width="560" SizeToContent="Height" CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource PageBrush}">
+    <StackPanel Margin="24" Spacing="16">
+        <TextBlock Text="Options" Classes="h2" />
+
+        <Border Classes="card">
+            <StackPanel Spacing="10">
+                <TextBlock Text="Logs" FontWeight="SemiBold" />
+                <TextBlock Classes="muted" TextWrapping="Wrap"
+                           Text="Every write saves a log in the Logs folder. Attach it when you report a problem." />
+                <Button Classes="secondary" Content="Open logs folder" Command="{Binding OpenLogsCommand}" HorizontalAlignment="Left" />
+                <CheckBox IsChecked="{Binding DetailedLog}" Content="Detailed log"
+                          ToolTip.Tip="Also saves what the disk-writing library reports, in a second file beside the log. Attach it to a bug report." />
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <CheckBox IsChecked="{Binding KeepNewestLogs}" Content="Keep only the newest logs"
+                              ToolTip.Tip="When a write starts, older logs are deleted. A log and its detailed log are kept or deleted together." />
+                    <NumericUpDown Value="{Binding LogsToKeep}" Minimum="{Binding LogsToKeepMinimum}"
+                                   Maximum="{Binding LogsToKeepMaximum}" Increment="1" FormatString="0" Width="130"
+                                   IsEnabled="{Binding KeepNewestLogs}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+            <StackPanel Spacing="10">
+                <TextBlock Text="Folders" FontWeight="SemiBold" />
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Button Classes="secondary" Content="Open UserFiles" Command="{Binding OpenUserFilesCommand}" />
+                    <Button Classes="secondary" Content="Open Settings" Command="{Binding OpenSettingsFolderCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Classes="card">
+            <StackPanel Spacing="10">
+                <TextBlock Text="Updates" FontWeight="SemiBold" />
+                <StackPanel Orientation="Horizontal" Spacing="12">
+                    <Button Classes="secondary" Content="Check for updates" Command="{Binding CheckForUpdateCommand}" />
+                    <Button Classes="secondary" Content="Update input data now" Command="{Binding UpdateInputDataCommand}" />
+                </StackPanel>
+                <TextBlock Classes="muted" Text="{Binding InputDataText}" />
+            </StackPanel>
+        </Border>
+
+        <TextBlock Text="{Binding Message}" TextWrapping="Wrap" IsVisible="{Binding HasMessage}" />
+
+        <Button Classes="primary" Content="Close" HorizontalAlignment="Right" IsDefault="True" IsCancel="True" Click="OnClose" />
+    </StackPanel>
+</Window>

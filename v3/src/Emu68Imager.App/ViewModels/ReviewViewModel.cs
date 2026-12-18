@@ -72,7 +72,8 @@ public partial class ReviewViewModel : StepViewModel
 
     private DiskJobRunner? DefaultDiskJobRunner() =>
         Environment.IsPrivilegedProcess ? DiskJob.RunHere
-        : Environment.ProcessPath is { } exe ? ElevatedDiskJob.Runner(exe, System.IO.Path.Combine(_folders.Temp, "DiskJob"))
+        : Environment.ProcessPath is { } exe ? ElevatedDiskJob.Runner(exe, System.IO.Path.Combine(_folders.Temp, "DiskJob"),
+            _preferences.DetailedLog ? _runLog?.DetailedPath : null)
         : null;
 
     public ObservableCollection<SummaryItem> Summary { get; } = [];
@@ -340,6 +341,10 @@ public partial class ReviewViewModel : StepViewModel
 
         IsWriting = true;
         _runLog = RunLog.Start(_folders.Logs, ImagerVersion, DateTime.Now);
+        // Options: remove the older logs, and keep what the disk-writing library says in a second file.
+        if (_preferences.KeepNewestLogs)
+            LogCleanup.Trim(_folders.Logs, _preferences.LogsToKeep);
+        using var detailedLog = _preferences.DetailedLog && _runLog is { } started ? HstLogging.WriteTo(started.DetailedPath) : null;
         using var stop = _stop = new CancellationTokenSource();
         var cancel = stop.Token;
         var imagePath = _disk.ImagePath;
@@ -456,6 +461,8 @@ public partial class ReviewViewModel : StepViewModel
                 runLog.Dispose();
                 _runLog = null;
                 AddLogPath(runLog.Path);
+                if (_preferences.DetailedLog && System.IO.File.Exists(runLog.DetailedPath))
+                    AddLogPath(runLog.DetailedPath, detailed: true);
             }
         }
 
@@ -464,7 +471,8 @@ public partial class ReviewViewModel : StepViewModel
     }
 
     // Where the log is, as the current imager says at the end of a run. Only on screen: the log is closed.
-    private void AddLogPath(string path) => Dispatcher.UIThread.Post(() => ShowLogLine($"A log of this write was saved to {path}"));
+    private void AddLogPath(string path, bool detailed = false) => Dispatcher.UIThread.Post(() =>
+        ShowLogLine($"A {(detailed ? "detailed " : "")}log of this write was saved to {path}"));
 
     private static string PartlyWritten(TargetDisk? disk) => disk is null ? "" :
         " If writing to the disk had started, it is only partly set up: write it again before using it.";

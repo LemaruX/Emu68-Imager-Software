@@ -35,7 +35,7 @@
                                FontSize="12" TextWrapping="Wrap" Margin="0,0,0,8" />
                     <Button Classes="link" Content="Load settings..." Click="OnLoadSettings" />
                     <Button Classes="link" Content="Save settings..." Click="OnSaveSettings" />
-                    <Button Classes="link" Content="Tool settings" />
+                    <Button Classes="link" Content="Options" Click="OnOptions" />
                     <Button Classes="link" Content="Documentation" />
                     <Button Classes="link" Content="Report an issue" />
                 </StackPanel>

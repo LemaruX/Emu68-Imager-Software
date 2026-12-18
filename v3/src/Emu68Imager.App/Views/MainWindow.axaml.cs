@@ -51,6 +51,27 @@ public partial class MainWindow : Window
             await Launcher.LaunchUriAsync(new Uri(url));
     }
 
+    // The Options window: this computer's choices (logging), the imager's folders, and updates.
+    private async void OnOptions(object? sender, RoutedEventArgs e)
+    {
+        if (ViewModel is not { } vm)
+            return;
+        var options = new OptionsViewModel(vm.Folders, vm.Preferences,
+            async path =>
+            {
+                try
+                {
+                    return await Launcher.LaunchDirectoryInfoAsync(new System.IO.DirectoryInfo(path));
+                }
+                catch (Exception ex) when (ex is System.IO.IOException or InvalidOperationException or System.ComponentModel.Win32Exception)
+                {
+                    return false;
+                }
+            },
+            vm.CheckForUpdateNowAsync, vm.UpdateInputDataNowAsync);
+        await new OptionsWindow { DataContext = options }.ShowDialog(this);
+    }
+
     private async void OnLoadSettings(object? sender, RoutedEventArgs e)
     {
         var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
