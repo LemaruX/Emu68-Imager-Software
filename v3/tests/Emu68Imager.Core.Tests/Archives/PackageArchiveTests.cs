@@ -39,6 +39,18 @@ public sealed class PackageArchiveTests : IDisposable
         Assert.Equal([nameInArchive.Replace('/', '\\')], archive.NamesForWildcards);
     }
 
+    // On Linux and macOS the reader's own lookup compares the path with a cleaned name ("espa_ol") or a
+    // name that still has "\\"; a Linux test of the Directory Opus package failed on exactly this.
+    [Theory]
+    [InlineData("DOpus\\catalogs\\espa\u00f1ol\\DOpus4_Config.catalog")]
+    [InlineData("DOpus/catalogs/espa\u00f1ol/DOpus4_Config.catalog")]
+    public void A_file_with_an_accented_letter_in_its_folder_is_found_by_the_input_datas_path(string nameInArchive)
+    {
+        using var archive = PackageArchive.Open(Lha(nameInArchive));
+
+        Assert.Equal(Content, archive.Read("DOpus\\catalogs\\espa\u00f1ol\\DOpus4_Config.catalog"));
+    }
+
     [Fact]
     public void A_file_in_a_folder_of_a_zip_is_found_by_the_input_datas_path()
     {

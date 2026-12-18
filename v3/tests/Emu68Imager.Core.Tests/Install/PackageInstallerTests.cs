@@ -161,7 +161,8 @@ public sealed class PackageInstallerTests : IDisposable
         TestArchives.Zip(Path.Combine(Downloads, "Tool.zip"), ("Tool/A", Bytes("a")));
 
         var error = Assert.Throws<FileNotFoundException>(() => Install(Row("Tool.zip", @"Tool\B", @"C\B")));
-        Assert.Equal(@"Tool\B for Tool isn't in Tool.zip.", error.Message);
+        var size = new FileInfo(Path.Combine(Downloads, "Tool.zip")).Length;
+        Assert.Equal($@"Tool\B for Tool isn't in Tool.zip ({size:N0} bytes).", error.Message);
     }
 
     [Fact]

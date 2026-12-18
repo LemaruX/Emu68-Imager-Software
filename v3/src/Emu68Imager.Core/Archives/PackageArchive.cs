@@ -53,9 +53,20 @@ public sealed class PackageArchive : IDisposable
 
         var path = sourcePath.Replace('\\', Path.DirectorySeparatorChar);
         if (_lha is not null)
-            return (_lha[path] ?? throw NotFound(sourcePath)).ReadAllBytes();
+            return (FindLha(sourcePath) ?? _lha[path] ?? throw NotFound(sourcePath)).ReadAllBytes();
         return _lzx!.GetEntry(path) is { } entry ? _lzx.ExtractBytes(entry) : throw NotFound(sourcePath);
     }
+
+    // The file by its stored name, whichever way round the slashes are. The reader's own lookup compares
+    // with a cleaned name, where letters like the "ñ" in "DOpus\catalogs\español" become "_", and with the
+    // stored name once its "\" are turned into the system's separator, which on Linux and macOS is "/".
+    private AmigaLha.LhaEntry? FindLha(string sourcePath)
+    {
+        var wanted = Slashes(sourcePath);
+        return _lha!.Entries.FirstOrDefault(e => string.Equals(Slashes(e.OriginalPath), wanted, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private static string Slashes(string path) => path.Replace('\\', '/').Trim('/');
 
     public void Dispose() => _zip?.Dispose();
 

@@ -149,7 +149,9 @@ public static class PackageInstaller
         }
         catch (FileNotFoundException)
         {
-            throw new FileNotFoundException($"{sourcePath} for {file.PackageName} isn't in {Path.GetFileName(archivePath)}.");
+            // The size says whether the whole file is there, for someone looking into it.
+            var size = File.Exists(archivePath) ? $" ({new FileInfo(archivePath).Length:N0} bytes)" : " (the file is missing)";
+            throw new FileNotFoundException($"{sourcePath} for {file.PackageName} isn't in {Path.GetFileName(archivePath)}{size}.");
         }
     }
 
