@@ -1,6 +1,6 @@
 # Tests the v3 (C# + Avalonia) imager and builds it for Windows, macOS and Linux.
 # The finished builds are attached to each run under "Artifacts" (see the run's summary page).
-# These are preview builds: not signed, and the data in them is still placeholder data.
+# These are preview builds: not signed.
 name: v3 build
 
 on:
