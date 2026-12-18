@@ -60,8 +60,9 @@
 
         <!-- Current step -->
         <Grid Grid.Column="1" RowDefinitions="*,Auto">
-            <ScrollViewer x:Name="PageScroller" Grid.Row="0" HorizontalScrollBarVisibility="Disabled">
-                <StackPanel Margin="48,32,48,16" MaxWidth="1100">
+            <!-- On a narrow window the page scrolls sideways rather than cutting off the right-hand columns of its tables -->
+            <ScrollViewer x:Name="PageScroller" Grid.Row="0" HorizontalScrollBarVisibility="Auto">
+                <StackPanel Margin="48,32,48,16" MaxWidth="1100" MinWidth="640">
 
                     <!-- Update banner -->
                     <Border IsVisible="{Binding UpdateAvailable}" Background="{StaticResource BannerBrush}"
