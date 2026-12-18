@@ -34,18 +34,10 @@
             <StackPanel Spacing="8">
                 <TextBlock Text="Folders" FontWeight="SemiBold" />
                 <StackPanel Orientation="Horizontal" Spacing="8">
-                    <Button Classes="secondary" Content="Open logs" Command="{Binding OpenLogsCommand}" />
-                    <Button Classes="secondary" Content="Open UserFiles" Command="{Binding OpenUserFilesCommand}" />
-                    <Button Classes="secondary" Content="Open Settings" Command="{Binding OpenSettingsFolderCommand}" />
+                    <Button Classes="secondary" Content="Open logs" Command="{Binding OpenLogsCommand}" ToolTip.Tip="{Binding LogsPath}" />
+                    <Button Classes="secondary" Content="Open UserFiles" Command="{Binding OpenUserFilesCommand}" ToolTip.Tip="{Binding UserFilesPath}" />
+                    <Button Classes="secondary" Content="Open Settings" Command="{Binding OpenSettingsFolderCommand}" ToolTip.Tip="{Binding SettingsPath}" />
                 </StackPanel>
-                <Grid ColumnDefinitions="70,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
-                    <TextBlock Classes="muted" FontSize="12" Text="Logs" />
-                    <TextBlock Grid.Column="1" Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding LogsPath}" />
-                    <TextBlock Grid.Row="1" Classes="muted" FontSize="12" Text="UserFiles" />
-                    <TextBlock Grid.Row="1" Grid.Column="1" Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding UserFilesPath}" />
-                    <TextBlock Grid.Row="2" Classes="muted" FontSize="12" Text="Settings" />
-                    <TextBlock Grid.Row="2" Grid.Column="1" Classes="muted" FontSize="12" TextWrapping="Wrap" Text="{Binding SettingsPath}" />
-                </Grid>
             </StackPanel>
         </Border>
 

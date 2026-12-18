@@ -46,13 +46,14 @@
                                IsVisible="{Binding ImageMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                 </StackPanel>
 
-                <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,12,0,0">
+                <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" Margin="0,12,0,0">
                     <StackPanel Grid.Column="0" Spacing="6">
                         <TextBlock Text="Disk type" Classes="label" />
                         <ComboBox ItemsSource="{Binding DiskTypes}" SelectedItem="{Binding SelectedDiskType}" MinWidth="160" />
                     </StackPanel>
-                    <TextBlock Grid.Column="1" Text="{Binding DiskTypeHelp}" Classes="muted" TextWrapping="Wrap"
-                               VerticalAlignment="Bottom" Margin="16,0,16,8" />
+                    <!-- Under the choice, not beside it, so a narrow window doesn't squeeze it into a thin column -->
+                    <TextBlock Grid.Row="1" Grid.ColumnSpan="3" Text="{Binding DiskTypeHelp}" Classes="muted" TextWrapping="Wrap"
+                               Margin="0,8,0,0" />
                     <Button Grid.Column="2" Classes="secondary" Content="Reset disk set up" VerticalAlignment="Bottom"
                             Command="{Binding ResetCommand}" IsEnabled="{Binding HasLayout}" />
                 </Grid>
