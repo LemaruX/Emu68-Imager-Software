@@ -54,13 +54,16 @@ What is done
 
 What is still to do
 -------------------
-- The custom Kickstart (adding USB to the Kickstart) is on hold. Untick it on the Software page.
+- Shelved for now: the custom Kickstart (adding USB to the Kickstart; untick it on the Software page), and
+  Raspberry Pi RTG screen modes other than 32-bit (the list only has the 32-bit ones, as in the current imager).
 - Not tried yet:
   - booting a card written by this preview on a real Raspberry Pi and Amiga;
   - your own purchased Roadshow, Miami and Picasso96 files (found and installed by tested code,
     but not tried with the real files);
   - everything on macOS and Linux, including the administrator prompt and the app icons.
-- "Options" (logging, folders, updates) now works. "Documentation" and "Report an issue" at the bottom left do nothing yet.
+- "Documentation" and "Report an issue" at the bottom left do nothing yet. (The Options window works:
+  open the logs and other folders, a detailed log for bug reports, keeping only the newest logs,
+  and checking for updates and new input data.)
 - The bar while writing moves but does not show a percentage.
 - Amiga partitions are always PFS3, as in the current imager.
 
