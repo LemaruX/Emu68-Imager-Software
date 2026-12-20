@@ -11,6 +11,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 
 namespace Emu68Imager.Core.Tests.Disk;
 
+[Collection("Writes change the current folder")]
 public class DiskWriteTests
 {
     private static readonly InputDataSheet Sheet = InputDataStore.Current;

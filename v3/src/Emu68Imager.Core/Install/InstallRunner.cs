@@ -23,7 +23,7 @@ public static class InstallRunner
             (fileSystems, files) => DiskWritePlan.ForImage(request.Layout, imagePath, fileSystems, files), cancel);
 
         stage("Writing the image");
-        var writer = new HstDiskWriter();
+        var writer = new HstDiskWriter(workFolder: folders.Temp);
         writer.Message += (_, line) => log(line);
         if (await writer.Run(plan.Steps, cancel).ConfigureAwait(false) is { } error)
             throw new InstallFailedException(error);

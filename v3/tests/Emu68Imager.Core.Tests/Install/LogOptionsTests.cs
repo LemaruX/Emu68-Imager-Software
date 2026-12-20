@@ -7,6 +7,7 @@ using Microsoft.Extensions.Logging;
 
 namespace Emu68Imager.Core.Tests.Install;
 
+[Collection("Writes change the current folder")]
 public sealed class LogOptionsTests : IDisposable
 {
     private readonly DirectoryInfo _dir = Directory.CreateTempSubdirectory();

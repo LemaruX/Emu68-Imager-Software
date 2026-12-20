@@ -7,6 +7,7 @@ using Emu68Imager.Core.InputData;
 
 namespace Emu68Imager.Core.Tests.Disk;
 
+[Collection("Writes change the current folder")]
 public class PhysicalDiskTests
 {
     private const long MB = 1024 * 1024;

@@ -56,7 +56,9 @@ public sealed record DiskJob(TargetDisk Disk, IReadOnlyList<DiskStep> Steps)
                 File.Delete(step.ImagePath);
 
         log($"Writing to {Disk.FriendlyName} ({Disk.OutputPath})");
-        var writer = new HstDiskWriter(physicalDrives: true);
+        // The blank file sits in the imager's Temp folder; HST Imager's scratch files go there too.
+        string? workFolder = Steps.OfType<CreateImageStep>().Select(x => Path.GetDirectoryName(x.ImagePath)).FirstOrDefault();
+        var writer = new HstDiskWriter(physicalDrives: true, workFolder: workFolder);
         writer.Message += (_, line) => log(line);
         return await writer.Run(Steps, cancel).ConfigureAwait(false);
     }

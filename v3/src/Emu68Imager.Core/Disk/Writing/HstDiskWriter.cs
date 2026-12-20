@@ -24,11 +24,24 @@ namespace Emu68Imager.Core.Disk.Writing;
 public sealed class HstDiskWriter
 {
     private readonly bool _physicalDrives;
+    private readonly string? _workFolder;
+
+    // The current folder belongs to the whole program, so only one write at a time may change it.
+    private static readonly SemaphoreSlim OneWrite = new(1, 1);
 
     /// <param name="physicalDrives">
     /// True to write to a physical disk (needs administrator rights); false for image files only.
     /// </param>
-    public HstDiskWriter(bool physicalDrives = false) => _physicalDrives = physicalDrives;
+    /// <param name="workFolder">
+    /// A folder the imager can write to. HST Imager makes its scratch files ("hst-imager.layer-*.bin") in the
+    /// program's current folder, which is "/" when a Mac app is opened from Finder, and that can't be written.
+    /// While the steps run, the current folder is this one (the system's temporary folder when null).
+    /// </param>
+    public HstDiskWriter(bool physicalDrives = false, string? workFolder = null)
+    {
+        _physicalDrives = physicalDrives;
+        _workFolder = workFolder;
+    }
 
     /// <summary>A line for the log: which step is running ("(#3/#12) ...") and HST Imager's own messages.</summary>
     public event EventHandler<string>? Message;
@@ -38,6 +51,31 @@ public sealed class HstDiskWriter
     /// (and no later step is run).
     /// </summary>
     public async Task<string?> Run(IReadOnlyList<DiskStep> steps, CancellationToken token = default)
+    {
+        await OneWrite.WaitAsync(token).ConfigureAwait(false);
+        string before = Environment.CurrentDirectory;
+        try
+        {
+            string work = _workFolder ?? Path.GetTempPath();
+            Directory.CreateDirectory(work);
+            Environment.CurrentDirectory = work;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            // Carry on from where we are; HST Imager reports it if it still can't write there.
+        }
+        try
+        {
+            return await RunSteps(steps, token).ConfigureAwait(false);
+        }
+        finally
+        {
+            try { Environment.CurrentDirectory = before; } catch (IOException) { } catch (UnauthorizedAccessException) { }
+            OneWrite.Release();
+        }
+    }
+
+    private async Task<string?> RunSteps(IReadOnlyList<DiskStep> steps, CancellationToken token)
     {
         for (int i = 0; i < steps.Count; i++)
         {

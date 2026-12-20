@@ -47,6 +47,10 @@ if [ "$RUNNER_OS" = "macOS" ]; then
 </plist>
 PLIST
   chmod +x "$app/MacOS/Emu68Imager"
+  # Apple silicon Macs refuse to open a downloaded app with no signature at all ("is damaged").
+  # An ad-hoc signature (no Apple account needed) makes it open like any unsigned app instead.
+  codesign --force --deep --sign - "$stage/Emu68 Imager.app"
+  codesign --verify --deep --strict "$stage/Emu68 Imager.app"
   cp "$folder/README.txt" "$stage/README.txt"
   tar -czf "packages/$2.tar.gz" -C "$stage" .
 elif [ "$RUNNER_OS" = "Windows" ]; then
